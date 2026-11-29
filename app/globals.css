@@ -48,3 +48,36 @@ body {
 .label-title::first-letter {
   text-transform: uppercase;
 }
+
+/* Assist in motion (D29): while Assist works on a prompt, and as replies arrive. */
+@keyframes assist-dot {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+@keyframes assist-spark {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(0.82); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes assist-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+@keyframes assist-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes assist-ring {
+  0% { box-shadow: 0 0 0 0 rgb(47 74 99 / 0.45); }
+  100% { box-shadow: 0 0 0 12px rgb(47 74 99 / 0); }
+}
+.assist-dot { animation: assist-dot 1.2s ease-in-out infinite; }
+.assist-dot:nth-child(2) { animation-delay: 0.15s; }
+.assist-dot:nth-child(3) { animation-delay: 0.3s; }
+.assist-spark { animation: assist-spark 2.4s ease-in-out infinite; }
+.assist-sweep { animation: assist-sweep 1.4s ease-in-out infinite; }
+.assist-in { animation: assist-in 0.28s ease-out both; }
+.assist-ring { animation: assist-ring 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .assist-dot, .assist-spark, .assist-sweep, .assist-in, .assist-ring { animation: none; }
+}

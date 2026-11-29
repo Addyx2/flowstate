@@ -7,6 +7,9 @@ Carers don't see this: they use the Aultrum carer app (D10).
 
 ## Three lists, side by side
 
+Each category (Workforce, Shifts, Supply, Office, Persona, Elements,
+Account) shows its icon; its pages sit under it, indented, without icons (D29).
+
 **Watchboard** stands on its own at the top of the sidebar, above the toggle,
 so it's one click away whichever list is open (D25). A toggle below it
 switches between three lists: **Flowstate · Persona · Elements**. The sidebar

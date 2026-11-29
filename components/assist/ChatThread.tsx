@@ -34,7 +34,7 @@ export function ChatThread({
         </div>
       ) : null}
       {turns.map((t, i) => (
-        <div key={i} className={t.role === "user" ? "ml-auto max-w-[85%] rounded-2xl rounded-br-md border border-line bg-subtle px-4 py-2.5" : "max-w-[95%] px-1"}>
+        <div key={i} className={cn("assist-in", t.role === "user" ? "ml-auto max-w-[85%] rounded-2xl rounded-br-md border border-line bg-subtle px-4 py-2.5" : "max-w-[95%] px-1")}>
           <p className="whitespace-pre-wrap text-sm leading-relaxed">{t.text}</p>
           {t.proposals?.map((p) => (
             <div key={p.id} className="mt-3 rounded-xl border border-accent/30 bg-accent-soft p-3">
@@ -56,8 +56,25 @@ export function ChatThread({
           ))}
         </div>
       ))}
-      {busy ? <p className="text-[13px] text-muted">Assist is looking…</p> : null}
+      {busy ? <Working /> : null}
       {error ? <p className="text-sm text-bad">{error}</p> : null}
+    </div>
+  );
+}
+
+/** Shown while Assist works on a prompt: a turning spark and three bouncing dots. */
+function Working() {
+  return (
+    <div role="status" className="assist-in flex items-center gap-2.5 px-1 text-[13px] text-muted">
+      <svg viewBox="0 0 24 24" className="assist-spark h-4 w-4 text-accent" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" strokeLinejoin="round" />
+      </svg>
+      <span>Assist is working on it</span>
+      <span className="flex gap-1" aria-hidden="true">
+        <span className="assist-dot h-1.5 w-1.5 rounded-full bg-accent" />
+        <span className="assist-dot h-1.5 w-1.5 rounded-full bg-accent" />
+        <span className="assist-dot h-1.5 w-1.5 rounded-full bg-accent" />
+      </span>
     </div>
   );
 }

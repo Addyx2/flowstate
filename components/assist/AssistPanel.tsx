@@ -78,22 +78,27 @@ export function AssistPanel({ firstName }: { firstName: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-ink py-2.5 pl-3.5 pr-4 text-sm font-medium text-white shadow-lg transition hover:bg-black"
-        aria-label="Open Assist"
+        className={`fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-ink py-2.5 pl-3.5 pr-4 text-sm font-medium text-white shadow-lg transition hover:bg-black ${chat.busy ? "assist-ring" : ""}`}
+        aria-label={chat.busy ? "Open Assist (working on your request)" : "Open Assist"}
       >
-        <Spark className="h-4 w-4" />
-        Assist
+        <Spark className={`h-4 w-4 ${chat.busy ? "assist-spark" : ""}`} />
+        {chat.busy ? "Working…" : "Assist"}
         <kbd className="ml-1 hidden rounded bg-white/10 px-1.5 text-[10px] text-white/70 sm:inline">⌘J</kbd>
       </button>
     );
   }
 
   return (
-    <aside className="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-line bg-card shadow-2xl sm:w-[420px]" aria-label="Assist">
-      <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+    <aside className="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-line bg-card shadow-2xl sm:w-[420px]" aria-label="Assist" aria-busy={chat.busy}>
+      <header className="relative flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+        {chat.busy ? (
+          <span className="absolute inset-x-0 -bottom-px h-0.5 overflow-hidden" aria-hidden="true">
+            <span className="assist-sweep block h-full w-2/5 bg-accent" />
+          </span>
+        ) : null}
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ink text-white">
-            <Spark className="h-3.5 w-3.5" />
+            <Spark className={`h-3.5 w-3.5 ${chat.busy ? "assist-spark" : ""}`} />
           </span>
           <div className="min-w-0 leading-tight">
             <p className="font-serif text-[18px] text-ink">Assist</p>

@@ -215,3 +215,12 @@ drift. Wide tables scroll inside their card; no page scrolls sideways. Flowstate
 can be added to a phone's home screen (web app manifest, icons, dark status
 bar). Pleasant's collapsible "rail" sidebar and install button aren't carried
 over: browsers already offer "Add to Home Screen".
+
+### D29 — Sidebar categories carry the icons; Assist shows motion while it works (29 Nov 2026)
+- **Sidebar:** each category (Workforce, Shifts, Supply, Office, Persona,
+  Elements, Account) has the icon; the pages under it are indented on a guide
+  line, without icons. Watchboard, a page on its own, keeps its icon.
+- **Assist in motion:** while Assist works on a prompt the thread shows a
+  turning spark and bouncing dots, the panel has a moving line under its
+  header, and the closed Assist button pulses and reads "Working…". Replies
+  fade in. All of it stops for people who ask their device for reduced motion.

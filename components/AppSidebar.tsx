@@ -64,19 +64,24 @@ function SidebarBody({ user, closeButton }: { user: SidebarUser; closeButton?: R
 
   const renderSection = (section: NavSection) =>
     section.href ? (
-      <Link key={section.title} href={section.href} className={itemClass(isActive(section.href))}>
+      <Link key={section.title} href={section.href} aria-current={isActive(section.href) ? "page" : undefined} className={itemClass(isActive(section.href))}>
         <Icon d={section.icon} />
         {section.title}
       </Link>
     ) : (
-      <div key={section.title}>
-        <p className="mb-1 mt-5 px-3 text-[13px] text-side-muted">{section.title}</p>
-        {section.items?.map((item) => (
-          <Link key={item.href} href={item.href} className={itemClass(isActive(item.href))}>
-            <Icon d={section.icon} />
-            {item.label}
-          </Link>
-        ))}
+      // A category carries the icon; its pages sit under it, indented, without one.
+      <div key={section.title} className="mt-5">
+        <p className="mb-1 flex items-center gap-3 px-3 py-[5px] text-[14px] font-medium text-side-ink">
+          <Icon d={section.icon} />
+          {section.title}
+        </p>
+        <div className="ml-[19px] border-l border-side-line pl-2">
+          {section.items?.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={itemClass(isActive(item.href))}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
       </div>
     );
 

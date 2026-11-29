@@ -66,6 +66,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` → `main` | D29: sidebar categories carry the icons, pages indented under them; Assist motion while working. Phone layout (D28) to main |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D28: phone layout (top bar, menu drawer, no sideways scrolling on any page), home-screen icons |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D27: ⌘K command palette (search carers, Packages, key persons; pages; ask Assist) and ⌘J Assist panel on every page |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Integrations page (D26): catalog from Pleasant, care-records systems by file, GOV.UK bank holidays with daily cron |
