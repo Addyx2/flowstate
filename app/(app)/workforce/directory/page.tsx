@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Badge, linkClass, Page, PageHeader, Table, Tabs, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
-import { expiryState, STATUTORY } from "@/lib/checks";
+import { bestCheck, expiryState, STATUTORY } from "@/lib/checks";
 import { prisma } from "@/lib/db";
 import { fullName } from "@/lib/format";
 import { ROLE_LABELS, type AppRole } from "@/lib/permissions";
@@ -43,7 +43,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
         <Table head={["Carer", "Role", "Status", "Checks", "Teams", "Carer app"]}>
           {carers.map((c) => {
             const missing = STATUTORY.filter((s) => {
-              const state = expiryState(c.checks.find((k) => k.kind === s.kind));
+              const state = expiryState(bestCheck(c.checks, s.kind));
               return state === "MISSING" || state === "EXPIRED";
             });
             return (

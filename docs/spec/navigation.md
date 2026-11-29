@@ -35,7 +35,7 @@ beside the page (D27).
 
 | Section | Item | Route | Purpose |
 |---|---|---|---|
-| **Workforce** | Onboarding | `/workforce/onboarding` | Bring new carers in: application → checks (right to work, DBS, references, training) → ready to work. _Wording not yet confirmed_ |
+| **Workforce** | Onboarding | `/workforce/onboarding` (tabs: New carers; Checks and expiry at `/workforce/onboarding/checks`, D32) | Bring new carers in: application → checks (right to work, DBS, references, training) → ready to work. _Wording not yet confirmed_ |
 | | Directory | `/workforce/directory` | Everyone: carers, care receivers, coordinators, key persons. _Wording not yet confirmed_ |
 | | Teams | `/workforce/teams` | The care team around each **Package**. A Package is a care receiver **or** a care home |
 | **Shifts** | Rotas | `/shifts/rotas` | The weekly rota and repeating patterns. _Wording not yet confirmed_ |

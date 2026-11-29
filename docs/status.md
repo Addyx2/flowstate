@@ -12,7 +12,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Sign-in with Aultrum ID | `lib/aultrum-id.ts`, `app/api/auth/aultrum/*`, `/.well-known/jwks.json` | **Built; registered in Aultrum ID** (D20, `aultrum-id` branch `claude/flowstate-no-cqc-w3j841`) — live once that's merged and both are deployed |
 | Sidebar | `docs/spec/navigation.md`, `lib/navigation.ts` | **Done** — Watchboard on its own at the top (D25), Flowstate / Persona / Elements lists, Account pinned |
 | Directory | `/workforce/directory` | **Done** |
-| Onboarding | `/workforce/onboarding` | **Done** — checks and training, ready-to-work gate |
+| Onboarding | `/workforce/onboarding`, `/workforce/onboarding/checks` | **Done** — checks and training, ready-to-work gate; Checks and expiry list (D32) |
 | Teams (Packages) | `/workforce/teams`, `/workforce/teams/[id]` | **Done** — logistics only, team with Rapport, key persons, praise links, pairing feedback |
 | Shifts | `/shifts/rotas`, `/open`, `/manage`, `/requests`; `lib/shifts.ts` | **Done** — generate weeks from rotas, explained suggestions, Compliance gate, clash checks |
 | Watchboard | `/watchboard` | **Done** — today's visits, late/missed, open, requests, praise, Layer cards |
@@ -67,6 +67,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D32: Checks and expiry list; fixed renewed checks still showing as expired in some places (`bestCheck`) |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D31: audit log screen (Account → Settings), area filters, CSV export |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D30: Qualifiers out of Persona; full page moved to `/watchboard/qualifiers` |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` → `main` | D29: sidebar categories carry the icons, pages indented under them; Assist motion while working. Phone layout (D28) to main |

@@ -147,6 +147,7 @@ export const QUICK_ACTIONS: { label: string; href: string; keywords: string; adm
   { label: "Qualifiers in full", href: "/watchboard/qualifiers", keywords: "layers competence compliance readiness rapport flags" },
   { label: "Add a shift", href: "/shifts/manage", keywords: "new create visit" },
   { label: "Generate a week from rotas", href: "/shifts/rotas", keywords: "rota pattern schedule week" },
+  { label: "Checks and expiry", href: "/workforce/onboarding/checks", keywords: "compliance dbs right to work training expiring expired renew" },
   { label: "Answer carers' requests", href: "/shifts/requests", keywords: "swap time off holiday leave" },
   { label: "Import carers, Packages or visits", href: "/account/import", keywords: "csv spreadsheet birdie access pass upload", adminOnly: true },
   { label: "Make a link", href: "/account/links", keywords: "praise invite shift request agency publish share", adminOnly: true },

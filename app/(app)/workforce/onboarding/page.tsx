@@ -1,11 +1,12 @@
 import { ActionForm } from "@/components/ActionForm";
-import { Badge, Card, Details, Empty, Field, ghostButtonClass, inputClass, Page, PageHeader } from "@/components/ui";
+import { Badge, Card, Details, Empty, Field, ghostButtonClass, inputClass, Page, PageHeader, Tabs } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
-import { expiryState, STATE_LABEL, STATE_TONE, STATUTORY } from "@/lib/checks";
+import { bestCheck, expiryState, STATE_LABEL, STATE_TONE, STATUTORY } from "@/lib/checks";
 import { prisma } from "@/lib/db";
 import { fmtDate, fullName } from "@/lib/format";
 
 import { addCheck, createCarer, setCarerStatus } from "../actions";
+import { ONBOARDING_TABS } from "./tabs";
 
 export const metadata = { title: "Onboarding" };
 
@@ -26,6 +27,7 @@ export default async function OnboardingPage() {
         intro="Bring carers in: record their checks and training, then mark them ready to work."
         actions={user.role === "ADMIN" ? <a href="/account/import?kind=carers" className="text-[13px] text-accent hover:underline">Import carers from a spreadsheet</a> : undefined}
       />
+      <Tabs tabs={ONBOARDING_TABS} active="/workforce/onboarding" />
 
       <div className="grid gap-4 md:grid-cols-[1fr_320px]">
         <div className="space-y-4">
@@ -33,9 +35,9 @@ export default async function OnboardingPage() {
           {onboarding.length === 0 ? <Empty>No one is onboarding. Add a carer to start.</Empty> : null}
           {carers.map((c) => {
             const rows = [
-              ...STATUTORY.map((s) => ({ label: s.label, check: c.checks.find((k) => k.kind === s.kind) ?? null })),
-              ...training.map((t) => ({ label: t, check: c.checks.find((k) => k.kind === "TRAINING" && k.name === t) ?? null })),
-              { label: "References", check: c.checks.find((k) => k.kind === "REFERENCE") ?? null },
+              ...STATUTORY.map((s) => ({ label: s.label, check: bestCheck(c.checks, s.kind) ?? null })),
+              ...training.map((t) => ({ label: t, check: bestCheck(c.checks, "TRAINING", t) ?? null })),
+              { label: "References", check: bestCheck(c.checks, "REFERENCE") ?? null },
             ];
             const blocking = rows.slice(0, STATUTORY.length).some((r) => ["MISSING", "EXPIRED"].includes(expiryState(r.check)));
             if (c.status === "ACTIVE" && !rows.some((r) => expiryState(r.check) !== "OK")) return null;

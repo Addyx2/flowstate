@@ -240,3 +240,14 @@ downloads up to 10,000 events, made safe to open in a spreadsheet, and the
 export is itself recorded. The trail can't be edited or deleted from
 Flowstate. Areas live in `lib/audit-format.ts`: a new audited action needs
 its prefix there.
+
+### D32 — Checks and expiry; the latest check counts (29 Nov 2026)
+- **Workforce → Onboarding → Checks and expiry** (a tab, so the sidebar keeps
+  D12's items): every carer's DBS, right to work and the training their role
+  needs, most urgent first, with each carer's next booked shift and a "Record
+  renewal" form on the row. Counts for blocking, expired, not on file, due in
+  60 days and in date. The Compliance layer's flags link here.
+- **A renewal replaces the old check everywhere.** Renewing adds a new record;
+  every screen, the shift suggestions, the Layers and the carer app now use
+  the one lasting longest (`bestCheck` in `lib/checks.ts`). Before this, some
+  places could still show a renewed carer as expired.

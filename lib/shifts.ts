@@ -2,7 +2,7 @@
 // booking follows the same rules however it's made.
 import type { SignalKind } from "@prisma/client";
 
-import { expiryState } from "./checks";
+import { bestCheck, expiryState } from "./checks";
 import { prisma } from "./db";
 import { fmtRange, fullName } from "./format";
 import { milesBetween } from "./geo";
@@ -202,10 +202,10 @@ export async function suggestCarers(agencyId: string, shiftId: string, now = new
       reasons.push(`${miles.toFixed(1)} miles away`);
     }
     for (const s of [{ kind: "DBS", label: "DBS" }, { kind: "RIGHT_TO_WORK", label: "Right to work" }] as const) {
-      const state = expiryState(c.checks.find((k) => k.kind === s.kind), now);
+      const state = expiryState(bestCheck(c.checks, s.kind), now);
       if (state === "EXPIRED" || state === "MISSING") blockers.push(`${s.label} ${state.toLowerCase()}`);
     }
-    const gaps = (shift.jobRole?.requiredTraining ?? []).filter((t) => ["MISSING", "EXPIRED"].includes(expiryState(c.checks.find((k) => k.kind === "TRAINING" && k.name === t), now)));
+    const gaps = (shift.jobRole?.requiredTraining ?? []).filter((t) => ["MISSING", "EXPIRED"].includes(expiryState(bestCheck(c.checks, "TRAINING", t), now)));
     if (gaps.length) {
       score -= 20;
       reasons.push(`no ${gaps.join(", ")}`);

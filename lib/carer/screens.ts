@@ -2,7 +2,7 @@
 // Shapes are checked against the shared contract before they're sent.
 import type { z } from "zod";
 
-import { daysUntil, expiryState, STATUTORY } from "@/lib/checks";
+import { bestCheck, daysUntil, expiryState, STATUTORY } from "@/lib/checks";
 import * as contract from "@/lib/contracts/aultrum-v1";
 import { prisma } from "@/lib/db";
 
@@ -181,10 +181,10 @@ export async function passportScreen(c: CarerRef, now = new Date()) {
     const state = expiryState(check, now);
     return { group, title, detail: check?.reference ?? null, state, expiresAt: check?.expiresAt?.toISOString() ?? null, daysLeft: check?.expiresAt ? daysUntil(check.expiresAt, now) : null };
   };
-  const training = [...new Map(checks.filter((k) => k.kind === "TRAINING").map((k) => [k.name, k])).values()];
+  const training = [...new Set(checks.filter((k) => k.kind === "TRAINING").map((k) => k.name))].map((name) => bestCheck(checks, "TRAINING", name)!);
   return contract.passportScreen.parse({
     org: orgName,
-    rows: [...STATUTORY.map((s) => row("statutory", s.label, checks.filter((k) => k.kind === s.kind).at(-1))), ...training.map((t) => row("training", t.name, t))],
+    rows: [...STATUTORY.map((s) => row("statutory", s.label, bestCheck(checks, s.kind))), ...training.map((t) => row("training", t.name, t))],
   });
 }
 

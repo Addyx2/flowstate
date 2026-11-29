@@ -4,7 +4,7 @@
 
 import type { SignalKind } from "@prisma/client";
 
-import { expiryState, STATUTORY } from "./checks";
+import { bestCheck, expiryState, STATUTORY } from "./checks";
 import { prisma } from "./db";
 import { fmtRange, fullName } from "./format";
 import { milesBetween } from "./geo";
@@ -284,7 +284,7 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
   for (const c of carers) {
     const booked = shiftsByCarer.get(c.id) ?? [];
     for (const s of STATUTORY) {
-      const check = c.checks.filter((k) => k.kind === s.kind).sort((a, b) => (b.expiresAt?.getTime() ?? Infinity) - (a.expiresAt?.getTime() ?? Infinity))[0];
+      const check = bestCheck(c.checks, s.kind);
       const state = expiryState(check, now);
       if ((state === "EXPIRED" || state === "MISSING") && booked.length) {
         const first = booked[0]!;
@@ -301,7 +301,7 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
           id: `comp-${c.id}-${s.kind}`,
           severity: "warn",
           subject: fullName(c),
-          href: "/workforce/onboarding",
+          href: "/workforce/onboarding/checks",
           reason: `${s.label} ${state === "DUE_SOON" ? `expires ${check!.expiresAt!.toLocaleDateString("en-GB")}` : state.toLowerCase()}`,
           action: "Record the renewed check",
         });
@@ -318,7 +318,7 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
     const carer = carerById.get(s.carerId!);
     if (!role || !carer) continue;
     const gaps = role.requiredTraining.filter((t) => {
-      const state = expiryState(carer.checks.find((k) => k.kind === "TRAINING" && k.name === t), now);
+      const state = expiryState(bestCheck(carer.checks, "TRAINING", t), now);
       return state === "MISSING" || state === "EXPIRED";
     });
     if (!gaps.length) continue;
@@ -396,7 +396,7 @@ export async function complianceGate(agencyId: string, carerId: string, now = ne
   if (carer.status === "INACTIVE") return `${fullName(carer)} is inactive`;
   for (const s of STATUTORY) {
     const state = expiryState(
-      carer.checks.filter((k) => k.kind === s.kind).sort((a, b) => (b.expiresAt?.getTime() ?? Infinity) - (a.expiresAt?.getTime() ?? Infinity))[0],
+      bestCheck(carer.checks, s.kind),
       now,
     );
     if (state === "EXPIRED" || state === "MISSING") return `${fullName(carer)}'s ${s.label} is ${state.toLowerCase()}`;

@@ -20,7 +20,7 @@ CSV reader (`lib/csv.ts`), email (`lib/email.ts`), the backup script.
 | 3 | ~~Command palette ⌘K and the Assist panel ⌘J~~ — **done** (D27) | Everywhere | Saved chats come with the Assist workspace (#7) |
 | 4 | ~~Phone layout~~ — **done** (D28): top bar and menu drawer; add to home screen | App shell | Coordinators use phones on the go |
 | 5 | ~~Audit log with CSV export~~ — **done** (D31). Account menu and Settings tabs wait for a second setting | Account → Settings | |
-| 6 | Compliance list with expiry dates (`app/(app)/compliance`) | Workforce | Complements the Compliance layer |
+| 6 | ~~Compliance list with expiry dates~~ — **done** (D32): Workforce → Onboarding → Checks and expiry | Workforce | |
 | 7 | Assist workspace: saved chats, automations, connections (`app/(app)/persona/assist/*`) | Persona → Assist, Associate | Routines = automations |
 | 8 | Pushbots pages (`app/(app)/persona/pushbots/*`) | Persona → Pushbots | |
 | 9 | Element screens for Gateway and Peak (`components/ElementScreen.tsx`, `lib/elements.ts`) | Elements | Embeds from Canvas |

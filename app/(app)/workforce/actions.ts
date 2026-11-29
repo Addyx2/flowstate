@@ -24,7 +24,7 @@ const optional = (max = 120) =>
     .transform((v) => (v ? v : null));
 
 function refresh() {
-  for (const p of ["/workforce/directory", "/workforce/onboarding", "/workforce/teams", "/watchboard", "/watchboard/qualifiers"]) revalidatePath(p);
+  for (const p of ["/workforce/directory", "/workforce/onboarding", "/workforce/onboarding/checks", "/workforce/teams", "/watchboard", "/watchboard/qualifiers"]) revalidatePath(p);
 }
 
 const carerSchema = z.object({
