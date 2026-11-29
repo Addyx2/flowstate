@@ -21,6 +21,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Carer API v1 | `app/api/carer/v1/*`, `lib/carer/*` | **Done** — matches the shared contract; Flowstate is an Aultrum app connector (D20) |
 | Assist | `/persona/assist`, `lib/assist.ts`, `app/api/assist` | **Done** — needs `ANTHROPIC_API_KEY`; proposals wait for confirmation |
 | Organisation | `/account/organisation`, `lib/password.ts`, `/login/set-password` | **Done** (D22) — add people, roles, remove access, set-password links |
+| Integrations | `/account/integrations`, `lib/integrations/*` | **Done** (D26) — catalog (live / by file / planned), bank holidays from GOV.UK |
 | Import | `/account/import`, `lib/import.ts`, `lib/import-run.ts` | **Done** (D24) — carers, Packages, visits from CSV; preview first; care columns stripped |
 | Pushbots, Associate | `/persona/*` | Placeholder (D18 step 3) |
 | Office, Supply | `/office/*`, `/supply/*` | Placeholder (D18 step 2) |
@@ -63,6 +64,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Integrations page (D26): catalog from Pleasant, care-records systems by file, GOV.UK bank holidays with daily cron |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D25: Watchboard pinned on its own at the top of the sidebar |
 | 27 Aug – 1 Oct 2026 | — | `main` | Scaffold: Next.js app, voice webhook, Honor module, add-ons sidebar |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Import wizard (D24) from Pleasant: carers, Packages, visits; care columns stripped before holding |

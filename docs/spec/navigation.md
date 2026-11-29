@@ -59,7 +59,7 @@ opens on the list the current page belongs to, otherwise the last one used.
 | Item | Route | Purpose |
 |---|---|---|
 | Settings | `/account/settings` | Agency settings |
-| Integrations | `/account/integrations` | Connected systems and APIs |
+| Integrations | `/account/integrations` | How Flowstate connects with other systems: live, by file (through Import) or planned (D26) |
 | Organisation | `/account/organisation` | The organisation's details, team and roles |
 | Links | `/account/links` | Manage everything published as a link (`spec/links.md`) |
 | Import | `/account/import` | Carers, Packages and visits from spreadsheets or other systems' exports, checked before anything is saved (D24) |

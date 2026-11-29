@@ -5,6 +5,7 @@ import { Badge, Details, Field, inputClass, linkClass, Page, PageHeader, Table, 
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtDay, fmtTime, fullName, startOfWeek } from "@/lib/format";
+import { agencyBankHolidays, ukDayKey } from "@/lib/integrations/bank-holidays";
 
 import { cancelAction, createShiftAction, unassignAction } from "../actions";
 
@@ -20,7 +21,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
   from.setDate(from.getDate() + offset * 7);
   const to = new Date(from.getTime() + 7 * 86_400_000);
 
-  const [shifts, packages, carers, roles] = await Promise.all([
+  const [shifts, packages, carers, roles, holidays] = await Promise.all([
     prisma.shift.findMany({
       where: { agencyId: user.agencyId, startAt: { gte: from, lt: to }, packageId: sp.package || undefined, carerId: sp.carer || undefined },
       include: { package: true, carer: true, jobRole: true },
@@ -29,6 +30,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
     prisma.package.findMany({ where: { agencyId: user.agencyId, active: true }, orderBy: { name: "asc" } }),
     prisma.carer.findMany({ where: { agencyId: user.agencyId, status: "ACTIVE" }, orderBy: { firstName: "asc" } }),
     prisma.jobRole.findMany({ where: { agencyId: user.agencyId } }),
+    agencyBankHolidays(user.agencyId),
   ]);
   const q = (week: number) => `?${new URLSearchParams({ week: String(week), ...(sp.package ? { package: sp.package } : {}), ...(sp.carer ? { carer: sp.carer } : {}) })}`;
   const filterName = sp.package ? packages.find((p) => p.id === sp.package)?.name : sp.carer ? fullName(carers.find((c) => c.id === sp.carer) ?? { firstName: "", lastName: "" }) : null;
@@ -112,6 +114,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
         {shifts.map((s) => {
           const lateMins = s.checkInAt ? Math.round((s.checkInAt.getTime() - s.startAt.getTime()) / 60_000) : null;
           const missed = !s.checkInAt && s.status === "BOOKED" && s.startAt.getTime() + 15 * 60_000 < Date.now();
+          const holiday = holidays.days.get(ukDayKey(s.startAt));
           return (
             <tr key={s.id}>
               <Td>
@@ -119,6 +122,11 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
                 <span className="block text-xs text-muted">
                   {fmtTime(s.startAt)}–{fmtTime(s.endAt)}
                 </span>
+                {holiday ? (
+                  <span className="mt-1 block" title={holiday}>
+                    <Badge tone="info">Bank holiday</Badge>
+                  </span>
+                ) : null}
               </Td>
               <Td>
                 <Link href={`?week=${offset}&package=${s.packageId}`} className={linkClass}>

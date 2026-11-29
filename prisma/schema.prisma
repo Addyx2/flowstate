@@ -91,6 +91,8 @@ model Agency {
   name      String
   /// Staff must sign in with Aultrum ID and two-step; password sign-in is off.
   requireTwoStep Boolean @default(false)
+  /// Which UK nation's bank holidays apply (Account → Integrations).
+  bankHolidayDivision String @default("england-and-wales")
   createdAt DateTime @default(now())
 
   users        User[]
@@ -456,4 +458,15 @@ model ImportSession {
   completedAt DateTime?
 
   @@index([agencyId, createdAt])
+}
+
+/// UK bank holidays from GOV.UK's public feed, refreshed daily. Not per
+/// organisation: the same public calendar for everyone.
+model BankHoliday {
+  division  String // england-and-wales | scotland | northern-ireland
+  date      String // YYYY-MM-DD
+  title     String
+  fetchedAt DateTime @default(now())
+
+  @@id([division, date])
 }

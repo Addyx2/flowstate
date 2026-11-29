@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { buttonClass, cn } from "./ui";
+import { buttonClass, cn, ghostButtonClass } from "./ui";
 
 export interface FormState {
   error?: string;
@@ -15,11 +15,14 @@ export function ActionForm({
   submit,
   children,
   className,
+  quiet = false,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   submit: string;
   children: React.ReactNode;
   className?: string;
+  /** An outline button, for secondary actions. */
+  quiet?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   return (
@@ -27,7 +30,7 @@ export function ActionForm({
       {children}
       {state.error ? <p className="text-sm text-bad">{state.error}</p> : null}
       {state.ok ? <p className="text-sm text-ok">{state.ok}</p> : null}
-      <button type="submit" disabled={pending} className={buttonClass}>
+      <button type="submit" disabled={pending} className={quiet ? ghostButtonClass : buttonClass}>
         {pending ? "Saving…" : submit}
       </button>
     </form>

@@ -10,7 +10,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "test": "tsx --test lib/*.test.ts lib/carer/*.test.ts",
+    "test": "tsx --test lib/*.test.ts lib/carer/*.test.ts lib/integrations/*.test.ts",
     "db:backup": "tsx scripts/backup.ts"
   },
   "dependencies": {

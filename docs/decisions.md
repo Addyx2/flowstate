@@ -185,3 +185,14 @@ pursued (Birdie, PASS).
 Watchboard is no longer a section of the Flowstate list. It sits by itself at
 the top of the sidebar, above the Flowstate · Persona · Elements toggle, and
 shows whichever list is open. Supersedes Watchboard's placement in D12.
+
+### D26 — Integrations page: live, by file, or planned (29 Nov 2026)
+Account → Integrations lists every connection from one catalog
+(`lib/integrations/catalog.ts`), each marked **Live**, **By file** or
+**Planned**. Nothing is shown as connected unless it is. Care-records systems
+(Birdie, PASS, Access, Nourish, CareLineLive) are "By file" through Import
+until a supplier agrees a direct connection. Live now: Aultrum ID, the
+Aultrum carer app, postcode lookup, and UK bank holidays from GOV.UK (refreshed
+daily by Vercel Cron, per nation, marked on shifts). The encrypted
+credentials store from Pleasant arrives with the first integration that needs
+keys (Xero or a care-records API), not before.

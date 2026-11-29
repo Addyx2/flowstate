@@ -113,7 +113,7 @@ export const NAVIGATION: NavSection[] = [
     adminOnly: true,
     items: [
       { href: "/account/settings", label: "Settings", purpose: "Agency settings." },
-      { href: "/account/integrations", label: "Integrations", purpose: "Connected systems and APIs." },
+      { href: "/account/integrations", label: "Integrations", purpose: "How Flowstate connects with the systems you already use.", built: true },
       { href: "/account/organisation", label: "Organisation", purpose: "Your organisation's name, and who can sign in and as what.", built: true },
       { href: "/account/links", label: "Links", purpose: "Publish anything as a link: a shift request to an agency, a carer invite, a praise link for a family, and more.", built: true },
       { href: "/account/import", label: "Import", purpose: "Bring carers, Packages and visits across from spreadsheets or other systems.", built: true },
