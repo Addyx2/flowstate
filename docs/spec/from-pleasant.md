@@ -19,7 +19,7 @@ CSV reader (`lib/csv.ts`), email (`lib/email.ts`), the backup script.
 | 2 | ~~Import wizard~~ — **done** (D24) | Account → Import | Carers, Packages, visits |
 | 3 | ~~Command palette ⌘K and the Assist panel ⌘J~~ — **done** (D27) | Everywhere | Saved chats come with the Assist workspace (#7) |
 | 4 | ~~Phone layout~~ — **done** (D28): top bar and menu drawer; add to home screen | App shell | Coordinators use phones on the go |
-| 5 | Account menu; Settings tabs; audit log with CSV export (`app/(app)/settings/audit`) | Account → Settings | The audit log is recorded already, with no screen |
+| 5 | ~~Audit log with CSV export~~ — **done** (D31). Account menu and Settings tabs wait for a second setting | Account → Settings | |
 | 6 | Compliance list with expiry dates (`app/(app)/compliance`) | Workforce | Complements the Compliance layer |
 | 7 | Assist workspace: saved chats, automations, connections (`app/(app)/persona/assist/*`) | Persona → Assist, Associate | Routines = automations |
 | 8 | Pushbots pages (`app/(app)/persona/pushbots/*`) | Persona → Pushbots | |

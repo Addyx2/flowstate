@@ -69,7 +69,7 @@ beside the page (D27).
 
 | Item | Route | Purpose |
 |---|---|---|
-| Settings | `/account/settings` | Agency settings |
+| Settings | `/account/settings` → `/account/settings/audit` | The audit log for now (D31); other settings join as tabs |
 | Integrations | `/account/integrations` | How Flowstate connects with other systems: live, by file (through Import) or planned (D26) |
 | Organisation | `/account/organisation` | The organisation's details, team and roles |
 | Links | `/account/links` | Manage everything published as a link (`spec/links.md`) |

@@ -23,6 +23,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Phone layout | `components/AppSidebar.tsx`, `app/manifest.ts` | **Done** (D28) — top bar and menu drawer below laptop width; add to home screen |
 | Search and Assist panel | `components/CommandPalette.tsx`, `components/assist/*`, `app/(app)/search` | **Done** (D27) — ⌘K search and go, ⌘J Assist beside any page |
 | Organisation | `/account/organisation`, `lib/password.ts`, `/login/set-password` | **Done** (D22) — add people, roles, remove access, set-password links |
+| Audit log | `/account/settings/audit`, `lib/audit-format.ts` | **Done** (D31) — filter by area, pages, CSV export |
 | Integrations | `/account/integrations`, `lib/integrations/*` | **Done** (D26) — catalog (live / by file / planned), bank holidays from GOV.UK |
 | Import | `/account/import`, `lib/import.ts`, `lib/import-run.ts` | **Done** (D24) — carers, Packages, visits from CSV; preview first; care columns stripped |
 | Pushbots, Associate | `/persona/*` | Placeholder (D18 step 3) |
@@ -66,6 +67,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D31: audit log screen (Account → Settings), area filters, CSV export |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D30: Qualifiers out of Persona; full page moved to `/watchboard/qualifiers` |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` → `main` | D29: sidebar categories carry the icons, pages indented under them; Assist motion while working. Phone layout (D28) to main |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D28: phone layout (top bar, menu drawer, no sideways scrolling on any page), home-screen icons |

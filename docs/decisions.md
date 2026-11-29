@@ -230,3 +230,13 @@ Qualifiers leave the Persona list. They live in the Watchboard: the Layer
 cards there, and the full page at `/watchboard/qualifiers` (reached from the
 Watchboard and ⌘K). The old `/persona/qualifiers` address redirects. Persona
 is Assist, Pushbots and Associate. Supersedes the Qualifiers page placement in D14.
+
+### D31 — Audit log screen (29 Nov 2026)
+Account → Settings opens the audit log (admins only): every recorded change,
+newest first, 50 to a page, filtered by area (Sign-in, Organisation, Carers,
+Packages and teams, Shifts, Links and praise, Imports, Assist, Integrations,
+Settings). Changes to who can sign in and how are highlighted. **Export CSV**
+downloads up to 10,000 events, made safe to open in a spreadsheet, and the
+export is itself recorded. The trail can't be edited or deleted from
+Flowstate. Areas live in `lib/audit-format.ts`: a new audited action needs
+its prefix there.
