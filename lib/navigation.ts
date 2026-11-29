@@ -141,3 +141,25 @@ export function groupForPath(path: string): NavGroup | null {
   if (path === "/elements" || path.startsWith("/elements/")) return "elements";
   return null;
 }
+
+/** Shortcuts offered in the ⌘K palette alongside the pages. */
+export const QUICK_ACTIONS: { label: string; href: string; keywords: string; adminOnly?: boolean }[] = [
+  { label: "Fill open shifts", href: "/shifts/open", keywords: "cover book assign unfilled" },
+  { label: "Add a shift", href: "/shifts/manage", keywords: "new create visit" },
+  { label: "Generate a week from rotas", href: "/shifts/rotas", keywords: "rota pattern schedule week" },
+  { label: "Answer carers' requests", href: "/shifts/requests", keywords: "swap time off holiday leave" },
+  { label: "Import carers, Packages or visits", href: "/account/import", keywords: "csv spreadsheet birdie access pass upload", adminOnly: true },
+  { label: "Make a link", href: "/account/links", keywords: "praise invite shift request agency publish share", adminOnly: true },
+  { label: "Add a coordinator or admin", href: "/account/organisation", keywords: "people team user invite role", adminOnly: true },
+];
+
+/** Every built page a role can open, for the ⌘K palette. */
+export function pagesFor(role: string): { label: string; href: string; section: string }[] {
+  const out: { label: string; href: string; section: string }[] = [];
+  for (const s of NAVIGATION) {
+    if (s.adminOnly && role !== "ADMIN") continue;
+    if (s.href && s.built) out.push({ label: s.title, href: s.href, section: s.title });
+    for (const i of s.items ?? []) if (i.built) out.push({ label: i.label, href: i.href, section: s.title });
+  }
+  return out;
+}

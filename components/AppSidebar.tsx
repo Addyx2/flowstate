@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { logoutAction } from "@/app/login/actions";
+import { openCommandPalette } from "@/components/CommandPalette";
 import { groupForPath, NAV_GROUPS, NAVIGATION, type NavGroup, type NavSection } from "@/lib/navigation";
 
 function cn(...classes: (string | false | undefined)[]) {
@@ -84,6 +85,16 @@ export function AppSidebar({ user }: { user: { name: string; role: string; agenc
         </Link>
         <span className="rounded-full border border-side-line px-2 py-0.5 text-[10px] text-side-muted">Prototype</span>
       </div>
+
+      <button
+        type="button"
+        onClick={openCommandPalette}
+        className="mx-1 mb-3 flex items-center gap-2 rounded-lg border border-side-line px-3 py-[7px] text-left text-[13px] text-side-muted transition-colors hover:bg-side-hover hover:text-side-ink"
+      >
+        <Icon d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" />
+        <span className="flex-1">Search…</span>
+        <kbd className="rounded border border-side-line px-1.5 text-[10px]">⌘K</kbd>
+      </button>
 
       <div className="mb-4">{NAVIGATION.filter((s) => s.pinned === "top" && visible(s)).map(renderSection)}</div>
 

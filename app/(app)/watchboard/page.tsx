@@ -7,6 +7,7 @@ import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtRange, fmtTime, fullName, hoursBetween, startOfWeek } from "@/lib/format";
 import { computeLayers } from "@/lib/qualifiers";
+import { AskAssistButton } from "@/components/assist/AssistPanel";
 
 export const metadata = { title: "Watchboard" };
 export const dynamic = "force-dynamic";
@@ -79,9 +80,7 @@ export default async function WatchboardPage() {
           <Link href="/persona/qualifiers" className={ghostButtonClass}>
             All qualifiers
           </Link>
-          <Link href="/persona/assist" className={buttonClass}>
-            Ask Assist
-          </Link>
+          <AskAssistButton className={buttonClass} />
         </div>
       </header>
 

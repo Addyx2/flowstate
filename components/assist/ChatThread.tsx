@@ -1,0 +1,97 @@
+"use client";
+
+import { buttonClass, cn, ghostButtonClass } from "@/components/ui";
+
+import type { Turn } from "./useAssistChat";
+
+export const STARTERS = ["What needs me today?", "Fill the open shifts for this weekend", "Who has low rapport, and why?", "Any requests waiting?"];
+
+/** The conversation, with proposed changes to confirm or decline. Used by the Assist page and panel. */
+export function ChatThread({
+  turns,
+  busy,
+  error,
+  onDecide,
+  onStart,
+  compact = false,
+}: {
+  turns: Turn[];
+  busy: boolean;
+  error: string | null;
+  onDecide: (id: string, approve: boolean) => void;
+  onStart: (text: string) => void;
+  compact?: boolean;
+}) {
+  return (
+    <div className="space-y-4">
+      {turns.length === 0 ? (
+        <div className={cn("flex gap-2", compact ? "flex-col" : "flex-wrap")}>
+          {STARTERS.map((s) => (
+            <button key={s} type="button" onClick={() => onStart(s)} className={cn(ghostButtonClass, compact && "text-left")}>
+              {s}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {turns.map((t, i) => (
+        <div key={i} className={t.role === "user" ? "ml-auto max-w-[85%] rounded-2xl rounded-br-md border border-line bg-subtle px-4 py-2.5" : "max-w-[95%] px-1"}>
+          <p className="whitespace-pre-wrap text-sm leading-relaxed">{t.text}</p>
+          {t.proposals?.map((p) => (
+            <div key={p.id} className="mt-3 rounded-xl border border-accent/30 bg-accent-soft p-3">
+              <p className="text-[12px] font-medium text-accent">Proposed change</p>
+              <p className="my-1 text-sm">{p.summary}</p>
+              {p.state === "pending" ? (
+                <div className="mt-2 flex gap-2">
+                  <button type="button" className={buttonClass} onClick={() => onDecide(p.id, true)}>
+                    Confirm
+                  </button>
+                  <button type="button" className={ghostButtonClass} onClick={() => onDecide(p.id, false)}>
+                    Decline
+                  </button>
+                </div>
+              ) : (
+                <p className={cn("text-xs", p.state === "done" ? "text-ok" : p.state === "failed" ? "text-bad" : "text-muted")}>{p.note}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+      {busy ? <p className="text-[13px] text-muted">Assist is looking…</p> : null}
+      {error ? <p className="text-sm text-bad">{error}</p> : null}
+    </div>
+  );
+}
+
+/** The message box. Enter sends; Shift+Enter adds a line. */
+export function Composer({ onSend, busy, inputRef }: { onSend: (text: string) => void; busy: boolean; inputRef?: React.Ref<HTMLTextAreaElement> }) {
+  return (
+    <form
+      className="flex items-end gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const box = e.currentTarget.elements.namedItem("message") as HTMLTextAreaElement;
+        if (!box.value.trim() || busy) return;
+        onSend(box.value);
+        box.value = "";
+      }}
+    >
+      <textarea
+        ref={inputRef}
+        name="message"
+        rows={1}
+        maxLength={4000}
+        placeholder="Ask Assist, or tell it what to do…"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            e.currentTarget.form?.requestSubmit();
+          }
+        }}
+        className="max-h-40 min-h-[40px] w-full resize-none rounded-lg border border-line bg-field px-3 py-2 text-sm text-ink outline-none placeholder:text-faint focus:border-faint"
+      />
+      <button type="submit" disabled={busy} className={buttonClass}>
+        Send
+      </button>
+    </form>
+  );
+}

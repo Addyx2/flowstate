@@ -17,7 +17,7 @@ CSV reader (`lib/csv.ts`), email (`lib/email.ts`), the backup script.
 |---|---|---|---|
 | 1 | Integrations page and catalog — **done** (D26); the encrypted credentials store comes with the first integration that needs keys | Account → Integrations | See "Integrations" below |
 | 2 | ~~Import wizard~~ — **done** (D24) | Account → Import | Carers, Packages, visits |
-| 3 | Command palette ⌘K and the Assist panel ⌘J on every page (`components/CommandPalette.tsx`, `components/assist/*`) | Everywhere | Assist already exists as a page |
+| 3 | ~~Command palette ⌘K and the Assist panel ⌘J~~ — **done** (D27) | Everywhere | Saved chats come with the Assist workspace (#7) |
 | 4 | Phone layout: `SidebarShell`, `MobileHeader`, `InstallAppButton` | App shell | Coordinators use phones on the go |
 | 5 | Account menu; Settings tabs; audit log with CSV export (`app/(app)/settings/audit`) | Account → Settings | The audit log is recorded already, with no screen |
 | 6 | Compliance list with expiry dates (`app/(app)/compliance`) | Workforce | Complements the Compliance layer |

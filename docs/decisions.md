@@ -196,3 +196,13 @@ Aultrum carer app, postcode lookup, and UK bank holidays from GOV.UK (refreshed
 daily by Vercel Cron, per nation, marked on shifts). The encrypted
 credentials store from Pleasant arrives with the first integration that needs
 keys (Xero or a care-records API), not before.
+
+### D27 — Search (⌘K) and Assist beside every page (⌘J) (29 Nov 2026)
+Carried over from Pleasant. **⌘K** opens a palette that searches the
+organisation's carers, Packages and key persons (names, emails, postcodes:
+never anything about the person's care), lists the pages and shortcuts the
+person's role can open (from the sidebar's own list), and sends anything typed
+to Assist. **⌘J** opens Assist in a panel beside the current page; it's the
+same Assist as the full page, with the same confirm-before-change rule and
+the 999 reminder. The conversation lasts for the browser tab only: nothing is
+saved on the server until the Assist workspace (saved chats) is built.
