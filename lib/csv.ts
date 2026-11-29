@@ -152,7 +152,11 @@ export function parseDate(value: string): Date | null {
     const match = format.regex.exec(raw);
     if (match) {
       const date = format.build(match);
-      return Number.isNaN(date.getTime()) ? null : date;
+      if (Number.isNaN(date.getTime())) return null;
+      // Reject dates JavaScript would roll over, like 31/02 becoming 3 March.
+      const iso = /^\d{4}-/.test(raw);
+      const [day, month] = iso ? [Number(match[3]), Number(match[2])] : [Number(match[1]), Number(match[2])];
+      return date.getDate() === day && date.getMonth() === month - 1 ? date : null;
     }
   }
   return null;

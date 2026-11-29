@@ -20,7 +20,12 @@ export default async function OnboardingPage() {
 
   return (
     <Page>
-      <PageHeader eyebrow="WORKFORCE // ONBOARDING" title="Onboarding" intro="Bring carers in: record their checks and training, then mark them ready to work." />
+      <PageHeader
+        eyebrow="WORKFORCE // ONBOARDING"
+        title="Onboarding"
+        intro="Bring carers in: record their checks and training, then mark them ready to work."
+        actions={user.role === "ADMIN" ? <a href="/account/import?kind=carers" className="text-[13px] text-accent hover:underline">Import carers from a spreadsheet</a> : undefined}
+      />
 
       <div className="grid gap-4 md:grid-cols-[1fr_320px]">
         <div className="space-y-4">

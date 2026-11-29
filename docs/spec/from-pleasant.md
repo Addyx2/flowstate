@@ -16,7 +16,7 @@ CSV reader (`lib/csv.ts`), email (`lib/email.ts`), the backup script.
 | # | Pleasant | Flowstate | Notes |
 |---|---|---|---|
 | 1 | Integrations: catalog, encrypted store, Settings → Integrations page (`lib/integrations/*`) | Account → Integrations | See "Integrations" below |
-| 2 | Import wizard with a preview before anything is written (`app/(app)/import`) | Workforce → Onboarding / Teams | Carers, Packages, rotas from spreadsheets |
+| 2 | ~~Import wizard~~ — **done** (D24) | Account → Import | Carers, Packages, visits |
 | 3 | Command palette ⌘K and the Assist panel ⌘J on every page (`components/CommandPalette.tsx`, `components/assist/*`) | Everywhere | Assist already exists as a page |
 | 4 | Phone layout: `SidebarShell`, `MobileHeader`, `InstallAppButton` | App shell | Coordinators use phones on the go |
 | 5 | Account menu; Settings tabs; audit log with CSV export (`app/(app)/settings/audit`) | Account → Settings | The audit log is recorded already, with no screen |

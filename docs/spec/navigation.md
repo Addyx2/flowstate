@@ -56,6 +56,7 @@ bottom under every list.
 | Integrations | `/account/integrations` | Connected systems and APIs |
 | Organisation | `/account/organisation` | The organisation's details, team and roles |
 | Links | `/account/links` | Manage everything published as a link (`spec/links.md`) |
+| Import | `/account/import` | Carers, Packages and visits from spreadsheets or other systems' exports, checked before anything is saved (D24) |
 
 ## Rules
 

@@ -105,6 +105,7 @@ model Agency {
   signals      Signal[]
   auditEvents  AuditEvent[]
   assistAsks   AssistAction[]
+  imports      ImportSession[]
 }
 
 model User {
@@ -436,4 +437,23 @@ model RateLimit {
   key         String   @id
   windowStart DateTime
   count       Int      @default(0)
+}
+
+/// A spreadsheet checked in the import wizard, kept until it's imported.
+model ImportSession {
+  id          String    @id @default(cuid())
+  agencyId    String
+  agency      Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  createdById String
+  kind        String // carers | packages | visits
+  fileName    String?
+  payload     String // the CSV text as uploaded
+  totalRows   Int       @default(0)
+  createdRows Int       @default(0)
+  skippedRows Int       @default(0)
+  status      String    @default("CHECKED") // CHECKED | IMPORTED
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([agencyId, createdAt])
 }

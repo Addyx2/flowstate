@@ -102,3 +102,9 @@ test("csvCell quotes and neutralises formulas", () => {
   assert.equal(csvCell(-5), "-5");
   assert.equal(csvCell(null), "");
 });
+
+test("parseDate rejects dates that don't exist", () => {
+  assert.equal(parseDate("31/02/2026"), null);
+  assert.equal(parseDate("2026-02-30"), null);
+  assert.equal(parseDate("29/02/2028")?.getDate(), 29);
+});

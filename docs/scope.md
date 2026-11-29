@@ -19,6 +19,11 @@ data standard and an Assured Supplier List — Flowstate is not one.
 | Visit check-in/out (v2) | No | Call monitoring; useful inspection evidence for the agency |
 | Care notes (Later) | **Yes — out of scope** | This is the line |
 
+## Imports
+
+Imported files have care-record columns removed before they are read or
+stored (D24). Never add a column to the import that would carry care detail.
+
 ## Still applies
 
 - ICO registration and UK GDPR.

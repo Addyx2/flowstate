@@ -20,7 +20,12 @@ export default async function TeamsPage() {
 
   return (
     <Page>
-      <PageHeader eyebrow="WORKFORCE // TEAMS" title="Teams" intro="Each Package — a care receiver or a care home — and the care team around it." />
+      <PageHeader
+        eyebrow="WORKFORCE // TEAMS"
+        title="Teams"
+        intro="Each Package — a care receiver or a care home — and the care team around it."
+        actions={user.role === "ADMIN" ? <a href="/account/import?kind=packages" className="text-[13px] text-accent hover:underline">Import Packages or visits</a> : undefined}
+      />
       <div className="grid gap-4 md:grid-cols-[1fr_320px]">
         <Table head={["Package", "Kind", "Team", "Open shifts"]} empty="No Packages yet. Create one to start a team.">
           {packages.map((p) => (

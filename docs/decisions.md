@@ -167,3 +167,16 @@ active admin, and no one can remove themselves. Carers are not managed here
   turns password sign-in off; an admin can only turn it on after using
   two-step themselves.
 - **Carry-over from Pleasant** is mapped in `spec/from-pleasant.md`; integrations come next.
+
+### D24 — Import from spreadsheets and other systems (29 Nov 2026)
+Account → Import (Pleasant's wizard, adapted): carers, Packages and visits from
+CSV, from a spreadsheet or another system's export (Birdie, Access, PASS…).
+Checking a file shows what would happen before anything is saved; nothing
+existing is overwritten. Columns about the person's health, needs or
+medication are **removed before the file is read or held** and are reported as
+left out. Checked-but-unimported files are deleted after a day; imported ones
+are cleared at once. Visits match Packages by name and carers by name or
+email; past visits arrive as done and count toward Rapport's continuity, and
+carers can join the teams of Packages they visit. This is the route that
+works with every care-records system today, while API partnerships are
+pursued (Birdie, PASS).
