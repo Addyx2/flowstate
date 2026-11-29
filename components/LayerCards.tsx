@@ -31,7 +31,7 @@ export function LayerCards({ layers, max = 4 }: { layers: Layer[]; max?: number 
               ))}
             </ul>
             {l.flags.length > max ? (
-              <Link href={`/persona/qualifiers#${l.id}`} className="mt-4 block text-[12px] text-accent hover:underline">
+              <Link href={`/watchboard/qualifiers#${l.id}`} className="mt-4 block text-[12px] text-accent hover:underline">
                 {l.flags.length - max} more on Qualifiers
               </Link>
             ) : null}

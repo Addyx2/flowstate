@@ -21,7 +21,7 @@ export async function decideProposal(id: string, approve: boolean): Promise<{ ok
   await prisma.assistAction.update({ where: { id }, data: { status: result.ok ? "DONE" : "FAILED", result: result.ok ? result.message : result.error } });
   if (result.ok) {
     await recordAudit(user, { action: `assist.${action.tool.replace("propose_", "")}`, summary: `Assist: ${result.message}`, targetType: "AssistAction", targetId: id });
-    for (const p of ["/watchboard", "/shifts/open", "/shifts/manage", "/shifts/requests", "/persona/qualifiers"]) revalidatePath(p);
+    for (const p of ["/watchboard", "/shifts/open", "/shifts/manage", "/shifts/requests", "/watchboard/qualifiers"]) revalidatePath(p);
   }
   return { ok: result.ok, message: result.ok ? result.message : result.error };
 }

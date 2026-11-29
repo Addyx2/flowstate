@@ -224,3 +224,9 @@ over: browsers already offer "Add to Home Screen".
   turning spark and bouncing dots, the panel has a moving line under its
   header, and the closed Assist button pulses and reads "Working…". Replies
   fade in. All of it stops for people who ask their device for reduced motion.
+
+### D30 — Qualifiers belong to the Watchboard only (29 Nov 2026)
+Qualifiers leave the Persona list. They live in the Watchboard: the Layer
+cards there, and the full page at `/watchboard/qualifiers` (reached from the
+Watchboard and ⌘K). The old `/persona/qualifiers` address redirects. Persona
+is Assist, Pushbots and Associate. Supersedes the Qualifiers page placement in D14.

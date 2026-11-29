@@ -77,14 +77,14 @@ export default async function WatchboardPage() {
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-serif text-[36px] leading-tight tracking-[-0.01em] md:text-[42px]">{user.agency.name}&rsquo;s Watchboard</h1>
         <div className="flex gap-2">
-          <Link href="/persona/qualifiers" className={ghostButtonClass}>
+          <Link href="/watchboard/qualifiers" className={ghostButtonClass}>
             All qualifiers
           </Link>
           <AskAssistButton className={buttonClass} />
         </div>
       </header>
 
-      <Link href="/persona/qualifiers" className="mb-6 flex items-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-[14px] text-ink hover:border-faint">
+      <Link href="/watchboard/qualifiers" className="mb-6 flex items-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-[14px] text-ink hover:border-faint">
         <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ink font-serif text-[13px] text-white">F</span>
         {flags ? (
           <span>
@@ -130,7 +130,7 @@ export default async function WatchboardPage() {
       <section className="mt-8">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="text-[17px] font-medium">Qualifiers</h2>
-          <Link href="/persona/qualifiers" className="text-[13px] text-accent hover:underline">
+          <Link href="/watchboard/qualifiers" className="text-[13px] text-accent hover:underline">
             See every flag
           </Link>
         </div>

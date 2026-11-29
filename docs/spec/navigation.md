@@ -29,6 +29,7 @@ beside the page (D27).
 | Route | Purpose |
 |---|---|
 | `/watchboard` | The important parts of every feature in one view, including the **Qualifiers as sliding cards** (`spec/persona.md`) |
+| `/watchboard/qualifiers` | The Qualifiers in full: every Layer's flags and why (D30). Not in the Persona list |
 
 ### Flowstate
 
@@ -53,7 +54,6 @@ beside the page (D27).
 |---|---|---|
 | Assist | `/persona/assist` | AI assistant that answers and does work, with confirmation |
 | Pushbots | `/persona/pushbots` | The agency's texting bot for carers and office staff |
-| Qualifiers | `/persona/qualifiers` | Competence, Compliance, Shift Readiness and Rapport in full |
 | Associate | `/persona/associate` | Routines, each user's directives, and qualifying Packages or workforces |
 
 ### Elements — add-ons run on Canvas

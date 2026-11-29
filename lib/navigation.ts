@@ -82,7 +82,6 @@ export const NAVIGATION: NavSection[] = [
     items: [
       { href: "/persona/assist", label: "Assist", purpose: "Ask about your agency or get work done. Every change waits for your confirmation.", built: true },
       { href: "/persona/pushbots", label: "Pushbots", purpose: "Your agency's number that carers and office staff text." },
-      { href: "/persona/qualifiers", label: "Qualifiers", purpose: "Competence, Compliance, Shift Readiness and Rapport in full: scores, what's flagged and why.", built: true },
       { href: "/persona/associate", label: "Associate", purpose: "Routines, your own directives (e.g. \"tell me when Sarah and Mark have a better rapport\"), and qualifying Packages or workforces." },
     ],
   },
@@ -145,6 +144,7 @@ export function groupForPath(path: string): NavGroup | null {
 /** Shortcuts offered in the ⌘K palette alongside the pages. */
 export const QUICK_ACTIONS: { label: string; href: string; keywords: string; adminOnly?: boolean }[] = [
   { label: "Fill open shifts", href: "/shifts/open", keywords: "cover book assign unfilled" },
+  { label: "Qualifiers in full", href: "/watchboard/qualifiers", keywords: "layers competence compliance readiness rapport flags" },
   { label: "Add a shift", href: "/shifts/manage", keywords: "new create visit" },
   { label: "Generate a week from rotas", href: "/shifts/rotas", keywords: "rota pattern schedule week" },
   { label: "Answer carers' requests", href: "/shifts/requests", keywords: "swap time off holiday leave" },

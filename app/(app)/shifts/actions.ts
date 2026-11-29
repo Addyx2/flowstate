@@ -11,7 +11,7 @@ import { startOfWeek } from "@/lib/format";
 import { bookShift, cancelShift, createShift, decideRequest, generateFromRota, unassignShift, type Result } from "@/lib/shifts";
 
 function refresh() {
-  for (const p of ["/shifts/rotas", "/shifts/open", "/shifts/manage", "/shifts/requests", "/watchboard", "/persona/qualifiers", "/workforce/teams"]) revalidatePath(p, "layout");
+  for (const p of ["/shifts/rotas", "/shifts/open", "/shifts/manage", "/shifts/requests", "/watchboard", "/watchboard/qualifiers", "/workforce/teams"]) revalidatePath(p, "layout");
 }
 
 async function done(user: Awaited<ReturnType<typeof requireOffice>>, action: string, result: Result, targetId?: string): Promise<FormState> {
