@@ -1,0 +1,35 @@
+name: Uptime
+
+# Every 10 minutes, from outside: Flowstate and its database, sign-in keys
+# Aultrum ID fetches, and the Carer API (up when it refuses a call without a
+# token). A failed run emails this repository's watchers. GitHub can start
+# scheduled runs a few minutes late, so this is a floor, not a pager.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - { name: "Flowstate and database", url: "https://flowstate.aultrum.co.uk/api/health", expect: "200" }
+          - { name: "Sign-in keys (Aultrum ID)", url: "https://flowstate.aultrum.co.uk/.well-known/jwks.json", expect: "200" }
+          - { name: "Carer API", url: "https://flowstate.aultrum.co.uk/api/carer/v1/home", expect: "401" }
+    steps:
+      - name: ${{ matrix.check.name }}
+        run: |
+          # Two tries a minute apart, so one slow cold start isn't an outage.
+          for attempt in 1 2; do
+            code=$(curl -s -o body.txt -w '%{http_code}' -m 20 "${{ matrix.check.url }}" || echo 000)
+            if [ "$code" = "${{ matrix.check.expect }}" ]; then echo "up: HTTP $code"; exit 0; fi
+            echo "attempt $attempt: HTTP $code $(head -c 300 body.txt 2>/dev/null)"
+            [ $attempt = 1 ] && sleep 60
+          done
+          echo "::error title=Down::${{ matrix.check.name }} (${{ matrix.check.url }}) answered HTTP $code, expected ${{ matrix.check.expect }}"
+          exit 1

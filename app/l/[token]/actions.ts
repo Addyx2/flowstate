@@ -6,6 +6,7 @@ import { z } from "zod";
 import { recordAudit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { findLink } from "@/lib/links";
+import { allow, callerIp } from "@/lib/rate-limit";
 
 export interface PublicState {
   error?: string;
@@ -29,6 +30,7 @@ export async function submitPraise(_prev: PublicState, formData: FormData): Prom
   const parsed = praiseSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const link = await liveLink(parsed.data.token);
+  if (link && (!(await allow(`praise-link:${link.id}`, 20, 60 * 60)) || !(await allow(`praise-ip:${await callerIp()}`, 30, 60 * 60)))) return { error: "Thank you — that's a lot of messages for now. Try again later." };
   if (!link || link.kind !== "PRAISE" || !link.package) return { error: "This link has ended. Ask the agency for a new one." };
   const onTeam = link.package.team.some((m) => m.carerId === parsed.data.carerId);
   if (!onTeam) return { error: "Choose someone from the list." };
@@ -54,6 +56,7 @@ const responseSchema = z.object({
 export async function respondToShiftRequest(_prev: PublicState, formData: FormData): Promise<PublicState> {
   const parsed = responseSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "Choose an answer" };
+  if (!(await allow(`shift-reply:${await callerIp()}`, 20, 60 * 60))) return { error: "Too many answers from here. Try again later." };
   const link = await liveLink(parsed.data.token);
   if (!link || link.kind !== "SHIFT_REQUEST" || !link.shift) return { error: "This request has closed." };
   if (link.shift.status !== "OPEN") return { error: "This shift has already been covered. Thank you." };

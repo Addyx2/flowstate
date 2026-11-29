@@ -7,6 +7,7 @@ import { recordAudit } from "@/lib/audit";
 import { removeMembership, reportMembership } from "@/lib/aultrum-id";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { passwordLinkEmail, sendEmail } from "@/lib/email";
 import { issuePasswordLink } from "@/lib/password";
 import { absoluteUrl } from "@/lib/url";
 
@@ -50,7 +51,9 @@ export async function addMember(_prev: OrgState, formData: FormData): Promise<Or
   const token = await issuePasswordLink(user.id);
   await recordAudit(admin, { action: "user.add", summary: `Added ${user.name} (${user.email}) as ${user.role.toLowerCase()}`, targetType: "User", targetId: user.id });
   revalidatePath(PATH);
-  return { ok: `${user.name} added. Send them this link to set a password:`, url: await absoluteUrl(`/login/set-password?token=${token}`) };
+  const url = await absoluteUrl(`/login/set-password?token=${token}`);
+  const { delivered } = await sendEmail({ to: user.email, ...passwordLinkEmail({ name: user.name, organisation: admin.agency.name, url, invitedBy: admin.name }) });
+  return { ok: delivered ? `${user.name} added and emailed. The link is here too:` : `${user.name} added. Send them this link to set a password:`, url };
 }
 
 /** A fresh set-password link, e.g. if the first one expired or was lost. */
@@ -60,7 +63,9 @@ export async function passwordLinkFor(_prev: OrgState, formData: FormData): Prom
   if (!user) return { error: "Not found" };
   const token = await issuePasswordLink(user.id);
   await recordAudit(admin, { action: "user.password_link", summary: `Made a set-password link for ${user.name}`, targetType: "User", targetId: user.id });
-  return { ok: "Valid for 72 hours, once.", url: await absoluteUrl(`/login/set-password?token=${token}`) };
+  const url = await absoluteUrl(`/login/set-password?token=${token}`);
+  const { delivered } = await sendEmail({ to: user.email, ...passwordLinkEmail({ name: user.name, organisation: admin.agency.name, url, invitedBy: admin.name }) });
+  return { ok: delivered ? "Emailed. Valid for 72 hours, once." : "Valid for 72 hours, once.", url };
 }
 
 export async function changeRole(formData: FormData): Promise<void> {
@@ -94,4 +99,16 @@ export async function setActive(formData: FormData): Promise<void> {
     await recordAudit(admin, { action: "user.reactivate", summary: `Restored ${user.name}'s access`, targetType: "User", targetId: user.id });
   }
   revalidatePath(PATH);
+}
+
+/** Require Aultrum ID with two-step for everyone (turns password sign-in off). */
+export async function setRequireTwoStep(_prev: OrgState, formData: FormData): Promise<OrgState> {
+  const admin = await requireAdmin();
+  const on = formData.get("on") === "yes";
+  // You can only require what you've used yourself, so you can't lock yourself out.
+  if (on && !admin.lastTwoStepAt) return { error: "First sign in with Aultrum ID using two-step yourself, then turn this on." };
+  await prisma.agency.update({ where: { id: admin.agencyId }, data: { requireTwoStep: on } });
+  await recordAudit(admin, { action: "agency.two_step", summary: on ? "Required two-step for everyone" : "Stopped requiring two-step", targetType: "Agency", targetId: admin.agencyId });
+  revalidatePath(PATH);
+  return { ok: on ? "Two-step is now required. Password sign-in is off." : "Two-step is no longer required." };
 }

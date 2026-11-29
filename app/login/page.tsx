@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { aultrumIdAvailable } from "@/lib/aultrum-id";
 import { DEMO_MODE } from "@/lib/constants";
 import { isOfficeRole } from "@/lib/permissions";
+import { signupMode } from "@/lib/signup";
 import { safeNextPath } from "@/lib/url";
 
 import { LoginForm } from "./LoginForm";
@@ -16,6 +17,8 @@ const AULTRUM_ERRORS: Record<string, string> = {
   failed: "Aultrum ID couldn't sign you in. Try again, or use your password.",
   "no-account": "That Aultrum ID isn't linked to a Flowstate account yet. Sign in with your password once to link it.",
   "no-access": "This account no longer has access.",
+  "password-set": "Password set. Your organisation signs in with Aultrum ID and two-step: choose Sign in with Aultrum ID, and confirm this password once to link it.",
+  "two-step": "Your organisation requires two-step. Turn it on in your Aultrum ID account (Workspace → Account), then sign in again.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -57,6 +60,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           ) : null}
           <LoginForm next={next} demo={DEMO_MODE} />
           {DEMO_MODE ? <p className="mt-6 rounded-lg bg-subtle px-3 py-2 text-[13px] text-muted">Demo: admin@flowstate.demo / flowstate123</p> : null}
+          {signupMode() !== "closed" ? (
+            <p className="mt-6 text-center text-[13px] text-muted">
+              New to Flowstate?{" "}
+              <a href="/signup" className="text-accent hover:underline">
+                Set up your organisation
+              </a>
+            </p>
+          ) : null}
         </div>
       </section>
     </main>

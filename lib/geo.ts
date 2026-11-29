@@ -26,3 +26,25 @@ export async function geocodePostcode(postcode: string | null | undefined): Prom
     return null;
   }
 }
+
+/** Looks up to 100 postcodes in one request. Unknown ones are simply missing. */
+export async function geocodePostcodes(postcodes: string[]): Promise<Map<string, { lat: number; lng: number }>> {
+  const out = new Map<string, { lat: number; lng: number }>();
+  const clean = [...new Set(postcodes.map((p) => p.replace(/\s+/g, "").toUpperCase()).filter((p) => /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(p)))];
+  for (let i = 0; i < clean.length; i += 100) {
+    try {
+      const res = await fetch("https://api.postcodes.io/postcodes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ postcodes: clean.slice(i, i + 100) }),
+        signal: AbortSignal.timeout(5_000),
+      });
+      if (!res.ok) continue;
+      const json = (await res.json()) as { result?: { query: string; result: { latitude: number; longitude: number } | null }[] };
+      for (const r of json.result ?? []) if (r.result) out.set(r.query.replace(/\s+/g, "").toUpperCase(), { lat: r.result.latitude, lng: r.result.longitude });
+    } catch {
+      // unreachable: distances show as unknown
+    }
+  }
+  return out;
+}

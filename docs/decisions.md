@@ -150,3 +150,20 @@ password is what Aultrum ID asks for once when they link. Role changes and
 removals sign the person out everywhere; an organisation always keeps one
 active admin, and no one can remove themselves. Carers are not managed here
 (they join through the Aultrum carer app, D10).
+
+### D23 — Pilot readiness, section 1 (29 Nov 2026)
+- **Separate databases:** production uses `flowstate-db`; Preview and
+  Development use `flowstate-preview-db` (both Neon, London). Demo data is
+  seeded on previews only, never production.
+- **Organisation setup** (`/signup`) is Pleasant's onboarding wizard
+  (organisation, then carers from a pasted list), gated by `SIGNUP_CODE`
+  during the pilot; closed in production without one.
+- **Email** through Resend when `RESEND_API_KEY` is set; links are still shown to copy.
+- **Rate limits** in the database on sign-in, sign-up, set-password, public
+  links and Assist. **Health** checks the database; an **uptime** workflow
+  checks Flowstate every 10 minutes; `npm run db:backup` exports the database.
+- **Two-step:** Aultrum ID's ID token says whether a sign-in passed two-step
+  (`amr`). An organisation can require it (Account → Organisation), which
+  turns password sign-in off; an admin can only turn it on after using
+  two-step themselves.
+- **Carry-over from Pleasant** is mapped in `spec/from-pleasant.md`; integrations come next.

@@ -9,6 +9,7 @@ import { SESSION_COOKIE, setSessionCookie, verifyPassword } from "@/lib/auth";
 import { LOCKOUT_MINUTES, MAX_FAILED_LOGINS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { isOfficeRole } from "@/lib/permissions";
+import { allow, callerIp } from "@/lib/rate-limit";
 import { safeNextPath } from "@/lib/url";
 
 export interface LoginState {
@@ -27,10 +28,11 @@ const DUMMY_HASH = "$2a$10$CwTycUXWue0Thq9StjUM0uJ8.wjv1yUuRcIKAv8nh9Z3jO0Hn0V3K
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const typedEmail = String(formData.get("email") ?? "");
   const fail = (error: string): LoginState => ({ error, email: typedEmail });
+  if (!(await allow(`login:${await callerIp()}`, 30, 15 * 60))) return fail("Too many sign-in attempts from here. Try again in a few minutes.");
   const parsed = loginSchema.safeParse({ email: typedEmail, password: formData.get("password") });
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Check your details and try again");
 
-  const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
+  const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() }, include: { agency: { select: { requireTwoStep: true } } } });
   if (!user) {
     await verifyPassword(parsed.data.password, DUMMY_HASH);
     return fail("Incorrect email or password");
@@ -56,6 +58,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     return fail("Incorrect email or password");
   }
   if (!isOfficeRole(user.role)) return fail("Carers use the Aultrum carer app, not this site.");
+  if (user.agency.requireTwoStep) return fail("Your organisation signs in with Aultrum ID and two-step. Use the Aultrum ID button.");
 
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), failedLoginCount: 0, lockedUntil: null } });
   await recordAudit(user, { action: "auth.login", summary: "Signed in", targetType: "User", targetId: user.id });

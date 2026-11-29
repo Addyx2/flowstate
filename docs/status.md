@@ -31,10 +31,9 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 - **Preview** (this branch): https://flowstate-git-claude-flowstate-no-cqc-w3j841-aultrum-dev.vercel.app
   — behind Vercel login (team `aultrum-dev`); demo sign-ins shown on the login page.
-- **Database:** Neon `flowstate-db` (free plan, London `lhr1`), connected to
-  Production and Preview. Builds migrate over the direct connection and seed
+- **Databases:** Neon `flowstate-db` for Production and `flowstate-preview-db`
+  for Preview and Development (both free plan, London `lhr1`) — D23. Builds migrate over the direct connection and seed
   demo data only into an empty database (`vercel.json`).
-- **Production** (`flowstate.aultrum.co.uk`) still serves `main` until this branch is merged.
 - `ANTHROPIC_API_KEY` on Vercel may be empty: Assist says "isn't set up" until a key is added.
 
 ## Next
@@ -64,6 +63,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
 | 27 Aug – 1 Oct 2026 | — | `main` | Scaffold: Next.js app, voice webhook, Honor module, add-ons sidebar |
+| 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Section 1 (D23): separate DBs, gated signup wizard from Pleasant, email, rate limits, uptime, backups, two-step; `spec/from-pleasant.md` |
 | 27 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` → `main` | Organisation page (D22): team, roles, set-password links for Aultrum ID linking |
 | 27 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` → `main` | Redesign (D21): warm editorial look, new Watchboard charts; merged to main |
 | 26 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Deployed preview on Vercel with a new Neon database (London); fresh AUTH_SECRET |

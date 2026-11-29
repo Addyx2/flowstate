@@ -31,6 +31,7 @@ export async function setPasswordWithLink(token: string, passwordHash: string, n
   const user = await userForPasswordLink(token, now);
   if (!user) return null;
   return prisma.user.update({
+    include: { agency: { select: { requireTwoStep: true } } },
     where: { id: user.id },
     data: { passwordHash, passwordTokenHash: null, passwordTokenExpAt: null, sessionVersion: { increment: 1 }, failedLoginCount: 0, lockedUntil: null },
   });

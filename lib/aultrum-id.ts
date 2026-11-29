@@ -142,6 +142,8 @@ export interface AultrumIdentity {
   sub: string;
   email: string;
   name: string;
+  /** This sign-in passed two-step at Aultrum ID (amr includes "otp"). */
+  twoStep: boolean;
 }
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
@@ -178,7 +180,8 @@ export async function completeSignIn(code: string, redirectUri: string, pending:
   });
   if (payload.nonce !== pending.nonce) throw new Error("Aultrum ID nonce mismatch");
   if (!payload.sub || typeof payload.email !== "string") throw new Error("Aultrum ID token is missing claims");
-  return { sub: payload.sub, email: payload.email.toLowerCase(), name: String(payload.name ?? "") };
+  const amr = Array.isArray(payload.amr) ? payload.amr : [];
+  return { sub: payload.sub, email: payload.email.toLowerCase(), name: String(payload.name ?? ""), twoStep: amr.includes("otp") };
 }
 
 async function productApi(method: "PUT" | "POST" | "DELETE", path: string, body: unknown): Promise<boolean> {

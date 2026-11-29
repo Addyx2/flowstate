@@ -89,6 +89,8 @@ enum SignalKind {
 model Agency {
   id        String   @id @default(cuid())
   name      String
+  /// Staff must sign in with Aultrum ID and two-step; password sign-in is off.
+  requireTwoStep Boolean @default(false)
   createdAt DateTime @default(now())
 
   users        User[]
@@ -118,6 +120,8 @@ model User {
   failedLoginCount Int       @default(0)
   lockedUntil      DateTime?
   lastLoginAt      DateTime?
+  /// Last sign-in through Aultrum ID that passed two-step.
+  lastTwoStepAt    DateTime?
   deactivatedAt    DateTime?
   /// One-time "set your password" link, stored only as a hash.
   passwordTokenHash   String?   @unique
@@ -425,4 +429,11 @@ model ServiceKey {
   name      String   @id
   value     String
   createdAt DateTime @default(now())
+}
+
+/// Fixed-window counters for rate limits (shared by every server instance).
+model RateLimit {
+  key         String   @id
+  windowStart DateTime
+  count       Int      @default(0)
 }

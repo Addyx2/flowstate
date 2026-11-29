@@ -4,6 +4,7 @@ import { z } from "zod";
 import { MAX_HISTORY, runAssist } from "@/lib/assist";
 import { getSessionUser } from "@/lib/auth";
 import { isOfficeRole } from "@/lib/permissions";
+import { allow } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -16,6 +17,7 @@ const body = z.object({
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user || !isOfficeRole(user.role)) return Response.json({ error: "Sign in again" }, { status: 401 });
+  if (!(await allow(`assist:${user.id}`, 60, 60 * 60))) return Response.json({ error: "You've asked Assist a lot this hour. Try again shortly." }, { status: 429 });
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success || parsed.data.history.at(-1)?.role !== "user") return Response.json({ error: "Bad request" }, { status: 400 });
   try {

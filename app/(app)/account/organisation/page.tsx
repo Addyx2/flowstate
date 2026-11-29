@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { ago } from "@/lib/format";
 import { ROLE_LABELS, type AppRole } from "@/lib/permissions";
 
-import { addMember, changeRole, passwordLinkFor, renameOrganisation, setActive } from "./actions";
+import { addMember, changeRole, passwordLinkFor, renameOrganisation, setActive, setRequireTwoStep } from "./actions";
 
 export const metadata = { title: "Organisation" };
 export const dynamic = "force-dynamic";
@@ -18,6 +18,7 @@ export default async function OrganisationPage() {
     orderBy: [{ deactivatedAt: { sort: "asc", nulls: "first" } }, { role: "asc" }, { name: "asc" }],
   });
   const admins = people.filter((p) => p.role === "ADMIN" && !p.deactivatedAt).length;
+  const notLinked = people.filter((p) => !p.deactivatedAt && !p.aultrumSub).length;
 
   return (
     <Page>
@@ -105,6 +106,20 @@ export default async function OrganisationPage() {
                 </Field>
               </div>
             </LinkMaker>
+          </Card>
+
+          <Card>
+            <p className="mb-1 text-[15px] font-medium">Two-step sign-in</p>
+            <p className="mb-3 text-[13px] text-muted">
+              {me.agency.requireTwoStep
+                ? "Required. Everyone signs in with Aultrum ID and an authenticator code; password sign-in is off."
+                : "When required, everyone signs in with Aultrum ID and an authenticator code, and password sign-in is turned off."}
+            </p>
+            {!me.agency.requireTwoStep && notLinked ? <p className="mb-3 text-[12px] text-warn">{notLinked} {notLinked === 1 ? "person hasn't" : "people haven't"} linked Aultrum ID yet; they'll need to before they can sign in.</p> : null}
+            <ActionForm action={setRequireTwoStep} submit={me.agency.requireTwoStep ? "Stop requiring two-step" : "Require two-step"}>
+              <input type="hidden" name="on" value={me.agency.requireTwoStep ? "no" : "yes"} />
+            </ActionForm>
+            {!me.lastTwoStepAt ? <p className="mt-2 text-[12px] text-faint">Turn on two-step in your Aultrum ID account and sign in with it once first.</p> : null}
           </Card>
 
           <Card>
