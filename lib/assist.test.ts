@@ -66,7 +66,8 @@ test("Assist looks up, proposes, and changes nothing until confirmed", { skip },
   assert.equal((await prisma.shift.findUniqueOrThrow({ where: { id: open.id } })).status, "BOOKED");
 
   await prisma.shift.delete({ where: { id: open.id } });
-  await prisma.assistAction.deleteMany({ where: { userId: user.id } });
+  // Only this test's proposals: other tests run alongside and have their own.
+  await prisma.assistAction.deleteMany({ where: { id: { in: reply.proposals.map((p) => p.id) } } });
 });
 
 test("a refusal ends the turn politely", { skip }, async () => {

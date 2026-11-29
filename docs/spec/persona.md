@@ -9,7 +9,7 @@ Elements (see `spec/navigation.md`).
 
 | Part | Route | What it does |
 |---|---|---|
-| **Assist** | `/persona/assist` | AI assistant for coordinators. Answers questions from live data and does work through the app's own actions (fill a shift, approve a request, raise an invoice), with the coordinator confirming every change |
+| **Assist** | `/persona/assist` | AI assistant for coordinators. Answers questions from live data and does work through the app's own actions (fill a shift, approve a request, raise an invoice), with the coordinator confirming every change. Chats are saved, private to each person, at `/persona/assist/c/[id]` (D33) |
 | **Pushbots** | `/persona/pushbots` | The agency's own number that carers and office staff text. Carers see shifts, take offers, report sickness; office staff give it jobs that wait for a YES code |
 | **Qualifiers** | `/watchboard/qualifiers` (Watchboard only, D30) | The Aultrum Layers in full: each layer's score, what it flagged and why, for every carer and Package |
 | **Associate** | `/persona/associate` | Standing AI work: **routines** (scheduled jobs, e.g. a morning briefing), **directives** (instructions each user saves for the AI — rules to follow or things to watch for), and **qualifying** Packages or workforces (run the Qualifiers on a Package, a carer or the whole workforce) |

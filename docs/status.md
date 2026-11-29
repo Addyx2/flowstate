@@ -19,7 +19,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Qualifiers | `/watchboard/qualifiers` (Watchboard only, D30), `lib/qualifiers.ts` | **Done** — Competence, Compliance, Shift Readiness, Rapport v0 (D17) |
 | Links | `/account/links`, `/l/[token]`, `lib/links.ts` | **Done** — praise, shift request (agency answers), carer invite (needs Aultrum ID) |
 | Carer API v1 | `app/api/carer/v1/*`, `lib/carer/*` | **Done** — matches the shared contract; Flowstate is an Aultrum app connector (D20) |
-| Assist | `/persona/assist`, `lib/assist.ts`, `app/api/assist` | **Done** — needs `ANTHROPIC_API_KEY`; proposals wait for confirmation |
+| Assist | `/persona/assist`, `lib/assist.ts`, `lib/assist-chats.ts`, `app/api/assist` | **Done** — needs `ANTHROPIC_API_KEY`; proposals wait for confirmation; saved chats (D33) |
 | Phone layout | `components/AppSidebar.tsx`, `app/manifest.ts` | **Done** (D28) — top bar and menu drawer below laptop width; add to home screen |
 | Search and Assist panel | `components/CommandPalette.tsx`, `components/assist/*`, `app/(app)/search` | **Done** (D27) — ⌘K search and go, ⌘J Assist beside any page |
 | Organisation | `/account/organisation`, `lib/password.ts`, `/login/set-password` | **Done** (D22) — add people, roles, remove access, set-password links |
@@ -67,6 +67,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D33: saved Assist chats (server-held history, private, 90 days); fixed a test that deleted other tests' records mid-run |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D32: Checks and expiry list; fixed renewed checks still showing as expired in some places (`bestCheck`) |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D31: audit log screen (Account → Settings), area filters, CSV export |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D30: Qualifiers out of Persona; full page moved to `/watchboard/qualifiers` |

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ChatThread, Composer } from "./ChatThread";
-import { useAssistChat } from "./useAssistChat";
+import { currentChatId, useAssistChat } from "./useAssistChat";
 
 export const OPEN_ASSIST_EVENT = "flowstate:open-assist";
 
@@ -23,10 +23,19 @@ const Spark = ({ className }: { className?: string }) => (
 /** Assist beside any page: ⌘J / Ctrl J, or the button at the bottom right. */
 export function AssistPanel({ firstName }: { firstName: string }) {
   const pathname = usePathname();
-  const onAssistPage = pathname === "/persona/assist";
+  const onAssistPage = pathname === "/persona/assist" || pathname.startsWith("/persona/assist/");
   const [open, setOpen] = useState(false);
   const chat = useAssistChat();
-  const { send } = chat;
+  const { send, load } = chat;
+  const restored = useRef(false);
+
+  // Carry on the chat this tab was last in (on the page or in the panel).
+  useEffect(() => {
+    if (!open || restored.current) return;
+    restored.current = true;
+    const id = currentChatId();
+    if (id && !chat.chat) void load(id);
+  }, [open, load, chat.chat]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -102,7 +111,7 @@ export function AssistPanel({ firstName }: { firstName: string }) {
           </span>
           <div className="min-w-0 leading-tight">
             <p className="font-serif text-[18px] text-ink">Assist</p>
-            <p className="truncate text-[11px] text-muted">Looks things up; you confirm every change</p>
+            <p className="truncate text-[11px] text-muted">{chat.chat?.title ?? "Looks things up; you confirm every change"}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1 text-[12px]">
@@ -111,7 +120,7 @@ export function AssistPanel({ firstName }: { firstName: string }) {
               New chat
             </button>
           ) : null}
-          <Link href="/persona/assist" className="rounded-md px-2 py-1 text-muted hover:bg-hover hover:text-ink">
+          <Link href={chat.chat ? `/persona/assist/c/${chat.chat.id}` : "/persona/assist"} className="rounded-md px-2 py-1 text-muted hover:bg-hover hover:text-ink">
             Full page
           </Link>
           <button type="button" onClick={() => setOpen(false)} aria-label="Close Assist" className="rounded-md px-2 py-1 text-muted hover:bg-hover hover:text-ink">

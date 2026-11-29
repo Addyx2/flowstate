@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { executeAction } from "@/lib/assist";
+import { chatView, deleteChat, pinChat, renameChat, type ChatView } from "@/lib/assist-chats";
 import { recordAudit } from "@/lib/audit";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -24,4 +26,29 @@ export async function decideProposal(id: string, approve: boolean): Promise<{ ok
     for (const p of ["/watchboard", "/shifts/open", "/shifts/manage", "/shifts/requests", "/watchboard/qualifiers"]) revalidatePath(p);
   }
   return { ok: result.ok, message: result.ok ? result.message : result.error };
+}
+
+/** A saved chat, for the Assist panel. Null if it's gone or not yours. */
+export async function loadChat(id: string): Promise<ChatView | null> {
+  const user = await requireOffice();
+  return chatView(user, String(id).slice(0, 64));
+}
+
+export async function renameChatAction(formData: FormData): Promise<void> {
+  const user = await requireOffice();
+  await renameChat(user, String(formData.get("id") ?? ""), String(formData.get("title") ?? ""));
+  revalidatePath("/persona/assist", "layout");
+}
+
+export async function pinChatAction(formData: FormData): Promise<void> {
+  const user = await requireOffice();
+  await pinChat(user, String(formData.get("id") ?? ""), formData.get("pinned") === "yes");
+  revalidatePath("/persona/assist", "layout");
+}
+
+export async function deleteChatAction(formData: FormData): Promise<void> {
+  const user = await requireOffice();
+  await deleteChat(user, String(formData.get("id") ?? ""));
+  revalidatePath("/persona/assist", "layout");
+  redirect("/persona/assist");
 }

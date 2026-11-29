@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
-import { MAX_HISTORY, runAssist } from "@/lib/assist";
+import { ChatNotFound, sendMessage } from "@/lib/assist-chats";
 import { getSessionUser } from "@/lib/auth";
 import { isOfficeRole } from "@/lib/permissions";
 import { allow } from "@/lib/rate-limit";
@@ -10,19 +10,25 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 const body = z.object({
-  history: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(4000) })).min(1).max(MAX_HISTORY),
+  conversationId: z.string().min(1).max(64).nullable().optional(),
+  message: z.string().trim().min(1).max(4000),
 });
 
-/** POST /api/assist {history}: one turn with Assist. Changes come back as proposals to confirm. */
+/**
+ * POST /api/assist {conversationId?, message}: the next turn of a saved chat
+ * (a new one without an id). The server holds the history (D33). Changes come
+ * back as proposals to confirm. Returns { chat }.
+ */
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user || !isOfficeRole(user.role)) return Response.json({ error: "Sign in again" }, { status: 401 });
   if (!(await allow(`assist:${user.id}`, 60, 60 * 60))) return Response.json({ error: "You've asked Assist a lot this hour. Try again shortly." }, { status: 429 });
   const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success || parsed.data.history.at(-1)?.role !== "user") return Response.json({ error: "Bad request" }, { status: 400 });
+  if (!parsed.success) return Response.json({ error: "Bad request" }, { status: 400 });
   try {
-    return Response.json(await runAssist(user.agencyId, user.id, parsed.data.history));
+    return Response.json({ chat: await sendMessage(user, parsed.data.conversationId ?? null, parsed.data.message) });
   } catch (error) {
+    if (error instanceof ChatNotFound) return Response.json({ error: "That chat was deleted. Start a new one." }, { status: 404 });
     if (error instanceof Anthropic.AuthenticationError) return Response.json({ error: "Assist isn't set up yet: the Anthropic API key is missing or wrong." }, { status: 503 });
     if (error instanceof Anthropic.RateLimitError) return Response.json({ error: "Assist is busy. Try again in a minute." }, { status: 429 });
     if (error instanceof Anthropic.APIError) {

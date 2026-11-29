@@ -251,3 +251,16 @@ its prefix there.
   every screen, the shift suggestions, the Layers and the carer app now use
   the one lasting longest (`bestCheck` in `lib/checks.ts`). Before this, some
   places could still show a renewed carer as expired.
+
+### D33 — Saved Assist chats; the server holds the history (29 Nov 2026)
+- **Saved chats** (from Pleasant's Assist workspace): Persona → Assist lists
+  your chats beside the open one, with pin, rename and delete. The ⌘J panel
+  carries on the chat you were last in, and its "Full page" opens it.
+- **Private:** a chat is visible only to the person who started it.
+- **The server holds the history.** The browser sends only the chat's id and
+  the next message, so earlier turns can't be rewritten from outside. A
+  proposed change's state is read live from its record. Nothing is saved
+  when Assist fails to answer.
+- **Kept 90 days after last use**, then deleted. The page asks people not to
+  type health details (Flowstate holds no care records).
+- Pleasant's automations arrive as Associate's routines (D18 step 3), next.

@@ -107,6 +107,7 @@ model Agency {
   signals      Signal[]
   auditEvents  AuditEvent[]
   assistAsks   AssistAction[]
+  assistChats  AssistConversation[]
   imports      ImportSession[]
 }
 
@@ -131,7 +132,8 @@ model User {
   passwordTokenExpAt  DateTime?
   createdAt        DateTime  @default(now())
 
-  carer Carer?
+  carer       Carer?
+  assistChats AssistConversation[]
 }
 
 /// A job role the agency staffs, and the training it needs (Competence layer).
@@ -425,7 +427,30 @@ model AssistAction {
   summary   String
   status    String   @default("PROPOSED") // PROPOSED | DONE | DECLINED | FAILED
   result    String?
+  /// The saved chat it was proposed in (D33).
+  conversationId String?
   createdAt DateTime @default(now())
+
+  @@index([conversationId])
+}
+
+/// A saved Assist chat (D33). Private to the person who started it. The
+/// server holds the history; the browser only sends the next message. Turns
+/// are [{ role, text, proposals?: [actionId] }]; a proposal's state is read
+/// from its AssistAction. Deleted after 90 days without use.
+model AssistConversation {
+  id        String   @id @default(cuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  turns     Json     @default("[]")
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
 }
 
 model ServiceKey {
