@@ -180,3 +180,8 @@ email; past visits arrive as done and count toward Rapport's continuity, and
 carers can join the teams of Packages they visit. This is the route that
 works with every care-records system today, while API partnerships are
 pursued (Birdie, PASS).
+
+### D25 — Watchboard stands on its own in the sidebar (29 Nov 2026)
+Watchboard is no longer a section of the Flowstate list. It sits by itself at
+the top of the sidebar, above the Flowstate · Persona · Elements toggle, and
+shows whichever list is open. Supersedes Watchboard's placement in D12.

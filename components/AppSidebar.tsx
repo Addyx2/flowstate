@@ -85,6 +85,8 @@ export function AppSidebar({ user }: { user: { name: string; role: string; agenc
         <span className="rounded-full border border-side-line px-2 py-0.5 text-[10px] text-side-muted">Prototype</span>
       </div>
 
+      <div className="mb-4">{NAVIGATION.filter((s) => s.pinned === "top" && visible(s)).map(renderSection)}</div>
+
       <div role="tablist" aria-label="Sidebar list" className="mx-1 grid grid-cols-3 gap-1 rounded-xl bg-side-hover p-1">
         {NAV_GROUPS.map((g) => (
           <button
@@ -106,7 +108,7 @@ export function AppSidebar({ user }: { user: { name: string; role: string; agenc
       <div className="mt-2">{NAVIGATION.filter((s) => s.group === group && visible(s)).map(renderSection)}</div>
 
       <div className="mt-auto pt-6">
-        {NAVIGATION.filter((s) => !s.group && visible(s)).map(renderSection)}
+        {NAVIGATION.filter((s) => s.pinned === "bottom" && visible(s)).map(renderSection)}
         <div className="mt-6 flex items-center gap-3 border-t border-side-line px-3 pt-5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-side-active text-[13px]">{user.name.charAt(0)}</span>
           <div className="min-w-0 flex-1">

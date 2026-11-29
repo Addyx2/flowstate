@@ -7,10 +7,17 @@ Carers don't see this: they use the Aultrum carer app (D10).
 
 ## Three lists, side by side
 
-A toggle at the top of the sidebar switches between three lists:
-**Flowstate · Persona · Elements**. The sidebar opens on the list the current
-page belongs to, otherwise the last one used. **Account** is pinned at the
-bottom under every list.
+**Watchboard** stands on its own at the top of the sidebar, above the toggle,
+so it's one click away whichever list is open (D25). A toggle below it
+switches between three lists: **Flowstate · Persona · Elements**. The sidebar
+opens on the list the current page belongs to, otherwise the last one used.
+**Account** is pinned at the bottom under every list.
+
+### Watchboard (pinned, top)
+
+| Route | Purpose |
+|---|---|
+| `/watchboard` | The important parts of every feature in one view, including the **Qualifiers as sliding cards** (`spec/persona.md`) |
 
 ### Flowstate
 
@@ -25,7 +32,6 @@ bottom under every list.
 | | Request | `/shifts/requests` | Requests from carers: shifts they want, swaps, time off |
 | **Supply** | Request | `/supply/request` | Request workforce from agencies on **Pleasant** (Supply API) and from the provider's own **Preferred Supply List** |
 | | Manage | `/supply/manage` | Requests made, agency workers booked, their timesheets |
-| **Watchboard** | — | `/watchboard` | The important parts of every feature in one view, including the **Qualifiers as sliding cards** (`spec/persona.md`) |
 | **Office** | Payroll | `/office/payroll` | Pay the agency's own carers |
 | | Invoice | `/office/invoices` | **Two directions:** (1) invoices *from* supply agencies; (2) invoices *to* councils and clients, generated from Packages |
 | | Bid | `/office/bids` | Bid for hospital-discharge packages. Connects to commissioners' systems and shows **what's attainable** with the agency's carers, area and hours |

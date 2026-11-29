@@ -10,7 +10,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 |---|---|---|
 | Foundation | `prisma/`, `lib/auth.ts`, `lib/audit.ts`, `middleware.ts` | **Done** — sessions, roles (Admin, Coordinator, Carer), lockout, audit log; ported from Pleasant |
 | Sign-in with Aultrum ID | `lib/aultrum-id.ts`, `app/api/auth/aultrum/*`, `/.well-known/jwks.json` | **Built; registered in Aultrum ID** (D20, `aultrum-id` branch `claude/flowstate-no-cqc-w3j841`) — live once that's merged and both are deployed |
-| Sidebar | `docs/spec/navigation.md`, `lib/navigation.ts` | **Done** — Flowstate / Persona / Elements lists, Account pinned |
+| Sidebar | `docs/spec/navigation.md`, `lib/navigation.ts` | **Done** — Watchboard on its own at the top (D25), Flowstate / Persona / Elements lists, Account pinned |
 | Directory | `/workforce/directory` | **Done** |
 | Onboarding | `/workforce/onboarding` | **Done** — checks and training, ready-to-work gate |
 | Teams (Packages) | `/workforce/teams`, `/workforce/teams/[id]` | **Done** — logistics only, team with Rapport, key persons, praise links, pairing feedback |
@@ -63,6 +63,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D25: Watchboard pinned on its own at the top of the sidebar |
 | 27 Aug – 1 Oct 2026 | — | `main` | Scaffold: Next.js app, voice webhook, Honor module, add-ons sidebar |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Import wizard (D24) from Pleasant: carers, Packages, visits; care columns stripped before holding |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Section 1 (D23): separate DBs, gated signup wizard from Pleasant, email, rate limits, uptime, backups, two-step; `spec/from-pleasant.md` |
