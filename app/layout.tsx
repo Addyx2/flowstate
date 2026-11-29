@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader } from "next/font/google";
 
 import "./globals.css";
@@ -9,7 +9,11 @@ const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader
 export const metadata: Metadata = {
   title: { default: "Flowstate", template: "%s · Flowstate" },
   description: "Rota and carer coordination for home-care providers.",
+  appleWebApp: { title: "Flowstate", statusBarStyle: "black-translucent" },
 };
+
+/** The phone's status bar matches the dark top bar. */
+export const viewport: Viewport = { themeColor: "#121110" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -211,7 +211,7 @@ export function CommandPalette({ role }: { role: string }) {
           )}
         </ul>
 
-        <div className="flex items-center gap-4 border-t border-line bg-canvas px-4 py-2 text-[11px] text-muted">
+        <div className="hidden items-center gap-4 border-t border-line bg-canvas px-4 py-2 text-[11px] text-muted sm:flex">
           <span>↑↓ to move</span>
           <span>↵ to open</span>
           <span className="ml-auto">⌘K search · ⌘J Assist</span>

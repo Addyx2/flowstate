@@ -206,3 +206,12 @@ to Assist. **⌘J** opens Assist in a panel beside the current page; it's the
 same Assist as the full page, with the same confirm-before-change rule and
 the 999 reminder. The conversation lasts for the browser tab only: nothing is
 saved on the server until the Assist workspace (saved chats) is built.
+
+### D28 — Phone layout (29 Nov 2026)
+Below laptop width the sidebar is replaced by a dark top bar (wordmark,
+organisation, Search, menu). The menu opens the same three lists and Account
+in a drawer, rendered by the same component as the sidebar so they can't
+drift. Wide tables scroll inside their card; no page scrolls sideways. Flowstate
+can be added to a phone's home screen (web app manifest, icons, dark status
+bar). Pleasant's collapsible "rail" sidebar and install button aren't carried
+over: browsers already offer "Add to Home Screen".

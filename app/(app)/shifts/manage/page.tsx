@@ -117,7 +117,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
           const holiday = holidays.days.get(ukDayKey(s.startAt));
           return (
             <tr key={s.id}>
-              <Td>
+              <Td className="whitespace-nowrap">
                 {fmtDay(s.startAt)}
                 <span className="block text-xs text-muted">
                   {fmtTime(s.startAt)}–{fmtTime(s.endAt)}
