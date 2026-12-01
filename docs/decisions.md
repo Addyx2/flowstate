@@ -348,3 +348,22 @@ turned on, which keeps the database awake.
 - **Open:** Canvas's Peak screen shows a leaderboard, which breaks Peak's
   fairness rules (D7: no leaderboards, balances never shown to coordinators).
   Needs a change in Canvas before Peak is switched on for a real organisation.
+
+### D38 — Office and Supply, slice by slice; invoices from Packages first (2 Dec 2026)
+- **Order:** (1) invoices to councils and clients from Packages; (2) Supply →
+  Request and Manage with the provider's Preferred Supply List, using the
+  existing shift-request link; (3) invoices *from* supply agencies, checked
+  against the hours booked; (4) Supply from Pleasant agencies, which needs
+  Aultrum ID to issue Pleasant's Supply tokens for Flowstate organisations (a
+  change in `aultrum-id`); then Payroll (Pleasant's engine is large and has
+  legal rules) and Bid (waiting on which commissioner systems come first).
+- **Invoices (built):** an admin drafts a month's invoices: one per Package,
+  from completed visits not already on a live invoice, at the Package's hourly
+  rate. A visit is billed for its planned (commissioned) time less breaks;
+  check-in and check-out are shown beside it but never billed by themselves.
+  Addressed to the Package's funding body (or "privately funded"), editable
+  while a draft. DRAFT → ISSUED (due in 30 days) → PAID; ISSUED can be voided,
+  which frees its visits to be invoiced again. Packages with visits but no
+  rate are listed, not invoiced. Money in whole pence. Print or save as PDF,
+  and CSV. Lines show dates, times, hours and money only, never care detail.
+- No VAT line and no accounting sync yet (Xero arrives with Integrations).

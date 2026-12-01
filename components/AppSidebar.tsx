@@ -179,11 +179,11 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
 
   return (
     <>
-      <nav aria-label="Main" className="sticky top-0 hidden h-screen w-[260px] shrink-0 flex-col overflow-y-auto bg-side px-4 py-7 text-side-ink lg:flex">
+      <nav aria-label="Main" className="sticky top-0 hidden h-screen print:!hidden w-[260px] shrink-0 flex-col overflow-y-auto bg-side px-4 py-7 text-side-ink lg:flex">
         <SidebarBody user={user} />
       </nav>
 
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-side px-4 py-3 text-side-ink lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-side print:hidden px-4 py-3 text-side-ink lg:hidden">
         <Link href="/watchboard" className="min-w-0 leading-tight">
           <span className="block font-serif text-[22px] leading-none">Flowstate</span>
           <span className="block truncate text-[11px] text-side-muted">{user.agency}</span>

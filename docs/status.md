@@ -28,7 +28,8 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Import | `/account/import`, `lib/import.ts`, `lib/import-run.ts` | **Done** (D24) — carers, Packages, visits from CSV; preview first; care columns stripped |
 | Associate | `/persona/associate`, `lib/associate.ts`, `lib/schedule.ts`, `app/api/cron/associate` | **Done** (D34) — routines, rules and watches; needs `CRON_SECRET` + the GitHub workflow's secrets to run on schedule |
 | Pushbots | `/persona/pushbots`, `lib/pushbots.ts`, `lib/sms.ts`, `app/api/webhooks/pushbot/[id]` | **Started** (D36) — fill a shift by text in waves; needs Twilio (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`) and a number to really send |
-| Office, Supply | `/office/*`, `/supply/*` | Placeholder (D18 step 2) |
+| Office → Invoice (to councils and clients) | `/office/invoices`, `lib/invoices.ts` | **Done** (D38) — drafts per Package per month from completed visits; issue, paid, void; print/PDF and CSV |
+| Office → Payroll, Bid; Supply | `/office/*`, `/supply/*` | Placeholder (D18 step 2) — next slices in D38 |
 | Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; needs Flowstate connected in Canvas once |
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 10 tests: checks, Rapport, readiness, the carer contract and a carer's day, Assist's loop |
@@ -73,6 +74,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D38: Office/Supply plan; invoices to councils and clients from Packages; app chrome hidden when printing |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D37: Element screens for Gateway and Peak, events both ways; tested against local Canvas |
 | 1 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D36: Pushbots — fill a shift by text in waves; signed Twilio replies; 999 on any emergency-like text |
 | 1 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Fixed two saved-chat tests that broke other tests running alongside (CI failure on main) |

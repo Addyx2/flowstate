@@ -87,7 +87,7 @@ export function AssistPanel({ firstName }: { firstName: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-ink py-2.5 pl-3.5 pr-4 text-sm font-medium text-white shadow-lg transition hover:bg-black ${chat.busy ? "assist-ring" : ""}`}
+        className={`fixed bottom-5 right-5 z-40 inline-flex print:hidden items-center gap-2 rounded-full bg-ink py-2.5 pl-3.5 pr-4 text-sm font-medium text-white shadow-lg transition hover:bg-black ${chat.busy ? "assist-ring" : ""}`}
         aria-label={chat.busy ? "Open Assist (working on your request)" : "Open Assist"}
       >
         <Spark className={`h-4 w-4 ${chat.busy ? "assist-spark" : ""}`} />

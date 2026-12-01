@@ -92,7 +92,7 @@ export const NAVIGATION: NavSection[] = [
     adminOnly: true,
     items: [
       { href: "/office/payroll", label: "Payroll", purpose: "Pay the agency's own carers." },
-      { href: "/office/invoices", label: "Invoice", purpose: "Invoices from supply agencies, and invoices to councils and clients generated from Packages." },
+      { href: "/office/invoices", label: "Invoice", purpose: "Invoices from supply agencies, and invoices to councils and clients generated from Packages.", built: true },
       { href: "/office/bids", label: "Bid", purpose: "Bid for hospital-discharge packages and see which ones you can cover. Logistics only, no clinical detail." },
     ],
   },

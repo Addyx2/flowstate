@@ -116,6 +116,7 @@ model Agency {
   texts         SmsMessage[]
   elements      ElementInstall[]
   elementEvents ElementEvent[]
+  invoices      Invoice[]
 }
 
 model User {
@@ -237,6 +238,7 @@ model Package {
   praise     Praise[]
   signals    Signal[]
   links      Link[]
+  invoices   Invoice[]
 
   @@index([agencyId])
 }
@@ -291,10 +293,11 @@ model Shift {
   carerSignedAt  DateTime?
   createdAt      DateTime     @default(now())
 
-  requests  ShiftRequest[]
-  links     Link[]
-  campaigns PushbotCampaign[]
-  offers    ShiftOffer[]
+  requests     ShiftRequest[]
+  links        Link[]
+  campaigns    PushbotCampaign[]
+  offers       ShiftOffer[]
+  invoiceLines InvoiceLine[]
 
   @@index([agencyId, startAt])
   @@index([carerId, startAt])
@@ -676,4 +679,47 @@ model ElementEvent {
   createdAt      DateTime  @default(now())
 
   @@index([agencyId, needsAttention, resolvedAt])
+}
+
+/// An invoice to a council or client, generated from a Package's completed
+/// visits (D38). Money is in pence. Lines carry times and money only, never
+/// care detail. DRAFT can be deleted; ISSUED is locked; VOID frees its visits.
+model Invoice {
+  id          String    @id @default(cuid())
+  agencyId    String
+  agency      Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  number      String
+  packageId   String
+  package     Package   @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  billTo      String
+  periodStart DateTime
+  periodEnd   DateTime
+  status      String    @default("DRAFT") // DRAFT | ISSUED | PAID | VOID
+  minutes     Int
+  totalPence  Int
+  issuedAt    DateTime?
+  dueAt       DateTime?
+  paidAt      DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+
+  lines InvoiceLine[]
+
+  @@unique([agencyId, number])
+  @@index([agencyId, status])
+}
+
+model InvoiceLine {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  shiftId     String
+  shift       Shift    @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  startAt     DateTime
+  endAt       DateTime
+  minutes     Int
+  ratePence   Int
+  amountPence Int
+
+  @@index([shiftId])
 }

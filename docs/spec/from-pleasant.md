@@ -24,7 +24,7 @@ CSV reader (`lib/csv.ts`), email (`lib/email.ts`), the backup script.
 | 7 | ~~Assist workspace~~ — **done**: saved chats (D33); automations as Associate's routines, plus directives (D34) | Persona → Assist, Associate | |
 | 8 | Pushbots — **started** (D36): fill a shift by text in waves. Office texts, voice, trials and billing later | Persona → Pushbots | |
 | 9 | ~~Element screens for Gateway and Peak~~ — **done** (D37) | Elements | Tested against a local Canvas |
-| 10 | Billing and payroll (`app/(app)/billing`, `payroll`) | Office | D18 step 2 |
+| 10 | Billing and payroll — **started** (D38): invoices to councils and clients from Packages. Payroll later | Office | D18 step 2 |
 
 ## Integrations
 
