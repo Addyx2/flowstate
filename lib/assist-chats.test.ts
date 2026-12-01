@@ -66,10 +66,11 @@ test("a chat is saved on the server, carries on, and is private to its owner", {
 
 test("a failed answer saves nothing", { skip }, async () => {
   const me = await prisma.user.findFirstOrThrow({ where: { email: "admin@flowstate.demo" } });
-  const before = await prisma.assistConversation.count({ where: { userId: me.id } });
+  // A message no other test sends, so tests running alongside can't affect the check.
+  const message = `failed-answer test ${Date.now()} ${Math.random()}`;
   const { client } = fakeClient([]); // throws on the first call
-  await assert.rejects(sendMessage(me, null, "hello", client));
-  assert.equal(await prisma.assistConversation.count({ where: { userId: me.id } }), before);
+  await assert.rejects(sendMessage(me, null, message, client));
+  assert.equal(await prisma.assistConversation.count({ where: { userId: me.id, title: message } }), 0);
 });
 
 test("a proposal's state is read live from what happened to it", { skip }, async () => {
@@ -93,8 +94,14 @@ test("a proposal's state is read live from what happened to it", { skip }, async
 
 test(`chats unused for ${KEEP_DAYS} days are deleted`, { skip }, async () => {
   const me = await prisma.user.findFirstOrThrow({ where: { email: "admin@flowstate.demo" } });
+  // Made old, rather than moving the clock forward: that would make every
+  // chat look old and delete other tests' chats mid-run.
   const old = await prisma.assistConversation.create({ data: { agencyId: me.agencyId, userId: me.id, title: "Old", turns: [] } });
-  const later = new Date(Date.now() + (KEEP_DAYS + 1) * 86_400_000);
-  assert.ok(!(await listChats(me, later)).some((c) => c.id === old.id));
+  const fresh = await prisma.assistConversation.create({ data: { agencyId: me.agencyId, userId: me.id, title: "Fresh", turns: [] } });
+  await prisma.$executeRaw`UPDATE "AssistConversation" SET "updatedAt" = ${new Date(Date.now() - (KEEP_DAYS + 1) * 86_400_000)} WHERE id = ${old.id}`;
+  const listed = await listChats(me);
+  assert.ok(!listed.some((c) => c.id === old.id));
   assert.equal(await prisma.assistConversation.count({ where: { id: old.id } }), 0);
+  assert.ok(listed.some((c) => c.id === fresh.id), "recent chats are kept");
+  await prisma.assistConversation.delete({ where: { id: fresh.id } });
 });

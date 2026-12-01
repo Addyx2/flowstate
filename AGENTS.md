@@ -51,6 +51,9 @@ npm run build
 Every change an organisation would want to trace goes through `recordAudit` (`lib/audit.ts`);
 a new action's prefix must be listed in `lib/audit-format.ts`.
 
+Tests share one demo database and run in parallel: a test may only read, count or
+delete records it created itself (never "all of the admin's").
+
 Booking rules live in `lib/shifts.ts` and the Layers in `lib/qualifiers.ts`:
 screens, Assist and the Carer API must all go through them. Never change
 `lib/contracts/aultrum-v1.ts` here alone — it's mirrored in Pleasant and

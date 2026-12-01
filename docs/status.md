@@ -69,6 +69,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 1 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Fixed two saved-chat tests that broke other tests running alongside (CI failure on main) |
 | 1 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D35: uptime checks the database hourly, not every 10 minutes, so Neon can sleep |
 | 1 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D34: Associate — routines (scheduled, read-only, saved as chats), rules, watches; 15-minute scheduler workflow |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D33: saved Assist chats (server-held history, private, 90 days); fixed a test that deleted other tests' records mid-run |
