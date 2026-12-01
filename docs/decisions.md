@@ -286,3 +286,14 @@ its prefix there.
   `CRON_SECRET` (16+ characters) in Vercel and, with `APP_URL`, as GitHub
   repository secrets; the endpoint refuses calls without it, since routines
   use Assist. Each due routine is claimed before it runs, so it never runs twice.
+
+### D35 — Let the database sleep: uptime touches it hourly (1 Dec 2026)
+Neon sleeps after a few idle minutes and is billed for the time it's awake;
+the free plan has a monthly compute allowance. A 10-minute uptime check that
+queried the database kept it awake about half the time. Now `/api/health`
+answers without the database unless asked (`?db=1`); the uptime workflow
+checks the app and the Carer API every 10 minutes, and the database and the
+sign-in keys (read from the database) once an hour at :07. Supersedes the
+health check in D23. Paying for Neon (Launch) is recommended when the first
+pilot agency goes live, or once the Associate scheduler (every 15 minutes) is
+turned on, which keeps the database awake.

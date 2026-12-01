@@ -40,6 +40,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 - **Databases:** Neon `flowstate-db` for Production and `flowstate-preview-db`
   for Preview and Development (both free plan, London `lhr1`) — D23. Builds migrate over the direct connection and seed
   demo data only into an empty database (`vercel.json`).
+- **Neon compute:** the free plan's monthly allowance runs out if the database never sleeps. Uptime touches it hourly (D35); the Associate scheduler (every 15 minutes, once `CRON_SECRET` is set) keeps it awake, so move `flowstate-db` to a paid plan before turning that on or when the pilot starts.
 - `ANTHROPIC_API_KEY` on Vercel may be empty: Assist says "isn't set up" until a key is added.
 
 ## Next
@@ -68,6 +69,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 1 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D35: uptime checks the database hourly, not every 10 minutes, so Neon can sleep |
 | 1 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D34: Associate — routines (scheduled, read-only, saved as chats), rules, watches; 15-minute scheduler workflow |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D33: saved Assist chats (server-held history, private, 90 days); fixed a test that deleted other tests' records mid-run |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D32: Checks and expiry list; fixed renewed checks still showing as expired in some places (`bestCheck`) |

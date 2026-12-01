@@ -1,13 +1,17 @@
 name: Uptime
 
-# Every 10 minutes, from outside: Flowstate and its database, sign-in keys
-# Aultrum ID fetches, and the Carer API (up when it refuses a call without a
-# token). A failed run emails this repository's watchers. GitHub can start
-# scheduled runs a few minutes late, so this is a floor, not a pager.
+# From outside, so a failed run emails this repository's watchers. GitHub can
+# start scheduled runs a few minutes late, so this is a floor, not a pager.
+#   Every 10 minutes: Flowstate answers, and the Carer API (up when it refuses
+#   a call without a token). Neither touches the database.
+#   Once an hour (:07, and on a manual run): the database, and the sign-in keys
+#   Aultrum ID fetches (read from the database). Checking these only hourly
+#   lets Neon sleep between checks; it's billed for the time it's awake.
 
 on:
   schedule:
     - cron: "*/10 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -18,11 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         check:
-          - { name: "Flowstate and database", url: "https://flowstate.aultrum.co.uk/api/health", expect: "200" }
-          - { name: "Sign-in keys (Aultrum ID)", url: "https://flowstate.aultrum.co.uk/.well-known/jwks.json", expect: "200" }
-          - { name: "Carer API", url: "https://flowstate.aultrum.co.uk/api/carer/v1/home", expect: "401" }
+          - { name: "Flowstate", url: "https://flowstate.aultrum.co.uk/api/health", expect: "200", hourly: false }
+          - { name: "Carer API", url: "https://flowstate.aultrum.co.uk/api/carer/v1/home", expect: "401", hourly: false }
+          - { name: "Database", url: "https://flowstate.aultrum.co.uk/api/health?db=1", expect: "200", hourly: true }
+          - { name: "Sign-in keys (Aultrum ID)", url: "https://flowstate.aultrum.co.uk/.well-known/jwks.json", expect: "200", hourly: true }
     steps:
       - name: ${{ matrix.check.name }}
+        # The hourly schedule runs the hourly checks; the 10-minute one the rest; a manual run, all.
+        if: ${{ github.event_name == 'workflow_dispatch' || (matrix.check.hourly && github.event.schedule == '7 * * * *') || (!matrix.check.hourly && github.event.schedule == '*/10 * * * *') }}
         run: |
           # Two tries a minute apart, so one slow cold start isn't an outage.
           for attempt in 1 2; do
