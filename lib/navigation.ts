@@ -82,7 +82,7 @@ export const NAVIGATION: NavSection[] = [
     items: [
       { href: "/persona/assist", label: "Assist", purpose: "Ask about your agency or get work done. Every change waits for your confirmation.", built: true },
       { href: "/persona/pushbots", label: "Pushbots", purpose: "Your agency's number that carers and office staff text." },
-      { href: "/persona/associate", label: "Associate", purpose: "Routines, your own directives (e.g. \"tell me when Sarah and Mark have a better rapport\"), and qualifying Packages or workforces." },
+      { href: "/persona/associate", label: "Associate", purpose: "Routines, your own directives (e.g. \"tell me when Sarah and Mark have a better rapport\"), and qualifying Packages or workforces.", built: true },
     ],
   },
   {
@@ -152,6 +152,7 @@ export const QUICK_ACTIONS: { label: string; href: string; keywords: string; adm
   { label: "Import carers, Packages or visits", href: "/account/import", keywords: "csv spreadsheet birdie access pass upload", adminOnly: true },
   { label: "Make a link", href: "/account/links", keywords: "praise invite shift request agency publish share", adminOnly: true },
   { label: "Add a coordinator or admin", href: "/account/organisation", keywords: "people team user invite role", adminOnly: true },
+  { label: "Routines and watches", href: "/persona/associate", keywords: "associate routine schedule briefing directive rule watch let me know" },
   { label: "Audit log", href: "/account/settings/audit", keywords: "history activity changes who did export", adminOnly: true },
 ];
 

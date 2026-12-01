@@ -264,3 +264,25 @@ its prefix there.
 - **Kept 90 days after last use**, then deleted. The page asks people not to
   type health details (Flowstate holds no care records).
 - Pleasant's automations arrive as Associate's routines (D18 step 3), next.
+
+### D34 — Associate: routines and directives (1 Dec 2026)
+- **Routines** (Pleasant's automations): a saved prompt Assist runs every
+  day, on weekdays or weekly at a UK time. Runs are **read-only** (no
+  proposal tools; persona rule 8), saved as one of the owner's Assist chats
+  where they can carry on and approve changes, and emailed if they choose.
+  "Run now" opens the result. A routine whose owner loses access pauses itself.
+- **Rules:** short instructions saved per person (up to 10), sent with their
+  chats and routines. Assist is told they only narrow what it does.
+- **Watches:** "let me know when…" as plain rules, not AI: rapport between a
+  carer and a Package moves 10 points (refused when it can't), a shift is still
+  open N hours before it starts, a DBS or right to work is within N days of
+  expiring. Each fires once, with the reason; "Watch again" re-arms it from
+  where things are now. Rapport is carer-and-Package (D16/D17), so a watch on
+  "Sarah and Mark" is a carer and a Package until carer pairs exist.
+- **Notifying** (answers the open question in `spec/persona.md`): on Associate
+  and a notice on the Watchboard, plus email when email is set up.
+- **Scheduling:** `.github/workflows/associate.yml` calls
+  `/api/cron/associate` every 15 minutes (any Vercel plan). It needs
+  `CRON_SECRET` (16+ characters) in Vercel and, with `APP_URL`, as GitHub
+  repository secrets; the endpoint refuses calls without it, since routines
+  use Assist. Each due routine is claimed before it runs, so it never runs twice.

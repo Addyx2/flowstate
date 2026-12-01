@@ -5,6 +5,12 @@
 import { prisma } from "./db";
 import { MAX_HISTORY, runAssist, type AssistClient } from "./assist";
 
+/** The person's own rules (Associate directives), which Assist follows in their chats. */
+export async function userRules(userId: string): Promise<string[]> {
+  const rules = await prisma.directive.findMany({ where: { userId, kind: "RULE" }, orderBy: { createdAt: "asc" }, take: 10 });
+  return rules.map((r) => r.text);
+}
+
 export const KEEP_DAYS = 90;
 const MAX_STORED_TURNS = 200;
 
@@ -89,7 +95,13 @@ export async function chatView(user: Owner, id: string): Promise<ChatView | null
  * Sends the next message: in an existing chat, or a new one when id is null.
  * Nothing is saved if Assist fails, so a chat never holds an unanswered question.
  */
-export async function sendMessage(user: Owner, id: string | null, text: string, client?: AssistClient): Promise<ChatView> {
+export async function sendMessage(
+  user: Owner,
+  id: string | null,
+  text: string,
+  client?: AssistClient,
+  opts: { readOnly?: boolean; title?: string } = {},
+): Promise<ChatView> {
   const message = text.trim().slice(0, 4000);
   const existing = id ? await prisma.assistConversation.findFirst({ where: { id, userId: user.id, agencyId: user.agencyId } }) : null;
   if (id && !existing) throw new ChatNotFound();
@@ -97,13 +109,13 @@ export async function sendMessage(user: Owner, id: string | null, text: string, 
   // An odd count, ending with this question, so the history starts with a question too.
   const history = [...turns.map((t) => ({ role: t.role, text: t.text })), { role: "user" as const, text: message }].slice(-(MAX_HISTORY - 1));
 
-  const reply = await runAssist(user.agencyId, user.id, history, client);
+  const reply = await runAssist(user.agencyId, user.id, history, client, { readOnly: opts.readOnly, rules: await userRules(user.id) });
   const answer: StoredTurn = { role: "assistant", text: reply.text, ...(reply.proposals.length ? { proposals: reply.proposals.map((p) => p.id) } : {}) };
   const next: StoredTurn[] = [...turns, { role: "user", text: message } satisfies StoredTurn, answer].slice(-MAX_STORED_TURNS);
 
   const chat = existing
     ? await prisma.assistConversation.update({ where: { id: existing.id }, data: { turns: next as object[] } })
-    : await prisma.assistConversation.create({ data: { agencyId: user.agencyId, userId: user.id, title: titleFrom(message), turns: next as object[] } });
+    : await prisma.assistConversation.create({ data: { agencyId: user.agencyId, userId: user.id, title: opts.title ?? titleFrom(message), turns: next as object[] } });
   if (reply.proposals.length) {
     await prisma.assistAction.updateMany({ where: { id: { in: reply.proposals.map((p) => p.id) }, userId: user.id }, data: { conversationId: chat.id } });
   }

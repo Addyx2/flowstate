@@ -88,6 +88,13 @@ own). Two kinds:
 A directive can only narrow what the AI does or ask to be told something; it
 never grants new permissions.
 
+**Built (D34):** rules go with the person's Assist chats and routines. Watches
+are plain, explainable rules checked every 15 minutes: rapport between a carer
+and a Package moves 10 points up or down; a shift still open N hours before it
+starts; a DBS or right to work within N days of expiring. Each fires once, with
+the reason in words. Rapport is per carer and Package, so "Sarah and Mark"
+means a carer and a Package (or, later, two carers who share a Package).
+
 ## Rules for every AI function
 
 1. **Nothing changes without a click.** Reading is instant; every change shows a
@@ -109,4 +116,4 @@ never grants new permissions.
 
 ## Open questions
 
-1. How should a watch notify — in Flowstate only, email, or text?
+1. ~~How should a watch notify~~ — answered (D34): on Associate and the Watchboard, and by email when email is set up. Texts come with Pushbots.

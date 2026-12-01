@@ -26,7 +26,8 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Audit log | `/account/settings/audit`, `lib/audit-format.ts` | **Done** (D31) — filter by area, pages, CSV export |
 | Integrations | `/account/integrations`, `lib/integrations/*` | **Done** (D26) — catalog (live / by file / planned), bank holidays from GOV.UK |
 | Import | `/account/import`, `lib/import.ts`, `lib/import-run.ts` | **Done** (D24) — carers, Packages, visits from CSV; preview first; care columns stripped |
-| Pushbots, Associate | `/persona/*` | Placeholder (D18 step 3) |
+| Associate | `/persona/associate`, `lib/associate.ts`, `lib/schedule.ts`, `app/api/cron/associate` | **Done** (D34) — routines, rules and watches; needs `CRON_SECRET` + the GitHub workflow's secrets to run on schedule |
+| Pushbots | `/persona/pushbots` | Placeholder (D18 step 3) |
 | Office, Supply | `/office/*`, `/supply/*` | Placeholder (D18 step 2) |
 | Elements | `/elements/*` | Marketing pages; not connected to Canvas yet |
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
@@ -67,6 +68,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 1 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D34: Associate — routines (scheduled, read-only, saved as chats), rules, watches; 15-minute scheduler workflow |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D33: saved Assist chats (server-held history, private, 90 days); fixed a test that deleted other tests' records mid-run |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D32: Checks and expiry list; fixed renewed checks still showing as expired in some places (`bestCheck`) |
 | 29 Nov 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D31: audit log screen (Account → Settings), area filters, CSV export |

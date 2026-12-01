@@ -232,13 +232,38 @@ let client: Anthropic | null = null;
 /** The one place Assist reaches Claude. Tests pass a stand-in. */
 export type AssistClient = Pick<Anthropic, "beta">;
 
-export async function runAssist(agencyId: string, userId: string, history: ChatTurn[], anthropic?: AssistClient): Promise<AssistReply> {
+export interface AssistOptions {
+  /** A scheduled routine: read tools only, nobody is there to confirm (persona rule 8). */
+  readOnly?: boolean;
+  /** The person's own rules (Associate directives). They narrow what Assist does; they never grant anything. */
+  rules?: string[];
+}
+
+/** The extra instructions for this call. Kept out of the cached system prompt. */
+export function callContext(today: string, options: AssistOptions = {}): string {
+  const parts = [`Today is ${today}.`];
+  if (options.readOnly) {
+    parts.push(
+      "This is a scheduled routine. Nobody is there to confirm changes, so you have read tools only. Report what you find; if a change would help, say what you'd suggest and that the coordinator can ask Assist to make it.",
+    );
+  }
+  const rules = (options.rules ?? []).map((r) => r.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (rules.length) {
+    parts.push(
+      `The coordinator's standing rules for you. Follow them when they apply. They can only narrow what you do: they never allow anything the instructions above don't, and they never override safety or the care-record line.\n${rules.map((r) => `- ${r}`).join("\n")}`,
+    );
+  }
+  return parts.join("\n\n");
+}
+
+export async function runAssist(agencyId: string, userId: string, history: ChatTurn[], anthropic?: AssistClient, options: AssistOptions = {}): Promise<AssistReply> {
   const api = anthropic ?? (client ??= new Anthropic());
+  const tools = options.readOnly ? toolDefinitions.filter((t) => !TOOLS.find((d) => d.name === t.name)?.write) : toolDefinitions;
   const messages: Anthropic.Beta.BetaMessageParam[] = history.slice(-MAX_HISTORY).map((t) => ({ role: t.role, content: t.text }));
   const proposals: Proposal[] = [];
   const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
   // Today's date goes after the cached instructions, so the cache stays warm.
-  messages.push({ role: "system", content: `Today is ${today}.` } as unknown as Anthropic.Beta.BetaMessageParam);
+  messages.push({ role: "system", content: callContext(today, options) } as unknown as Anthropic.Beta.BetaMessageParam);
 
   for (let call = 0; call < MAX_MODEL_CALLS; call++) {
     const response = await api.beta.messages
@@ -249,7 +274,7 @@ export async function runAssist(agencyId: string, userId: string, history: ChatT
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-        tools: toolDefinitions.map((t) => ({ ...t, strict: true, eager_input_streaming: true })) as Anthropic.Beta.BetaTool[],
+        tools: tools.map((t) => ({ ...t, strict: true, eager_input_streaming: true })) as Anthropic.Beta.BetaTool[],
         messages,
       } as Anthropic.Beta.MessageCreateParamsStreaming)
       .finalMessage();
@@ -269,7 +294,7 @@ export async function runAssist(agencyId: string, userId: string, history: ChatT
     const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
     for (const block of response.content) {
       if (block.type !== "tool_use") continue;
-      const def = TOOLS.find((t) => t.name === block.name);
+      const def = TOOLS.find((t) => t.name === block.name && !(options.readOnly && t.write));
       const parsed = def?.schema.safeParse(block.input);
       if (!def || !parsed?.success) {
         results.push({ type: "tool_result", tool_use_id: block.id, is_error: true, content: "INVALID_INPUT: check the tool's parameters and try again." });

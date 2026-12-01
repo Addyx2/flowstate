@@ -109,6 +109,8 @@ model Agency {
   assistAsks   AssistAction[]
   assistChats  AssistConversation[]
   imports      ImportSession[]
+  routines     Routine[]
+  directives   Directive[]
 }
 
 model User {
@@ -134,6 +136,8 @@ model User {
 
   carer       Carer?
   assistChats AssistConversation[]
+  routines    Routine[]
+  directives  Directive[]
 }
 
 /// A job role the agency staffs, and the training it needs (Competence layer).
@@ -494,4 +498,56 @@ model BankHoliday {
   fetchedAt DateTime @default(now())
 
   @@id([division, date])
+}
+
+/// Associate routine (D34): a saved prompt Assist runs on a schedule, read-only,
+/// as its owner. Each run is saved as one of the owner's Assist chats.
+model Routine {
+  id          String    @id @default(cuid())
+  agencyId    String
+  agency      Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  prompt      String
+  cadence     String // DAILY | WEEKDAYS | WEEKLY
+  weekday     Int? // 0 = Sunday … 6 = Saturday, for WEEKLY
+  time        String // "HH:MM", UK time
+  enabled     Boolean   @default(true)
+  emailResult Boolean   @default(true)
+  nextRunAt   DateTime
+  lastRunAt   DateTime?
+  lastStatus  String? // OK | FAILED
+  lastError   String?
+  lastChatId  String?
+  createdAt   DateTime  @default(now())
+
+  @@index([enabled, nextRunAt])
+  @@index([userId])
+}
+
+/// Associate directive (D34), owned by one person. RULE: an instruction Assist
+/// follows in their chats. WATCH: a condition checked on schedule; when it
+/// becomes true they're told once (status TRIGGERED).
+model Directive {
+  id          String    @id @default(cuid())
+  agencyId    String
+  agency      Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        String // RULE | WATCH
+  text        String // the rule, or the watch in words
+  watchType   String? // RAPPORT_UP | RAPPORT_DOWN | OPEN_SOON | CHECK_EXPIRING
+  carerId     String?
+  packageId   String?
+  /// RAPPORT_*: the score when set. OPEN_SOON: hours. CHECK_EXPIRING: days.
+  value       Float?
+  status      String    @default("ACTIVE") // ACTIVE | TRIGGERED
+  triggeredAt DateTime?
+  note        String?
+  seenAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, kind])
+  @@index([kind, status])
 }

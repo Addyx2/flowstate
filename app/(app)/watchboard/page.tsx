@@ -27,6 +27,7 @@ export default async function WatchboardPage() {
   const from28 = new Date(today.getTime() - 27 * DAY);
   const from56 = new Date(today.getTime() - 55 * DAY);
 
+  const firedWatches = await prisma.directive.count({ where: { userId: user.id, kind: "WATCH", status: "TRIGGERED", seenAt: null } });
   const [todayShifts, week, recent, signals, openSoon, requests, layers] = await Promise.all([
     prisma.shift.findMany({ where: { agencyId: a, startAt: { gte: today, lt: new Date(today.getTime() + DAY) }, status: { in: ["BOOKED", "COMPLETED"] } }, include: { package: true, carer: true }, orderBy: { startAt: "asc" } }),
     prisma.shift.findMany({ where: { agencyId: a, startAt: { gte: monday, lt: new Date(monday.getTime() + 7 * DAY) }, status: { not: "CANCELLED" } }, include: { package: true } }),
@@ -83,6 +84,16 @@ export default async function WatchboardPage() {
           <AskAssistButton className={buttonClass} />
         </div>
       </header>
+
+      {firedWatches ? (
+        <Link href="/persona/associate" className="mb-3 flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent-soft px-5 py-4 text-[14px] text-ink hover:border-accent">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent text-[12px] text-white">{firedWatches}</span>
+          <span>
+            {firedWatches === 1 ? "Something you asked Associate to watch for has happened." : `${firedWatches} things you asked Associate to watch for have happened.`}{" "}
+            <span className="text-accent">See them →</span>
+          </span>
+        </Link>
+      ) : null}
 
       <Link href="/watchboard/qualifiers" className="mb-6 flex items-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-[14px] text-ink hover:border-faint">
         <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ink font-serif text-[13px] text-white">F</span>
