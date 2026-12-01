@@ -21,5 +21,9 @@ Flowstate  Pleasant   Aultrum carer app
 
 Rules that apply across all of them:
 - Flowstate never sends care records or personal details to shared services.
+- **Connecting (D37):** a Canvas admin opens Systems and connects "Flowstate" by its key
+  address, `https://flowstate.aultrum.co.uk/.well-known/jwks.json`. Nothing secret is
+  exchanged. Canvas then sends events to `/api/webhooks/elements` and lets Flowstate show
+  Element screens.
 - Elements never change Flowstate data directly; they ask Flowstate to run an
   action, which applies Flowstate's own permissions and audit log.

@@ -14,6 +14,7 @@ export const AUDIT_AREAS = [
   { key: "assist", label: "Assist", prefixes: ["assist"] },
   { key: "associate", label: "Associate", prefixes: ["routine", "directive"] },
   { key: "pushbots", label: "Pushbots", prefixes: ["pushbot"] },
+  { key: "elements", label: "Elements", prefixes: ["element"] },
   { key: "integrations", label: "Integrations", prefixes: ["integration"] },
   { key: "settings", label: "Settings", prefixes: ["settings"] },
 ] as const;

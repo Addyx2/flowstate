@@ -42,6 +42,6 @@ test("the catalog never claims a connection that doesn't exist", () => {
   assert.ok(INTEGRATIONS.filter((i) => i.category === "care-records").every((i) => i.availability !== "live"));
   assert.deepEqual(
     INTEGRATIONS.filter((i) => i.availability === "live").map((i) => i.key).sort(),
-    ["aultrum-id", "bank-holidays", "carer-app", "postcodes"],
+    ["aultrum-id", "bank-holidays", "carer-app", "gateway", "peak", "postcodes"],
   );
 });

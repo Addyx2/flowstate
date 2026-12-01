@@ -28,6 +28,13 @@ export default async function WatchboardPage() {
   const from56 = new Date(today.getTime() - 55 * DAY);
 
   const firedWatches = await prisma.directive.count({ where: { userId: user.id, kind: "WATCH", status: "TRIGGERED", seenAt: null } });
+  const elementWaiting = await prisma.elementEvent.groupBy({ by: ["urgent"], where: { agencyId: user.agencyId, needsAttention: true, resolvedAt: null }, _count: true });
+  const elementCount = elementWaiting.reduce((n, g) => n + g._count, 0);
+  const elementUrgent = elementWaiting.find((g) => g.urgent)?._count ?? 0;
+  const topElement = elementCount
+    ? await prisma.elementEvent.findFirst({ where: { agencyId: user.agencyId, needsAttention: true, resolvedAt: null }, orderBy: [{ urgent: "desc" }, { createdAt: "desc" }], select: { type: true } })
+    : null;
+  const elementHref = `/elements/${topElement?.type.startsWith("peak.") ? "peak" : "gateway"}`;
   const [todayShifts, week, recent, signals, openSoon, requests, layers] = await Promise.all([
     prisma.shift.findMany({ where: { agencyId: a, startAt: { gte: today, lt: new Date(today.getTime() + DAY) }, status: { in: ["BOOKED", "COMPLETED"] } }, include: { package: true, carer: true }, orderBy: { startAt: "asc" } }),
     prisma.shift.findMany({ where: { agencyId: a, startAt: { gte: monday, lt: new Date(monday.getTime() + 7 * DAY) }, status: { not: "CANCELLED" } }, include: { package: true } }),
@@ -84,6 +91,16 @@ export default async function WatchboardPage() {
           <AskAssistButton className={buttonClass} />
         </div>
       </header>
+
+      {elementCount ? (
+        <Link href={elementHref} className={`mb-3 flex items-center gap-3 rounded-2xl border px-5 py-4 text-[14px] text-ink ${elementUrgent ? "border-bad/40 bg-bad-soft hover:border-bad" : "border-line bg-card hover:border-faint"}`}>
+          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[12px] text-white ${elementUrgent ? "bg-bad" : "bg-ink"}`}>{elementCount}</span>
+          <span>
+            {elementUrgent ? `${elementUrgent} urgent: ` : ""}
+            {elementCount === 1 ? "Gateway or Peak has something for you." : `Gateway and Peak have ${elementCount} things for you.`} <span className="text-accent">See them →</span>
+          </span>
+        </Link>
+      ) : null}
 
       {firedWatches ? (
         <Link href="/persona/associate" className="mb-3 flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent-soft px-5 py-4 text-[14px] text-ink hover:border-accent">

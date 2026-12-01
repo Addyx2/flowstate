@@ -95,25 +95,27 @@ model Agency {
   bankHolidayDivision String   @default("england-and-wales")
   createdAt           DateTime @default(now())
 
-  users       User[]
-  carers      Carer[]
-  jobRoles    JobRole[]
-  packages    Package[]
-  shifts      Shift[]
-  rotas       Rota[]
-  requests    ShiftRequest[]
-  praise      Praise[]
-  links       Link[]
-  signals     Signal[]
-  auditEvents AuditEvent[]
-  assistAsks  AssistAction[]
-  assistChats AssistConversation[]
-  imports     ImportSession[]
-  routines    Routine[]
-  directives  Directive[]
-  pushbot     Pushbot?
-  campaigns   PushbotCampaign[]
-  texts       SmsMessage[]
+  users         User[]
+  carers        Carer[]
+  jobRoles      JobRole[]
+  packages      Package[]
+  shifts        Shift[]
+  rotas         Rota[]
+  requests      ShiftRequest[]
+  praise        Praise[]
+  links         Link[]
+  signals       Signal[]
+  auditEvents   AuditEvent[]
+  assistAsks    AssistAction[]
+  assistChats   AssistConversation[]
+  imports       ImportSession[]
+  routines      Routine[]
+  directives    Directive[]
+  pushbot       Pushbot?
+  campaigns     PushbotCampaign[]
+  texts         SmsMessage[]
+  elements      ElementInstall[]
+  elementEvents ElementEvent[]
 }
 
 model User {
@@ -641,4 +643,37 @@ model SmsMessage {
 
   @@index([agencyId, createdAt])
   @@index([phone, createdAt])
+}
+
+/// An Element (Gateway or Peak) switched on for an organisation (D37). It runs
+/// in the Elements console (Canvas); this is its installation there.
+model ElementInstall {
+  id             String   @id @default(cuid())
+  agencyId       String
+  agency         Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  module         String // gateway | peak
+  installationId String
+  installedById  String?
+  createdAt      DateTime @default(now())
+
+  @@unique([agencyId, module])
+  @@index([installationId])
+}
+
+/// Something an Element told Flowstate (D37), e.g. a Gateway enquiry or a Peak
+/// reward. Those that need a person stay on the Element's page until done.
+model ElementEvent {
+  id             String    @id @default(cuid())
+  agencyId       String
+  agency         Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  eventId        String    @unique
+  type           String
+  data           Json
+  needsAttention Boolean   @default(false)
+  urgent         Boolean   @default(false)
+  resolvedAt     DateTime?
+  resolvedBy     String?
+  createdAt      DateTime  @default(now())
+
+  @@index([agencyId, needsAttention, resolvedAt])
 }

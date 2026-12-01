@@ -1,53 +1,32 @@
 import Link from "next/link";
 
+import { Badge, Card, Page, PageHeader } from "@/components/ui";
+import { requireOffice } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { ELEMENTS, type ElementModule } from "@/lib/elements";
+
 export const metadata = { title: "Elements" };
+export const dynamic = "force-dynamic";
 
-const ADDONS = [
-  {
-    href: "/elements/gateway",
-    tag: "GATEWAY",
-    name: "Always-on contact centre",
-    desc: "Answers every inbound call, qualifies enquiries, and books the next-step meeting — logged straight into Flowstate.",
-    accent: "#4a9eff",
-  },
-  {
-    href: "/elements/peak",
-    tag: "PEAK",
-    name: "Recognition that pays",
-    desc: "Points for shifts, punctuality, and praise — cashed out or spent on perks. Built on the Flowstate points ledger.",
-    accent: "#00e676",
-  },
-];
-
-export default function AddonsPage() {
+export default async function ElementsPage() {
+  const user = await requireOffice();
+  const on = new Set((await prisma.elementInstall.findMany({ where: { agencyId: user.agencyId }, select: { module: true } })).map((i) => i.module));
   return (
-    <main className="px-6 md:px-16 py-12 max-w-6xl mx-auto">
-      <p className="label-title text-[13px] text-accent mb-2">
-        ELEMENTS
-      </p>
-      <h1 className="font-serif text-[36px] mb-2">Extend Flowstate.</h1>
-      <p className="text-muted mb-12 max-w-2xl">
-        Optional Aultrum modules that plug into any product — Flowstate, Pleasant,
-        or future verticals — without forking the data model.
-      </p>
-
-      <div className="grid md:grid-cols-2 gap-4">
-        {ADDONS.map((a) => (
-          <Link
-            key={a.href}
-            href={a.href}
-            className="border border-line bg-card p-8 hover:border-faint transition-colors"
-          >
-            <div className="text-[13px] mb-3" style={{ color: a.accent }}>{a.tag}</div>
-            <div className="font-serif text-[22px] mb-2">{a.name}</div>
-            <p className="text-sm text-muted">{a.desc}</p>
+    <Page>
+      <PageHeader eyebrow="ELEMENTS" title="Elements" intro="Aultrum add-ons that run in the Elements console and work with Flowstate. Switch each on for your organisation; its screen then appears here." />
+      <div className="grid gap-4 md:grid-cols-2">
+        {(Object.keys(ELEMENTS) as ElementModule[]).map((m) => (
+          <Link key={m} href={`/elements/${m}`} className="block">
+            <Card className="h-full transition hover:border-faint">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <p className="font-serif text-[24px] text-ink">{ELEMENTS[m].name}</p>
+                {on.has(m) ? <Badge tone="ok">On</Badge> : <Badge>Off</Badge>}
+              </div>
+              <p className="text-[14px] text-muted">{ELEMENTS[m].what}</p>
+            </Card>
           </Link>
         ))}
       </div>
-
-      <div className="border border-dashed border-line p-8 mt-8 text-muted text-[13px]">
-        MORE ADD-ONS IN THE WORKS — METRICS // TENDER — CQC-REGULATED FUNCTIONS IN PHASE 2
-      </div>
-    </main>
+    </Page>
   );
 }

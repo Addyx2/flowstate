@@ -324,3 +324,27 @@ turned on, which keeps the database awake.
   billing from Pleasant. Who pays for texts (a per-organisation allowance, as
   in Pleasant) is an open question.
 - Demo carers now have numbers in Ofcom's drama range (07700 900xxx).
+
+### D37 — Element screens: Gateway and Peak inside Flowstate (2 Dec 2026)
+- **Switch on per organisation** (admins) under Elements. Flowstate sets the
+  Element up in the Elements console (Canvas) and shows its screen through a
+  five-minute signed address. Carried over from Pleasant.
+- **Connection:** Flowstate signs requests with the key it already publishes
+  for Aultrum ID; Canvas's webhooks are checked against Canvas's published key.
+  A Canvas admin connects Flowstate once by its key address (`ecosystem.md`).
+  No Canvas change was needed.
+- **Sent to Gateway:** carers' and key persons' names and numbers (on switch
+  on, on adding someone, and "Send people again"). **Sent to Peak:** check-ins
+  with minutes late, completed visits, and that a carer was praised and by
+  whom, **never the message** (it may mention the person receiving care).
+- **Sent back:** Gateway enquiries, messages, hand-over requests and "a carer
+  can't make a shift" (urgent); Peak's approved rewards, given by hand until
+  Office → Payroll exists. They wait on the Element's page, with a Watchboard
+  notice, until someone marks them done. Nothing changes a rota by itself.
+- Tested end to end against a local copy of Canvas: install, screens, people,
+  points for a real check-in and visit, and signed events back.
+- The old Elements marketing pages are gone; they claimed things that aren't
+  true (Gateway booking meetings, a "compliance-ready" trail, card issuing).
+- **Open:** Canvas's Peak screen shows a leaderboard, which breaks Peak's
+  fairness rules (D7: no leaderboards, balances never shown to coordinators).
+  Needs a change in Canvas before Peak is switched on for a real organisation.

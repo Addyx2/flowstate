@@ -23,7 +23,7 @@ CSV reader (`lib/csv.ts`), email (`lib/email.ts`), the backup script.
 | 6 | ~~Compliance list with expiry dates~~ — **done** (D32): Workforce → Onboarding → Checks and expiry | Workforce | |
 | 7 | ~~Assist workspace~~ — **done**: saved chats (D33); automations as Associate's routines, plus directives (D34) | Persona → Assist, Associate | |
 | 8 | Pushbots — **started** (D36): fill a shift by text in waves. Office texts, voice, trials and billing later | Persona → Pushbots | |
-| 9 | Element screens for Gateway and Peak (`components/ElementScreen.tsx`, `lib/elements.ts`) | Elements | Embeds from Canvas |
+| 9 | ~~Element screens for Gateway and Peak~~ — **done** (D37) | Elements | Tested against a local Canvas |
 | 10 | Billing and payroll (`app/(app)/billing`, `payroll`) | Office | D18 step 2 |
 
 ## Integrations

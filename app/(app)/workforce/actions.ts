@@ -8,6 +8,7 @@ import { recordAudit } from "@/lib/audit";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { geocodePostcode } from "@/lib/geo";
+import { carerPerson, keyPerson, personChanged } from "@/lib/elements-sync";
 
 export interface FormState {
   error?: string;
@@ -42,6 +43,7 @@ export async function createCarer(_prev: FormState, formData: FormData): Promise
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const coords = await geocodePostcode(parsed.data.postcode);
   const carer = await prisma.carer.create({ data: { ...parsed.data, agencyId: user.agencyId, status: "ONBOARDING", lat: coords?.lat, lng: coords?.lng } });
+  personChanged(user.agencyId, carerPerson(carer));
   await recordAudit(user, { action: "carer.create", summary: `Added ${carer.firstName} ${carer.lastName} to onboarding`, targetType: "Carer", targetId: carer.id });
   refresh();
   return { ok: `${carer.firstName} added to onboarding.` };
@@ -155,6 +157,7 @@ export async function addKeyPerson(_prev: FormState, formData: FormData): Promis
   const pkg = await ownPackage(user.agencyId, parsed.data.packageId);
   if (!pkg) return { error: "Package not found" };
   const kp = await prisma.keyPerson.create({ data: parsed.data });
+  personChanged(user.agencyId, keyPerson(kp, pkg.name));
   await recordAudit(user, { action: "keyperson.add", summary: `Added ${kp.name} as a key person for ${pkg.name}`, targetType: "Package", targetId: pkg.id });
   revalidatePath(`/workforce/teams/${pkg.id}`);
   return { ok: `${kp.name} added.` };

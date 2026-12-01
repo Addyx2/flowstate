@@ -7,6 +7,7 @@ import { recordAudit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { findLink } from "@/lib/links";
 import { allow, callerIp } from "@/lib/rate-limit";
+import { reportPraise } from "@/lib/elements-sync";
 
 export interface PublicState {
   error?: string;
@@ -34,12 +35,14 @@ export async function submitPraise(_prev: PublicState, formData: FormData): Prom
   if (!link || link.kind !== "PRAISE" || !link.package) return { error: "This link has ended. Ask the agency for a new one." };
   const onTeam = link.package.team.some((m) => m.carerId === parsed.data.carerId);
   if (!onTeam) return { error: "Choose someone from the list." };
-  await prisma.$transaction([
+  const [praise] = await prisma.$transaction([
     prisma.praise.create({
       data: { agencyId: link.agencyId, carerId: parsed.data.carerId, packageId: link.package.id, from: "KEY_PERSON", fromName: parsed.data.fromName, message: parsed.data.message },
+      include: { carer: true },
     }),
     prisma.signal.create({ data: { agencyId: link.agencyId, kind: "PRAISE", carerId: parsed.data.carerId, packageId: link.package.id } }),
   ]);
+  reportPraise(link.agencyId, praise.carer, praise.id, "a family member");
   await recordAudit({ id: null, email: null, agencyId: link.agencyId }, { action: "praise.link", summary: `Praise from ${parsed.data.fromName} via a praise link`, targetType: "Link", targetId: link.id });
   revalidatePath(`/workforce/teams/${link.package.id}`);
   return { done: "Thank you. Your message has been passed on." };

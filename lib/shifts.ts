@@ -7,6 +7,7 @@ import { prisma } from "./db";
 import { fmtRange, fullName } from "./format";
 import { milesBetween } from "./geo";
 import { complianceGate, rapportPairs, readinessIssues } from "./qualifiers";
+import { reportCheckIn, reportShiftCompleted } from "./elements-sync";
 
 export type Result = { ok: true; message: string } | { ok: false; error: string };
 
@@ -149,6 +150,8 @@ export async function checkIn(agencyId: string, carerId: string, shiftId: string
   await prisma.shift.update({ where: { id: shift.id }, data: { checkInAt: now } });
   const lateMins = Math.round((now.getTime() - shift.startAt.getTime()) / 60_000);
   await signal(agencyId, lateMins > LATE_AFTER_MINS ? "LATE" : "ON_TIME", carerId, shift.packageId, Math.max(0, lateMins));
+  const carer = await prisma.carer.findUnique({ where: { id: carerId } });
+  if (carer) reportCheckIn(agencyId, carer, shift.id, lateMins);
   return { ok: true, message: `Checked in at ${shift.package.name}` };
 }
 
@@ -158,6 +161,8 @@ export async function checkOut(agencyId: string, carerId: string, shiftId: strin
   const breakMins = shift.breakStartedAt ? shift.breakMins + Math.round((now.getTime() - shift.breakStartedAt.getTime()) / 60_000) : shift.breakMins;
   await prisma.shift.update({ where: { id: shift.id }, data: { checkOutAt: now, status: "COMPLETED", breakStartedAt: null, breakMins } });
   await signal(agencyId, "SHIFT_COMPLETED", carerId, shift.packageId);
+  const carer = await prisma.carer.findUnique({ where: { id: carerId } });
+  if (carer) reportShiftCompleted(agencyId, carer, shift.id, shift.package.name);
   return { ok: true, message: "Checked out. Thank you." };
 }
 
