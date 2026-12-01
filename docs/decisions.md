@@ -297,3 +297,30 @@ sign-in keys (read from the database) once an hour at :07. Supersedes the
 health check in D23. Paying for Neon (Launch) is recommended when the first
 pilot agency goes live, or once the Associate scheduler (every 15 minutes) is
 turned on, which keeps the database awake.
+
+### D36 — Pushbots: fill a shift by text (1 Dec 2026)
+- **What it does:** an open shift is offered by text to the best-placed carers
+  a few at a time (a wave; size and gap set per organisation). Order and
+  eligibility come from the same suggestions as Shifts → Open
+  (`suggestCarers`): anyone with a blocker, no mobile, or texts turned off is
+  left out, with the reason shown. The first to reply YES with their code is
+  booked through `bookShift`, under the same rules as the buttons; everyone
+  still holding the offer is told it's gone. No taker in a wave: the next goes
+  out. Nobody left, or 30 minutes before the start: the office is emailed.
+  Declines and acceptances are Rapport signals.
+- **Replies:** YES/NO with the code; STOP/START. **Any text that might be
+  about an emergency gets "ring 999 now" and the office is emailed** (a broad
+  match on purpose). Texts from unknown numbers get no reply.
+- **Texting:** Flowstate's own Twilio account (`TWILIO_ACCOUNT_SID`,
+  `TWILIO_AUTH_TOKEN`); each organisation's Pushbot has its own number, set
+  on its page, whose webhook points at `/api/webhooks/pushbot/[id]`. Only
+  requests signed with Flowstate's token are accepted. Until it's set up,
+  texts are recorded as "not sent" so the page shows what would have gone
+  out. Texts are kept 90 days. Offers name the shift's time, Package and
+  postcode area only.
+- **Waves move on** every 15 minutes with the scheduler (D34) and whenever a
+  text comes in or the page is opened.
+- **Not yet:** office staff texting it jobs, voice, WhatsApp, the trial and
+  billing from Pleasant. Who pays for texts (a per-organisation allowance, as
+  in Pleasant) is an open question.
+- Demo carers now have numbers in Ofcom's drama range (07700 900xxx).

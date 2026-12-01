@@ -56,6 +56,8 @@ async function main() {
           firstName,
           lastName,
           email: `${firstName.toLowerCase()}@northfield.example`,
+          // Ofcom's range for drama and testing: never a real person's phone.
+          phone: `07700 900${String(100 + i).padStart(3, "0")}`,
           postcode,
           lat,
           lng,

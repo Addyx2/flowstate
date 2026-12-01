@@ -7,7 +7,7 @@ test("every action prefix belongs to exactly one area", () => {
   const prefixes = AUDIT_AREAS.flatMap((a) => a.prefixes as readonly string[]);
   assert.equal(new Set(prefixes).size, prefixes.length);
   // Every action Flowstate records today has an area.
-  for (const action of ["auth.login", "auth.aultrum_link", "user.role", "agency.two_step", "carer.import", "check.add", "package.create", "team.add", "keyperson.add", "shift.book", "rota.generate", "request.decide", "link.create", "praise.link", "signal.feedback", "import.visits", "assist.book_shift", "routine.run", "directive.watch", "integration.bank-holidays", "settings.audit_export"]) {
+  for (const action of ["auth.login", "auth.aultrum_link", "user.role", "agency.two_step", "carer.import", "check.add", "package.create", "team.add", "keyperson.add", "shift.book", "rota.generate", "request.decide", "link.create", "praise.link", "signal.feedback", "import.visits", "assist.book_shift", "routine.run", "directive.watch", "pushbot.start", "pushbot.booked", "integration.bank-holidays", "settings.audit_export"]) {
     assert.ok(AUDIT_AREAS.some((a) => a.label === areaOf(action)), action);
   }
   assert.equal(areaOf("shift.cancel"), "Shifts");

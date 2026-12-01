@@ -87,52 +87,55 @@ enum SignalKind {
 }
 
 model Agency {
-  id        String   @id @default(cuid())
-  name      String
+  id                  String   @id @default(cuid())
+  name                String
   /// Staff must sign in with Aultrum ID and two-step; password sign-in is off.
-  requireTwoStep Boolean @default(false)
+  requireTwoStep      Boolean  @default(false)
   /// Which UK nation's bank holidays apply (Account → Integrations).
-  bankHolidayDivision String @default("england-and-wales")
-  createdAt DateTime @default(now())
+  bankHolidayDivision String   @default("england-and-wales")
+  createdAt           DateTime @default(now())
 
-  users        User[]
-  carers       Carer[]
-  jobRoles     JobRole[]
-  packages     Package[]
-  shifts       Shift[]
-  rotas        Rota[]
-  requests     ShiftRequest[]
-  praise       Praise[]
-  links        Link[]
-  signals      Signal[]
-  auditEvents  AuditEvent[]
-  assistAsks   AssistAction[]
-  assistChats  AssistConversation[]
-  imports      ImportSession[]
-  routines     Routine[]
-  directives   Directive[]
+  users       User[]
+  carers      Carer[]
+  jobRoles    JobRole[]
+  packages    Package[]
+  shifts      Shift[]
+  rotas       Rota[]
+  requests    ShiftRequest[]
+  praise      Praise[]
+  links       Link[]
+  signals     Signal[]
+  auditEvents AuditEvent[]
+  assistAsks  AssistAction[]
+  assistChats AssistConversation[]
+  imports     ImportSession[]
+  routines    Routine[]
+  directives  Directive[]
+  pushbot     Pushbot?
+  campaigns   PushbotCampaign[]
+  texts       SmsMessage[]
 }
 
 model User {
-  id               String    @id @default(cuid())
-  agencyId         String
-  agency           Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  email            String    @unique
-  name             String
-  role             Role      @default(COORDINATOR)
-  passwordHash     String?
-  sessionVersion   Int       @default(0)
-  aultrumSub       String?   @unique
-  failedLoginCount Int       @default(0)
-  lockedUntil      DateTime?
-  lastLoginAt      DateTime?
+  id                 String    @id @default(cuid())
+  agencyId           String
+  agency             Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  email              String    @unique
+  name               String
+  role               Role      @default(COORDINATOR)
+  passwordHash       String?
+  sessionVersion     Int       @default(0)
+  aultrumSub         String?   @unique
+  failedLoginCount   Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
   /// Last sign-in through Aultrum ID that passed two-step.
-  lastTwoStepAt    DateTime?
-  deactivatedAt    DateTime?
+  lastTwoStepAt      DateTime?
+  deactivatedAt      DateTime?
   /// One-time "set your password" link, stored only as a hash.
-  passwordTokenHash   String?   @unique
-  passwordTokenExpAt  DateTime?
-  createdAt        DateTime  @default(now())
+  passwordTokenHash  String?   @unique
+  passwordTokenExpAt DateTime?
+  createdAt          DateTime  @default(now())
 
   carer       Carer?
   assistChats AssistConversation[]
@@ -155,34 +158,37 @@ model JobRole {
 }
 
 model Carer {
-  id         String      @id @default(cuid())
-  agencyId   String
-  agency     Agency      @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  userId     String?     @unique
-  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  firstName  String
-  lastName   String
-  email      String?
-  phone      String?
-  jobTitle   String?
-  postcode   String?
-  lat        Float?
-  lng        Float?
-  status     CarerStatus @default(ONBOARDING)
+  id             String      @id @default(cuid())
+  agencyId       String
+  agency         Agency      @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId         String?     @unique
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  firstName      String
+  lastName       String
+  email          String?
+  phone          String?
+  jobTitle       String?
+  postcode       String?
+  lat            Float?
+  lng            Float?
+  status         CarerStatus @default(ONBOARDING)
   /// Weekly hours limit for Shift Readiness (Working Time default 48).
-  maxWeeklyHours Int     @default(48)
+  maxWeeklyHours Int         @default(48)
   /// Set when the carer joins this agency in the Aultrum carer app.
-  aultrumSub String?     @unique
-  createdAt  DateTime    @default(now())
+  aultrumSub     String?     @unique
+  /// Texted STOP to the Pushbot (D36). Cleared by START.
+  smsOptOutAt    DateTime?
+  createdAt      DateTime    @default(now())
 
-  checks   Check[]
-  teams    TeamMember[]
-  shifts   Shift[]
-  requests ShiftRequest[]
-  praise   Praise[]
-  signals  Signal[]
-  links    Link[]
+  checks    Check[]
+  teams     TeamMember[]
+  shifts    Shift[]
+  requests  ShiftRequest[]
+  praise    Praise[]
+  signals   Signal[]
+  links     Link[]
   rotaLines RotaLine[]
+  offers    ShiftOffer[]
 
   @@index([agencyId])
 }
@@ -260,31 +266,33 @@ model KeyPerson {
 }
 
 model Shift {
-  id          String       @id @default(cuid())
-  agencyId    String
-  agency      Agency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  packageId   String
-  package     Package      @relation(fields: [packageId], references: [id], onDelete: Cascade)
-  carerId     String?
-  carer       Carer?       @relation(fields: [carerId], references: [id], onDelete: SetNull)
-  jobRoleId   String?
-  jobRole     JobRole?     @relation(fields: [jobRoleId], references: [id], onDelete: SetNull)
-  rotaId      String?
-  rota        Rota?        @relation(fields: [rotaId], references: [id], onDelete: SetNull)
-  startAt     DateTime
-  endAt       DateTime
-  status      ShiftStatus  @default(OPEN)
-  cancelledBy CancelledBy?
+  id             String       @id @default(cuid())
+  agencyId       String
+  agency         Agency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  packageId      String
+  package        Package      @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  carerId        String?
+  carer          Carer?       @relation(fields: [carerId], references: [id], onDelete: SetNull)
+  jobRoleId      String?
+  jobRole        JobRole?     @relation(fields: [jobRoleId], references: [id], onDelete: SetNull)
+  rotaId         String?
+  rota           Rota?        @relation(fields: [rotaId], references: [id], onDelete: SetNull)
+  startAt        DateTime
+  endAt          DateTime
+  status         ShiftStatus  @default(OPEN)
+  cancelledBy    CancelledBy?
   /// Visit check-in/out (call monitoring), from the carer app.
-  checkInAt   DateTime?
-  checkOutAt  DateTime?
-  breakMins   Int          @default(0)
+  checkInAt      DateTime?
+  checkOutAt     DateTime?
+  breakMins      Int          @default(0)
   breakStartedAt DateTime?
   carerSignedAt  DateTime?
-  createdAt   DateTime     @default(now())
+  createdAt      DateTime     @default(now())
 
-  requests ShiftRequest[]
-  links    Link[]
+  requests  ShiftRequest[]
+  links     Link[]
+  campaigns PushbotCampaign[]
+  offers    ShiftOffer[]
 
   @@index([agencyId, startAt])
   @@index([carerId, startAt])
@@ -422,18 +430,18 @@ model AuditEvent {
 /// A change Assist proposed. Held on the server so a client can't approve
 /// something Assist never proposed.
 model AssistAction {
-  id        String   @id @default(cuid())
-  agencyId  String
-  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  userId    String
-  tool      String
-  input     Json
-  summary   String
-  status    String   @default("PROPOSED") // PROPOSED | DONE | DECLINED | FAILED
-  result    String?
+  id             String   @id @default(cuid())
+  agencyId       String
+  agency         Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId         String
+  tool           String
+  input          Json
+  summary        String
+  status         String   @default("PROPOSED") // PROPOSED | DONE | DECLINED | FAILED
+  result         String?
   /// The saved chat it was proposed in (D33).
   conversationId String?
-  createdAt DateTime @default(now())
+  createdAt      DateTime @default(now())
 
   @@index([conversationId])
 }
@@ -550,4 +558,87 @@ model Directive {
 
   @@index([userId, kind])
   @@index([kind, status])
+}
+
+/// An organisation's Pushbot (D36): texts carers shift offers from a number of
+/// its own and reads their replies.
+model Pushbot {
+  id          String   @id @default(cuid())
+  agencyId    String   @unique
+  agency      Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  name        String   @default("Pushbot")
+  /// Off: nothing is texted.
+  enabled     Boolean  @default(true)
+  waveSize    Int      @default(5)
+  waveGapMins Int      @default(15)
+  /// The number it texts from (E.164), on Flowstate's Twilio account.
+  number      String?  @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Filling one open shift by text, a few carers at a time (D36).
+model PushbotCampaign {
+  id          String    @id @default(cuid())
+  agencyId    String
+  agency      Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  shiftId     String
+  shift       Shift     @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  status      String    @default("RUNNING") // RUNNING | DONE
+  /// filled | exhausted | expired | cancelled
+  outcome     String?
+  wave        Int       @default(0)
+  waveSize    Int       @default(5)
+  waveGapMins Int       @default(15)
+  nextWaveAt  DateTime?
+  offersSent  Int       @default(0)
+  startedById String?
+  endedAt     DateTime?
+  createdAt   DateTime  @default(now())
+
+  offers ShiftOffer[]
+
+  @@index([agencyId, status])
+  @@index([shiftId])
+}
+
+/// A shift offered to one carer by text, answered with its code.
+model ShiftOffer {
+  id          String           @id @default(cuid())
+  agencyId    String
+  shiftId     String
+  shift       Shift            @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  carerId     String
+  carer       Carer            @relation(fields: [carerId], references: [id], onDelete: Cascade)
+  campaignId  String?
+  campaign    PushbotCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  /// Four digits the carer replies with ("YES 4821").
+  code        String
+  status      String           @default("OFFERED") // OFFERED | ACCEPTED | DECLINED | GONE
+  /// Why they were offered it (from the suggestions).
+  note        String?
+  offeredAt   DateTime         @default(now())
+  respondedAt DateTime?
+
+  @@unique([shiftId, carerId])
+  @@index([agencyId, code])
+}
+
+/// Texts to and from the Pushbot. Kept 90 days (D36).
+model SmsMessage {
+  id         String   @id @default(cuid())
+  agencyId   String
+  agency     Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  carerId    String?
+  offerId    String?
+  direction  String // OUT | IN
+  phone      String // the carer's number, E.164
+  body       String
+  /// SENT | FAILED | RECEIVED | NOT_SENT (texting isn't set up, or the Pushbot is off)
+  status     String
+  providerId String?
+  createdAt  DateTime @default(now())
+
+  @@index([agencyId, createdAt])
+  @@index([phone, createdAt])
 }

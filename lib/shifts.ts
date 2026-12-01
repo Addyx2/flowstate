@@ -25,6 +25,11 @@ async function clashes(carerId: string, startAt: Date, endAt: Date, exceptShiftI
 }
 
 /** Book a carer onto a shift. The Compliance gate and clashes block it. */
+/** A carer turned down an offered shift: one of Rapport's signals (D17). */
+export async function offerDeclined(agencyId: string, carerId: string, packageId: string): Promise<void> {
+  await signal(agencyId, "OFFER_DECLINED", carerId, packageId);
+}
+
 export async function bookShift(agencyId: string, shiftId: string, carerId: string, opts: { viaOffer?: boolean } = {}): Promise<Result> {
   const shift = await prisma.shift.findFirst({ where: { id: shiftId, agencyId }, include: { package: true } });
   if (!shift) return { ok: false, error: "Shift not found" };

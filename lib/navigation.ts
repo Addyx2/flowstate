@@ -81,7 +81,7 @@ export const NAVIGATION: NavSection[] = [
     icon: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
     items: [
       { href: "/persona/assist", label: "Assist", purpose: "Ask about your agency or get work done. Every change waits for your confirmation.", built: true },
-      { href: "/persona/pushbots", label: "Pushbots", purpose: "Your agency's number that carers and office staff text." },
+      { href: "/persona/pushbots", label: "Pushbots", purpose: "Fills open shifts by text: offers go to the best-placed carers, and the first YES is booked.", built: true },
       { href: "/persona/associate", label: "Associate", purpose: "Routines, your own directives (e.g. \"tell me when Sarah and Mark have a better rapport\"), and qualifying Packages or workforces.", built: true },
     ],
   },
@@ -152,6 +152,7 @@ export const QUICK_ACTIONS: { label: string; href: string; keywords: string; adm
   { label: "Import carers, Packages or visits", href: "/account/import", keywords: "csv spreadsheet birdie access pass upload", adminOnly: true },
   { label: "Make a link", href: "/account/links", keywords: "praise invite shift request agency publish share", adminOnly: true },
   { label: "Add a coordinator or admin", href: "/account/organisation", keywords: "people team user invite role", adminOnly: true },
+  { label: "Fill a shift by text", href: "/persona/pushbots", keywords: "pushbots sms text offer wave carers" },
   { label: "Routines and watches", href: "/persona/associate", keywords: "associate routine schedule briefing directive rule watch let me know" },
   { label: "Audit log", href: "/account/settings/audit", keywords: "history activity changes who did export", adminOnly: true },
 ];
