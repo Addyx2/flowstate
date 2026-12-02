@@ -14,6 +14,8 @@ import { AskForm } from "./AskForm";
 export const metadata = { title: "Request" };
 export const dynamic = "force-dynamic";
 
+const workspaceUrl = (process.env.AULTRUM_WORKSPACE_URL ?? "https://workspace.aultrum.co.uk").replace(/\/+$/, "");
+
 export default async function SupplyRequestPage({ searchParams }: { searchParams: Promise<{ shift?: string }> }) {
   const user = await requireOffice();
   const selected = (await searchParams).shift;
@@ -91,7 +93,16 @@ export default async function SupplyRequestPage({ searchParams }: { searchParams
           </div>
         </section>
 
-        <aside>
+        <aside className="space-y-4">
+          <Card className="p-5">
+            <Label>Agencies on Pleasant</Label>
+            <p className="mb-3 text-[13px] text-muted">
+              Agencies that run on Pleasant take requests through Aultrum Workspace Supply, where your team signs in with the same Aultrum ID: request staff, see who&apos;s coming and sign their timesheets. Each agency connects you there with an Aultrum Link.
+            </p>
+            <a href={`${workspaceUrl}/supply`} target="_blank" rel="noreferrer" className="text-[14px] text-accent hover:underline">
+              Open Workspace Supply →
+            </a>
+          </Card>
           <Card className="p-5">
             <Label>Preferred Supply List</Label>
             <p className="mb-3 text-[13px] text-muted">The agencies you use, in the order you&apos;d ask them.</p>

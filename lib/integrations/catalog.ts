@@ -66,6 +66,13 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     description: "The AI receptionist in Aultrum Elements. Switch it on under Elements: it learns your carers and key persons, and its enquiries and messages come back here.",
   },
   {
+    key: "pleasant-supply",
+    name: "Agencies on Pleasant",
+    category: "aultrum",
+    availability: "planned",
+    description: "Today, request staff from Pleasant agencies in Aultrum Workspace Supply (linked from Supply → Request). Seeing those requests inside Flowstate's Supply is planned.",
+  },
+  {
     key: "peak",
     name: "Peak (Elements)",
     category: "aultrum",

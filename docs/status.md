@@ -33,7 +33,8 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Office → Invoice (from supply agencies) | `/office/invoices/suppliers`, `lib/supplier-invoices.ts` | **Done** (D40) — record, check against confirmed hours and agreed rate, approve / query / paid |
 | Office → Payroll (hours export) | `/office/payroll`, `lib/payroll.ts` | **Done** (D41) — carers' planned and actual hours per period, weekday/weekend/bank holiday, CSVs; flags unfinished visits |
 | Office → Bid | `/office/bids`, `lib/bids.ts` | **Done** (D42) — referrals entered by hand (logistics only), attainability per call slot, bid / won / lost, won → Package |
-| Supply from Pleasant; commissioner connections for Bid | — | Next (D38, D42) |
+| Supply from Pleasant agencies | Supply → Request links to Aultrum Workspace Supply | **Linked** (D43); inside Flowstate waits on a decision (D43) |
+| Commissioner connections for Bid | — | Waiting on which systems (D42) |
 | Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; needs Flowstate connected in Canvas once |
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 10 tests: checks, Rapport, readiness, the carer contract and a carer's day, Assist's loop |
@@ -58,6 +59,8 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 ## Open questions
 
+- **Pleasant inside Flowstate's Supply (D43):** link Flowstate organisations to Workspace organisations so Flowstate can request Pleasant staff for them? Changes who Pleasant trusts; founder's call.
+
 - **Peak's leaderboard (blocks Peak for real use):** Canvas's Peak screen ranks carers, against Peak's fairness rules (D7). Needs a Canvas change (a no-leaderboard option, or none for Flowstate).
 
 - Pushbots: who pays for texts (Pleasant charges each organisation an allowance), and is it Aultrum's Twilio account for every organisation?
@@ -78,6 +81,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D43: Pleasant agencies via Aultrum Workspace Supply (linked); in-Flowstate version waits on a decision |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D42: Bid — referrals by hand, attainability per call slot, won → Package |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D41: payroll hours export (planned/actual, weekday/weekend/bank holiday, CSVs) |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D40: invoices from supply agencies checked against confirmed hours and agreed rates |

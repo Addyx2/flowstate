@@ -434,3 +434,16 @@ turned on, which keeps the database awake.
 - Then: record our bid (rate per hour), won, lost or passed on. A won
   referral becomes a Package in one click (logistics, funding body, rate);
   its rota is set up from there.
+
+### D43 — Pleasant agencies through Aultrum Workspace Supply, for now (2 Dec 2026)
+- Pleasant's Supply API trusts **Aultrum Workspace organisations** (a buyer
+  is a Workspace organisation; Aultrum ID signs a one-minute token for the
+  person acting). Workspace Supply already lets a care organisation request
+  staff from its Pleasant agencies, see who's coming and sign timesheets.
+- So Supply → Request links to Workspace Supply for agencies on Pleasant, and
+  Integrations lists "Agencies on Pleasant" as planned inside Flowstate. No
+  change to Aultrum ID or Pleasant.
+- **Open:** bringing Pleasant into Flowstate's own Supply screens means
+  linking a Flowstate organisation to its Workspace organisation (with
+  consent) and Aultrum ID issuing tokens for Flowstate to act for it, which
+  changes who Pleasant trusts. A decision for the founder before any build.
