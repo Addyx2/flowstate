@@ -59,14 +59,22 @@ so a carer sees their Peak whichever agency or product they work through
   what's tax-free, or once advice says how it's taxed and reported).
 - **Cashbacks:** flat and natural. **Gems:** traded for Chorals, or issued outright.
 - **Peak CV:** later.
+- **Co-worker Recognition:** no limit on how many recognitions someone gives.
+
+## Built, step by step (in Canvas)
+
+1. **Step 1 — fairness and Chorals** (Canvas branch `claude/peak-step-1`):
+   managers see their team by name, alphabetically, with no leaderboard, rank,
+   balance, streak or badge count (Canvas no longer sends these to managers at
+   all); every "points" is now Chorals. The cash-out CSV keeps its column names.
+2. Next: Co-worker Recognition (anyone in the organisation, no limit), then
+   Gems, then Cashbacks, then Milestones; the Passionboard once defined.
 
 ## Open questions
 
 1. **Passionboard:** what is it? (A carer's board of what they care about? A
    board of good moments? Something else?)
 2. **Chorals:** do they expire? Do they move with a carer between agencies?
-3. **Co-worker Recognition:** a limit per person per week, or moderation, to
-   stop misuse?
-4. **The carer app:** Peak needs new screens in the shared carer contract
+3. **The carer app:** Peak needs new screens in the shared carer contract
    (`lib/contracts/aultrum-v1.ts`), which changes in Flowstate, Pleasant and
    Aultrum ID together.
