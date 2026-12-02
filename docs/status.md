@@ -81,6 +81,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` → `main` | D45: Peak in Canvas, step by step; answers on co-worker recognition, Chorals, Cashbacks, Gems; Peak CV later |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D44: Peak defined (Chorals, Passionboard, co-worker recognition, praise, milestones, Peak CV, Cashbacks, Gems); `spec/peak.md`; Honor folds into Peak |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D43: Pleasant agencies via Aultrum Workspace Supply (linked); in-Flowstate version waits on a decision |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D42: Bid — referrals by hand, attainability per call slot, won → Package |

@@ -462,3 +462,11 @@ turned on, which keeps the database awake.
   mock-ups go when Peak's screens exist.
 - Tax, financial-regulation and funding questions are listed in the spec
   before any money or gifts are offered.
+
+### D45 — Peak: in Canvas, step by step; first answers (2 Dec 2026)
+- Peak is built **in Canvas**, onto its current Peak Element, **over time**
+  rather than all at once. Supersedes "built separately" in D44.
+- **Peak CV waits.** **Co-worker Recognition** is open to anybody in the
+  organisation. **Chorals can become money** where there is no tax implication.
+  **Cashbacks** are flat and natural. **Gems** are traded for Chorals or issued
+  outright. Details in `spec/peak.md`.
