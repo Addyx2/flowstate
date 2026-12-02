@@ -23,7 +23,9 @@ so a carer sees their Peak whichever agency or product they work through
 
 ## What Flowstate already has to give Peak
 
-- Completed visits and on-time check-ins (Peak events, D37).
+- Completed visits ("a visit", no Package name) and on-time check-ins (Peak
+  events, D37, D46).
+- When a carer started, and each check or training course recorded (D46).
 - Praise, sent **without its message** (D37): a message may mention the person
   receiving care.
 - Checks and training with dates (`lib/checks.ts`).
@@ -93,7 +95,15 @@ so a carer sees their Peak whichever agency or product they work through
    **Prototype:** no cashback provider is connected yet, so Aultrum staff
    record the purchases a store reports. Connecting a regulated cashback
    provider (card-linked, so it's fully automatic) is a decision to come.
-5. Next: Milestones; the Passionboard once defined.
+5. **Milestones** (Canvas branch `claude/peak-milestones`, D46): visits (1st,
+   10th, 50th, 100th, 250th, 500th, 1,000th), on-time streaks (10, 25, 50, 100
+   in a row), praise and co-worker recognition (1, 10, 25, 50), years with the
+   team (1, 2, 3, 5, 10, 15, 20), and each training course or check completed.
+   Each is kept once and earns the "milestone" setting's Chorals (default 25).
+   Carers see them as a timeline on their Peak screen, with a bar to their
+   next visit milestone. Flowstate now sends when a carer started and each
+   check or course recorded, and visits as "a visit" without the Package name.
+6. Next: the Passionboard, once defined; then the Peak CV.
 
 ## Open questions
 

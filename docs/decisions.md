@@ -470,3 +470,21 @@ turned on, which keeps the database awake.
   organisation. **Chorals can become money** where there is no tax implication.
   **Cashbacks** are flat and natural. **Gems** are traded for Chorals or issued
   outright. Details in `spec/peak.md`.
+
+### D46 — What Flowstate sends Peak, for Milestones (3 Dec 2026)
+- Supersedes D37's "Sent to Peak" line. Flowstate now sends Peak:
+  check-ins with minutes late; completed visits as **"a visit"**, without the
+  Package's name (a Package can be named after the person receiving care, so
+  the name stayed out of Peak); that a carer was praised and by whom, never the
+  message; **when the carer started** (the date they were added to Flowstate,
+  as there's no separate start date yet) for work anniversaries; and each
+  **check or training course recorded**: training by its course name, other
+  checks by kind only ("DBS check", "Right to work check", "References"), never
+  references, numbers or results.
+- Peak turns these into **Milestones**: visits (1st, 10th, 50th, 100th and
+  on), on-time streaks, praise, co-worker recognition, years with the team, and
+  each course or check. Each is kept once and earns a set number of Chorals
+  (25 by default, changed in Canvas). Carers who already have the history get
+  those milestones, and their Chorals, the first time Peak checks.
+- **Cashbacks** come from the partner store, not the employer, so coordinators
+  never see a carer's cashback (in keeping with D7).

@@ -25,12 +25,24 @@ export function personChanged(agencyId: string, person: ReturnType<typeof carerP
   inBackground(() => sendElementEvent(agencyId, "gateway", "platform.person.updated", person));
 }
 
-export function reportCheckIn(agencyId: string, carer: { id: string; firstName: string; lastName: string }, shiftId: string, minutesLate: number): void {
-  inBackground(() => sendElementEvent(agencyId, "peak", "platform.clock.in", { personId: carer.id, name: fullName(carer), shiftId, minutesLate: Math.max(0, minutesLate) }));
+type PeakCarer = { id: string; firstName: string; lastName: string; createdAt: Date };
+
+/** Who, and since when (for Peak's work anniversaries). Never anything about the person receiving care. */
+const peakPerson = (carer: PeakCarer) => ({ personId: carer.id, name: fullName(carer), startedAt: carer.createdAt.toISOString() });
+
+export function reportCheckIn(agencyId: string, carer: PeakCarer, shiftId: string, minutesLate: number): void {
+  inBackground(() => sendElementEvent(agencyId, "peak", "platform.clock.in", { ...peakPerson(carer), shiftId, minutesLate: Math.max(0, minutesLate) }));
 }
 
-export function reportShiftCompleted(agencyId: string, carer: { id: string; firstName: string; lastName: string }, shiftId: string, packageName: string): void {
-  inBackground(() => sendElementEvent(agencyId, "peak", "platform.shift.completed", { personId: carer.id, name: fullName(carer), shiftId, shiftName: `a visit at ${packageName}` }));
+/** A completed visit, as work done: not where or who it was for (a Package can be named after the person). */
+export function reportShiftCompleted(agencyId: string, carer: PeakCarer, shiftId: string): void {
+  inBackground(() => sendElementEvent(agencyId, "peak", "platform.shift.completed", { ...peakPerson(carer), shiftId, shiftName: "a visit" }));
+}
+
+/** A check or training course recorded: a Peak milestone. Training keeps its course name; other checks are named by kind only. */
+export function reportCheckCompleted(agencyId: string, carer: PeakCarer, check: { id: string; kind: "DBS" | "RIGHT_TO_WORK" | "TRAINING" | "REFERENCE"; name: string }): void {
+  const title = check.kind === "TRAINING" ? check.name : { DBS: "DBS check", RIGHT_TO_WORK: "Right to work check", REFERENCE: "References" }[check.kind];
+  inBackground(() => sendElementEvent(agencyId, "peak", "platform.check.completed", { ...peakPerson(carer), checkId: check.id, kind: check.kind === "TRAINING" ? "training" : "check", title }));
 }
 
 /** Praise for a carer: who it was from, never the message (it may mention the person receiving care). */

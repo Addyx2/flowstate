@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { recordAudit } from "@/lib/audit";
+import { reportCheckCompleted } from "@/lib/elements-sync";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { geocodePostcode } from "@/lib/geo";
@@ -64,7 +65,8 @@ export async function addCheck(_prev: FormState, formData: FormData): Promise<Fo
   const carer = await prisma.carer.findFirst({ where: { id: parsed.data.carerId, agencyId: user.agencyId } });
   if (!carer) return { error: "Carer not found" };
   const { carerId, ...data } = parsed.data;
-  await prisma.check.create({ data: { ...data, carerId, verifiedAt: new Date() } });
+  const check = await prisma.check.create({ data: { ...data, carerId, verifiedAt: new Date() } });
+  reportCheckCompleted(user.agencyId, carer, check);
   await recordAudit(user, { action: "check.add", summary: `Recorded ${data.name} for ${carer.firstName} ${carer.lastName}`, targetType: "Carer", targetId: carer.id });
   refresh();
   return { ok: "Check recorded." };

@@ -167,7 +167,7 @@ export async function checkOut(agencyId: string, carerId: string, shiftId: strin
   await prisma.shift.update({ where: { id: shift.id }, data: { checkOutAt: now, status: "COMPLETED", breakStartedAt: null, breakMins } });
   await signal(agencyId, "SHIFT_COMPLETED", carerId, shift.packageId);
   const carer = await prisma.carer.findUnique({ where: { id: carerId } });
-  if (carer) reportShiftCompleted(agencyId, carer, shift.id, shift.package.name);
+  if (carer) reportShiftCompleted(agencyId, carer, shift.id);
   return { ok: true, message: "Checked out. Thank you." };
 }
 
