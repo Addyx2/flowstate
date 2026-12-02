@@ -83,13 +83,25 @@ so a carer sees their Peak whichever agency or product they work through
    approved at once. Flowstate shows either in its Elements activity ("was
    given the Peak Gem …"). The console notes that gifts can be taxable
    benefits; the tax questions below still stand.
-4. Next: Cashbacks, then Milestones; the Passionboard once defined.
+4. **Cashbacks** (Canvas branch `claude/peak-cashbacks`): Aultrum adds
+   partner stores in the Canvas console, each with **one flat rate** for every
+   carer. Each purchase carries the store's reference (counted once) and earns
+   its cashback, rounded down to the penny; it's "on its way", then "due" once
+   the return window has passed, then "paid", or "returned". Carers see the
+   stores and their cashback on their Peak screen with **nothing to claim**.
+   The money comes from the store, not the employer, so managers never see it.
+   **Prototype:** no cashback provider is connected yet, so Aultrum staff
+   record the purchases a store reports. Connecting a regulated cashback
+   provider (card-linked, so it's fully automatic) is a decision to come.
+5. Next: Milestones; the Passionboard once defined.
 
 ## Open questions
 
 1. **Passionboard:** what is it? (A carer's board of what they care about? A
    board of good moments? Something else?)
 2. **Chorals:** do they expire? Do they move with a carer between agencies?
-3. **The carer app:** Peak needs new screens in the shared carer contract
+3. **Cashback provider:** which regulated cashback provider matches
+   purchases and pays carers (card-linked or receipt-based)?
+4. **The carer app:** Peak needs new screens in the shared carer contract
    (`lib/contracts/aultrum-v1.ts`), which changes in Flowstate, Pleasant and
    Aultrum ID together.
