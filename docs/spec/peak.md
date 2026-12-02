@@ -74,7 +74,16 @@ so a carer sees their Peak whichever agency or product they work through
    (the screen reminds people to leave out the people they support) and a
    badge, and earns the person recognised a set number of Chorals: 10 by
    default, changed in Peak's settings in the Canvas console.
-3. Next: Gems, then Cashbacks, then Milestones; the Passionboard once defined.
+3. **Peak Gems** (Canvas branch `claude/peak-gems`): each organisation sets
+   up its Gems in the Canvas console: a sponsored holiday, car insurance paid
+   off, gas and energy bills, fuel or another treat, each with an optional
+   sponsor and value. A carer **trades Chorals** for a Gem and a manager
+   approves it, like any reward; a Gem set to 0 Chorals is only given. A
+   manager **issues a Gem outright** from the Peak screen: no Chorals spent,
+   approved at once. Flowstate shows either in its Elements activity ("was
+   given the Peak Gem …"). The console notes that gifts can be taxable
+   benefits; the tax questions below still stand.
+4. Next: Cashbacks, then Milestones; the Passionboard once defined.
 
 ## Open questions
 

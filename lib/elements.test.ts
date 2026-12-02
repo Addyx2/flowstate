@@ -57,6 +57,8 @@ test("what needs a person, and how each event reads", () => {
   assert.deepEqual(attention({ type: "gateway.call.completed", data: {} }), { needsAttention: false, urgent: false });
   assert.match(describe("gateway.absence.reported", { name: "Sarah Mensah", date: "Thu 3 Dec" }), /^Sarah Mensah can't make a shift on Thu 3 Dec\. Cover it/);
   assert.match(describe("peak.reward.redeemed", { name: "Joy Adeleke", kind: "cash_out", amountPence: 1500 }), /approved a cash-out \(£15\.00\)\. Give it by hand/);
+  assert.match(describe("peak.reward.redeemed", { name: "Joy Adeleke", kind: "gem", issued: true, reward: "A week in Cornwall" }), /was given the Peak Gem A week in Cornwall/);
+  assert.match(describe("peak.reward.redeemed", { name: "Joy Adeleke", kind: "gem", issued: false, reward: "Fuel card" }), /traded Chorals for the Peak Gem Fuel card/);
 });
 
 test("events are kept once, for a known installation, and a closed call clears its hand-over", { skip }, async () => {

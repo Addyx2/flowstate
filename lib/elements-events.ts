@@ -49,6 +49,11 @@ export function describe(type: string, data: Record<string, unknown>): string {
     case "gateway.call.completed":
       return `Conversation with ${who} ended${summary ? `: ${summary}` : ""}`;
     case "peak.reward.redeemed": {
+      // Peak Gems: traded for Chorals, or issued outright by a manager.
+      if (data.kind === "gem") {
+        const gem = str(data.reward) ?? "a Gem";
+        return `${who} ${data.issued === true ? "was given" : "traded Chorals for"} the Peak Gem ${gem}. Arrange it with them.`;
+      }
       const pence = typeof data.amountPence === "number" ? data.amountPence : null;
       const reward = str(data.reward) ?? (data.kind === "cash_out" ? "a cash-out" : "a reward");
       const amount = pence && !reward.includes("£") ? ` (£${(pence / 100).toFixed(2)})` : "";
