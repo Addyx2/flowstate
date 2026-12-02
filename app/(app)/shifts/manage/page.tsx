@@ -11,7 +11,8 @@ import { cancelAction, createShiftAction, unassignAction } from "../actions";
 
 export const metadata = { title: "Manage shifts" };
 
-const STATUS_TONE = { OPEN: "warn", BOOKED: "info", COMPLETED: "ok", CANCELLED: "muted" } as const;
+const STATUS_TONE = { OPEN: "warn", BOOKED: "info", SUPPLIED: "info", COMPLETED: "ok", CANCELLED: "muted" } as const;
+const STATUS_LABEL = { OPEN: "Open", BOOKED: "Booked", SUPPLIED: "Agency worker", COMPLETED: "Completed", CANCELLED: "Cancelled" } as const;
 
 export default async function ManagePage({ searchParams }: { searchParams: Promise<{ week?: string; package?: string; carer?: string }> }) {
   const user = await requireOffice();
@@ -24,7 +25,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
   const [shifts, packages, carers, roles, holidays] = await Promise.all([
     prisma.shift.findMany({
       where: { agencyId: user.agencyId, startAt: { gte: from, lt: to }, packageId: sp.package || undefined, carerId: sp.carer || undefined },
-      include: { package: true, carer: true, jobRole: true },
+      include: { package: true, carer: true, jobRole: true, supplyRequests: { where: { status: { in: ["BOOKED", "DONE"] } }, include: { supplyAgency: true } } },
       orderBy: { startAt: "asc" },
     }),
     prisma.package.findMany({ where: { agencyId: user.agencyId, active: true }, orderBy: { name: "asc" } }),
@@ -139,30 +140,40 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
                   <Link href={`?week=${offset}&carer=${s.carerId}`} className={linkClass}>
                     {fullName(s.carer)}
                   </Link>
+                ) : s.supplyRequests[0] ? (
+                  <Link href="/supply/manage" className={linkClass}>
+                    {s.supplyRequests[0].workerName ?? "Agency worker"}
+                    <span className="block text-xs text-muted">{s.supplyRequests[0].supplyAgency.name}</span>
+                  </Link>
                 ) : (
                   "—"
                 )}
               </Td>
               <Td>
-                <Badge tone={STATUS_TONE[s.status]}>{s.status}</Badge>
+                <Badge tone={STATUS_TONE[s.status]} raw>{STATUS_LABEL[s.status]}</Badge>
                 {s.cancelledBy ? <span className="block text-xs text-muted">by {s.cancelledBy.toLowerCase()}</span> : null}
               </Td>
               <Td>
                 {missed ? <Badge tone="bad">NOT CHECKED IN</Badge> : lateMins === null ? <span className="text-faint">—</span> : lateMins > 10 ? <Badge tone="warn">{lateMins} MIN LATE</Badge> : <Badge tone="ok">ON TIME</Badge>}
               </Td>
               <Td className="text-right">
-                {s.status === "BOOKED" || s.status === "OPEN" ? (
+                {s.status === "BOOKED" || s.status === "OPEN" || s.status === "SUPPLIED" ? (
                   <div className="flex justify-end gap-3 text-[13px]">
                     {s.status === "BOOKED" ? (
                       <form action={unassignAction}>
                         <input type="hidden" name="shiftId" value={s.id} />
                         <button className="text-muted hover:text-ink">Unassign</button>
                       </form>
-                    ) : (
-                      <Link href="/shifts/open" className="text-accent">
-                        Fill
-                      </Link>
-                    )}
+                    ) : s.status === "OPEN" ? (
+                      <>
+                        <Link href="/shifts/open" className="text-accent">
+                          Fill
+                        </Link>
+                        <Link href={`/supply/request?shift=${s.id}`} className="text-accent">
+                          Ask agencies
+                        </Link>
+                      </>
+                    ) : null}
                     <form action={cancelAction}>
                       <input type="hidden" name="shiftId" value={s.id} />
                       <input type="hidden" name="by" value="AGENCY" />

@@ -22,7 +22,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
     include: {
       team: { include: { carer: true }, orderBy: [{ primary: "desc" }, { joinedAt: "asc" }] },
       keyPersons: { orderBy: { createdAt: "asc" } },
-      shifts: { where: { endAt: { gte: new Date() }, status: { in: ["OPEN", "BOOKED"] } }, include: { carer: true }, orderBy: { startAt: "asc" }, take: 8 },
+      shifts: { where: { endAt: { gte: new Date() }, status: { in: ["OPEN", "BOOKED", "SUPPLIED"] } }, include: { carer: true }, orderBy: { startAt: "asc" }, take: 8 },
       praise: { include: { carer: true }, orderBy: { createdAt: "desc" }, take: 5 },
     },
   });
@@ -109,7 +109,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
               {pkg.shifts.map((s) => (
                 <li key={s.id} className="flex justify-between gap-2">
                   <span>{fmtRange(s.startAt, s.endAt)}</span>
-                  {s.carer ? <span className="text-muted">{fullName(s.carer)}</span> : <Badge tone="warn">OPEN</Badge>}
+                  {s.carer ? <span className="text-muted">{fullName(s.carer)}</span> : s.status === "SUPPLIED" ? <Badge tone="info">Agency worker</Badge> : <Badge tone="warn">OPEN</Badge>}
                 </li>
               ))}
             </ul>

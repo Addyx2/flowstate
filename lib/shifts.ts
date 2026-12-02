@@ -8,6 +8,7 @@ import { fmtRange, fullName } from "./format";
 import { milesBetween } from "./geo";
 import { complianceGate, rapportPairs, readinessIssues } from "./qualifiers";
 import { reportCheckIn, reportShiftCompleted } from "./elements-sync";
+import { releaseShift } from "./supply";
 
 export type Result = { ok: true; message: string } | { ok: false; error: string };
 
@@ -35,6 +36,7 @@ export async function bookShift(agencyId: string, shiftId: string, carerId: stri
   const shift = await prisma.shift.findFirst({ where: { id: shiftId, agencyId }, include: { package: true } });
   if (!shift) return { ok: false, error: "Shift not found" };
   if (shift.status === "CANCELLED" || shift.status === "COMPLETED") return { ok: false, error: "That shift is closed" };
+  if (shift.status === "SUPPLIED") return { ok: false, error: "An agency worker covers that shift. Cancel their booking in Supply first." };
   if (shift.endAt < new Date()) return { ok: false, error: "That shift has already ended" };
   const gate = await complianceGate(agencyId, carerId);
   if (gate) return { ok: false, error: `Can't book: ${gate}` };
@@ -43,6 +45,8 @@ export async function bookShift(agencyId: string, shiftId: string, carerId: stri
   const carer = await prisma.carer.findUniqueOrThrow({ where: { id: carerId } });
   await prisma.shift.update({ where: { id: shift.id }, data: { carerId, status: "BOOKED" } });
   if (opts.viaOffer) await signal(agencyId, "OFFER_ACCEPTED", carerId, shift.packageId);
+  // Covered by our own carer: any agencies still asked are told it's no longer needed.
+  await releaseShift(shift.id, `The shift ${fmtRange(shift.startAt, shift.endAt)} has been covered. Thank you, no need to answer.`);
   return { ok: true, message: `${fullName(carer)} booked ${fmtRange(shift.startAt, shift.endAt)} at ${shift.package.name}` };
 }
 
@@ -55,9 +59,10 @@ export async function unassignShift(agencyId: string, shiftId: string): Promise<
 }
 
 export async function cancelShift(agencyId: string, shiftId: string, by: "AGENCY" | "CLIENT" | "CARER"): Promise<Result> {
-  const shift = await prisma.shift.findFirst({ where: { id: shiftId, agencyId, status: { in: ["OPEN", "BOOKED"] } }, include: { package: true } });
+  const shift = await prisma.shift.findFirst({ where: { id: shiftId, agencyId, status: { in: ["OPEN", "BOOKED", "SUPPLIED"] } }, include: { package: true } });
   if (!shift) return { ok: false, error: "No open or booked shift found" };
   await prisma.shift.update({ where: { id: shift.id }, data: { status: "CANCELLED", cancelledBy: by } });
+  await releaseShift(shift.id, `The shift ${fmtRange(shift.startAt, shift.endAt)} has been cancelled. Thank you, no need to answer.`);
   // Only a carer's own cancellation counts against them (Peak fairness rules).
   if (by === "CARER" && shift.carerId) await signal(agencyId, "NO_SHOW", shift.carerId, shift.packageId);
   return { ok: true, message: `Cancelled ${fmtRange(shift.startAt, shift.endAt)} at ${shift.package.name}` };

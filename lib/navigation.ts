@@ -63,8 +63,8 @@ export const NAVIGATION: NavSection[] = [
     group: "flowstate",
     icon: "M3 7h13v10H3zM16 10h3l2 3v4h-5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
     items: [
-      { href: "/supply/request", label: "Request", purpose: "Request workforce from agencies on Pleasant, or from your Preferred Supply List." },
-      { href: "/supply/manage", label: "Manage", purpose: "Requests made, agency workers booked and their timesheets." },
+      { href: "/supply/request", label: "Request", purpose: "Request workforce from agencies on Pleasant, or from your Preferred Supply List.", built: true },
+      { href: "/supply/manage", label: "Manage", purpose: "Requests made, agency workers booked and their timesheets.", built: true },
     ],
   },
   {
@@ -153,6 +153,7 @@ export const QUICK_ACTIONS: { label: string; href: string; keywords: string; adm
   { label: "Make a link", href: "/account/links", keywords: "praise invite shift request agency publish share", adminOnly: true },
   { label: "Add a coordinator or admin", href: "/account/organisation", keywords: "people team user invite role", adminOnly: true },
   { label: "Fill a shift by text", href: "/persona/pushbots", keywords: "pushbots sms text offer wave carers" },
+  { label: "Ask agencies to cover a shift", href: "/supply/request", keywords: "supply agency worker preferred supply list psl cover" },
   { label: "Routines and watches", href: "/persona/associate", keywords: "associate routine schedule briefing directive rule watch let me know" },
   { label: "Audit log", href: "/account/settings/audit", keywords: "history activity changes who did export", adminOnly: true },
 ];

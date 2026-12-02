@@ -367,3 +367,24 @@ turned on, which keeps the database awake.
   rate are listed, not invoiced. Money in whole pence. Print or save as PDF,
   and CSV. Lines show dates, times, hours and money only, never care detail.
 - No VAT line and no accounting sync yet (Xero arrives with Integrations).
+
+### D39 — Supply: the Preferred Supply List and agency workers (2 Dec 2026)
+- **Preferred Supply List** (Supply → Request): the provider's agencies in
+  order of preference, with a contact and email.
+- **Asking:** for an open shift, the coordinator picks agencies; each gets its
+  own shift-request link (open until the shift starts, at most three days),
+  emailed when we have an address, otherwise shown to copy. Nobody is asked
+  twice for the same shift. The link shows only time, area, setting and role.
+- **Confirming:** an agency's offer names a worker. Booking needs the
+  coordinator to confirm **the agency has checked that worker's DBS and right
+  to work**: Flowstate can't check another agency's staff, so the Compliance
+  gate can't apply to them. The shift becomes **SUPPLIED** (a new status:
+  covered, but by no carer of ours, so late and missed-visit checks, the carer
+  app and Shift Readiness leave it alone). Only one confirmation can win; the
+  other agencies' links close and they're told.
+- **After the visit:** the coordinator confirms the hours worked (the visit is
+  then COMPLETED, so it's on that month's invoice from D38) or records that
+  nobody came (the shift is open again). A booking can be cancelled before the
+  shift; booking our own carer, or cancelling the shift, closes any requests.
+- Pleasant agencies through its Supply API, and invoices *from* agencies
+  checked against these confirmed hours, are the next slices (D38).

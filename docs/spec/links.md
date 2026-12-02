@@ -11,7 +11,7 @@ is where every published link is created, seen, paused and revoked.
 
 | Link | Sent to | They can |
 |---|---|---|
-| **Shift request** | A supply agency | See the shifts needed (times, area, role) and respond: accept, offer workers, decline |
+| **Shift request** | A supply agency | See the shifts needed (times, area, role) and respond: accept, offer workers, decline. Sent from Supply → Request, one per agency (D39); the booked agency's link then confirms the booking |
 | **Carer invite** | A carer | Join the agency in the Aultrum carer app (the existing Aultrum Link) |
 | **Praise** | A key person (family) | Thank a carer in a few words. Feeds Peak and the Rapport layer |
 | _More to come_ | | _e.g. timesheet sign-off for a client, a bid response, an invoice to view_ |

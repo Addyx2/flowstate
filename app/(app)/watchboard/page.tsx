@@ -36,7 +36,7 @@ export default async function WatchboardPage() {
     : null;
   const elementHref = `/elements/${topElement?.type.startsWith("peak.") ? "peak" : "gateway"}`;
   const [todayShifts, week, recent, signals, openSoon, requests, layers] = await Promise.all([
-    prisma.shift.findMany({ where: { agencyId: a, startAt: { gte: today, lt: new Date(today.getTime() + DAY) }, status: { in: ["BOOKED", "COMPLETED"] } }, include: { package: true, carer: true }, orderBy: { startAt: "asc" } }),
+    prisma.shift.findMany({ where: { agencyId: a, startAt: { gte: today, lt: new Date(today.getTime() + DAY) }, status: { in: ["BOOKED", "SUPPLIED", "COMPLETED"] } }, include: { package: true, carer: true }, orderBy: { startAt: "asc" } }),
     prisma.shift.findMany({ where: { agencyId: a, startAt: { gte: monday, lt: new Date(monday.getTime() + 7 * DAY) }, status: { not: "CANCELLED" } }, include: { package: true } }),
     prisma.shift.findMany({ where: { agencyId: a, status: "COMPLETED", startAt: { gte: from28, lt: new Date(today.getTime() + DAY) } }, select: { startAt: true } }),
     prisma.signal.findMany({ where: { agencyId: a, kind: { in: ["ON_TIME", "LATE"] }, at: { gte: from56 } }, select: { kind: true, at: true } }),
@@ -179,7 +179,7 @@ export default async function WatchboardPage() {
               <li key={s.id} className="flex items-start justify-between gap-2">
                 <span>
                   {s.package.name} · {fmtTime(s.startAt)}
-                  <span className="block text-[12px] text-muted">{s.carer ? fullName(s.carer) : "—"}</span>
+                  <span className="block text-[12px] text-muted">{s.carer ? fullName(s.carer) : s.status === "SUPPLIED" ? "Agency worker" : "—"}</span>
                 </span>
                 <Badge tone="bad">Not checked in</Badge>
               </li>
@@ -188,7 +188,7 @@ export default async function WatchboardPage() {
               <li key={s.id} className="flex items-start justify-between gap-2">
                 <span>
                   {s.package.name} · {fmtTime(s.startAt)}
-                  <span className="block text-[12px] text-muted">{s.carer ? fullName(s.carer) : "—"}</span>
+                  <span className="block text-[12px] text-muted">{s.carer ? fullName(s.carer) : s.status === "SUPPLIED" ? "Agency worker" : "—"}</span>
                 </span>
                 <Badge tone="warn">{`${Math.round((s.checkInAt!.getTime() - s.startAt.getTime()) / 60_000)} min late`}</Badge>
               </li>

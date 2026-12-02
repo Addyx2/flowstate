@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { findLink } from "@/lib/links";
 import { allow, callerIp } from "@/lib/rate-limit";
 import { reportPraise } from "@/lib/elements-sync";
+import { recordAnswer } from "@/lib/supply";
 
 export interface PublicState {
   error?: string;
@@ -68,6 +69,7 @@ export async function respondToShiftRequest(_prev: PublicState, formData: FormDa
   const response =
     answer === "cover" ? `${agency || "An agency"} can cover it with ${worker}${contact ? ` — contact ${contact}` : ""}` : `${agency || "The agency"} can't cover it`;
   await prisma.link.update({ where: { id: link.id }, data: { response, respondedAt: new Date() } });
+  await recordAnswer(link.id, { cover: answer === "cover", worker, contact });
   await recordAudit({ id: null, email: null, agencyId: link.agencyId }, { action: "link.response", summary: response, targetType: "Link", targetId: link.id });
   revalidatePath("/account/links");
   return { done: answer === "cover" ? "Thank you. The coordinator will confirm with you." : "Thank you for letting us know." };

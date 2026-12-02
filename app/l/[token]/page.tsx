@@ -2,6 +2,7 @@ import { fmtRange } from "@/lib/format";
 import { openLink, postcodeArea } from "@/lib/links";
 
 import { PraiseForm, ShiftResponseForm } from "./Forms";
+import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Flowstate", robots: { index: false, follow: false } };
@@ -42,6 +43,8 @@ export default async function PublicLink({ params }: { params: Promise<{ token: 
 
   if (link.kind === "SHIFT_REQUEST" && link.shift) {
     const s = link.shift;
+    // The agency whose worker was booked sees it confirmed, not just "covered".
+    const ours = s.status !== "OPEN" ? await prisma.supplyRequest.findUnique({ where: { linkId: link.id }, select: { status: true, workerName: true } }) : null;
     return (
       <Shell agency={link.agency.name}>
         <h1 className="font-serif text-[28px] mb-2">Can you cover this shift?</h1>
@@ -63,7 +66,9 @@ export default async function PublicLink({ params }: { params: Promise<{ token: 
             <dd>{s.jobRole?.name ?? "Care worker"}</dd>
           </div>
         </dl>
-        {s.status !== "OPEN" ? <p className="text-ok">This shift has been covered. Thank you.</p> : link.respondedAt ? <p className="text-muted">You&apos;ve answered: {link.response}</p> : <ShiftResponseForm token={token} />}
+        {ours?.status === "BOOKED" || ours?.status === "DONE" ? (
+          <p className="text-ok">Confirmed: {ours.workerName ?? "your worker"} is booked for this shift. Thank you.</p>
+        ) : s.status !== "OPEN" ? <p className="text-ok">This shift has been covered. Thank you.</p> : link.respondedAt ? <p className="text-muted">You&apos;ve answered: {link.response}</p> : <ShiftResponseForm token={token} />}
       </Shell>
     );
   }

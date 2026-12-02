@@ -37,6 +37,8 @@ enum PackageKind {
 enum ShiftStatus {
   OPEN
   BOOKED
+  /// Covered by an agency worker from a supply agency (D39); no carer of ours.
+  SUPPLIED
   COMPLETED
   CANCELLED
 }
@@ -95,28 +97,30 @@ model Agency {
   bankHolidayDivision String   @default("england-and-wales")
   createdAt           DateTime @default(now())
 
-  users         User[]
-  carers        Carer[]
-  jobRoles      JobRole[]
-  packages      Package[]
-  shifts        Shift[]
-  rotas         Rota[]
-  requests      ShiftRequest[]
-  praise        Praise[]
-  links         Link[]
-  signals       Signal[]
-  auditEvents   AuditEvent[]
-  assistAsks    AssistAction[]
-  assistChats   AssistConversation[]
-  imports       ImportSession[]
-  routines      Routine[]
-  directives    Directive[]
-  pushbot       Pushbot?
-  campaigns     PushbotCampaign[]
-  texts         SmsMessage[]
-  elements      ElementInstall[]
-  elementEvents ElementEvent[]
-  invoices      Invoice[]
+  users          User[]
+  carers         Carer[]
+  jobRoles       JobRole[]
+  packages       Package[]
+  shifts         Shift[]
+  rotas          Rota[]
+  requests       ShiftRequest[]
+  praise         Praise[]
+  links          Link[]
+  signals        Signal[]
+  auditEvents    AuditEvent[]
+  assistAsks     AssistAction[]
+  assistChats    AssistConversation[]
+  imports        ImportSession[]
+  routines       Routine[]
+  directives     Directive[]
+  pushbot        Pushbot?
+  campaigns      PushbotCampaign[]
+  texts          SmsMessage[]
+  elements       ElementInstall[]
+  elementEvents  ElementEvent[]
+  invoices       Invoice[]
+  supplyAgencies SupplyAgency[]
+  supplyRequests SupplyRequest[]
 }
 
 model User {
@@ -293,11 +297,12 @@ model Shift {
   carerSignedAt  DateTime?
   createdAt      DateTime     @default(now())
 
-  requests     ShiftRequest[]
-  links        Link[]
-  campaigns    PushbotCampaign[]
-  offers       ShiftOffer[]
-  invoiceLines InvoiceLine[]
+  requests       ShiftRequest[]
+  links          Link[]
+  campaigns      PushbotCampaign[]
+  offers         ShiftOffer[]
+  invoiceLines   InvoiceLine[]
+  supplyRequests SupplyRequest[]
 
   @@index([agencyId, startAt])
   @@index([carerId, startAt])
@@ -721,5 +726,54 @@ model InvoiceLine {
   ratePence   Int
   amountPence Int
 
+  @@index([shiftId])
+}
+
+/// An agency on the provider's Preferred Supply List (D39): where it asks for
+/// agency workers when its own carers can't cover a shift.
+model SupplyAgency {
+  id          String   @id @default(cuid())
+  agencyId    String
+  agency      Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  name        String
+  contactName String?
+  email       String?
+  phone       String?
+  /// Order of preference: 1 is asked first.
+  rank        Int      @default(100)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  requests SupplyRequest[]
+
+  @@index([agencyId, active])
+}
+
+/// One shift asked of one supply agency (D39), answered through a shift-request
+/// link. SENT → OFFERED (they named a worker) or DECLINED → BOOKED (we
+/// confirmed) → DONE (hours confirmed) or NO_SHOW; CANCELLED when no longer
+/// needed.
+model SupplyRequest {
+  id              String       @id @default(cuid())
+  agencyId        String
+  agency          Agency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  shiftId         String
+  shift           Shift        @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  supplyAgencyId  String
+  supplyAgency    SupplyAgency @relation(fields: [supplyAgencyId], references: [id], onDelete: Cascade)
+  linkId          String?      @unique
+  status          String       @default("SENT")
+  workerName      String?
+  workerContact   String?
+  /// The agency confirmed the worker's DBS and right to work (we can't check another agency's staff).
+  checksConfirmed Boolean      @default(false)
+  /// Minutes worked, confirmed by us after the shift.
+  minutesWorked   Int?
+  sentById        String?
+  respondedAt     DateTime?
+  bookedAt        DateTime?
+  createdAt       DateTime     @default(now())
+
+  @@index([agencyId, status])
   @@index([shiftId])
 }
