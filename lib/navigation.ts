@@ -93,7 +93,7 @@ export const NAVIGATION: NavSection[] = [
     items: [
       { href: "/office/payroll", label: "Payroll", purpose: "Your carers' hours for a pay period, to hand to your payroll.", built: true },
       { href: "/office/invoices", label: "Invoice", purpose: "Invoices from supply agencies, and invoices to councils and clients generated from Packages.", built: true },
-      { href: "/office/bids", label: "Bid", purpose: "Bid for hospital-discharge packages and see which ones you can cover. Logistics only, no clinical detail." },
+      { href: "/office/bids", label: "Bid", purpose: "Bid for hospital-discharge packages and see which ones you can cover. Logistics only, no clinical detail.", built: true },
     ],
   },
   {

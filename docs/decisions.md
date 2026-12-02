@@ -416,3 +416,21 @@ turned on, which keeps the database awake.
   Running payroll (Pleasant's engine: pay rules, holiday pay, HMRC returns,
   BACS) isn't carried over; revisit only if providers ask for it. Agency
   workers aren't included: their agency pays them.
+
+### D42 — Bid: referrals by hand, and whether they're attainable (2 Dec 2026)
+- Office → Bid takes referrals (hospital discharges and others) **entered by
+  hand** until commissioner systems are chosen (open question in
+  `spec/navigation.md`): their reference, who sent it, area or postcode, call
+  slots each day (morning, lunch, tea, bed), minutes a visit, one carer or a
+  double-up, start date and funding body. **No free-text field**: a notes box
+  is where clinical detail would land, and it stays in the commissioner's
+  system.
+- **Attainable?** For each slot, over the first seven days: carers with DBS
+  and right to work in date on the start date, within 5 miles (straight line;
+  areas use the postcode district's centre), with a free gap for the visit in
+  the slot's window, and under their weekly hours limit with that slot's visits
+  added. Each slot says who is free every day, who on some days, and why the
+  rest can't; the referral is Attainable, Partly or Not yet.
+- Then: record our bid (rate per hour), won, lost or passed on. A won
+  referral becomes a Package in one click (logistics, funding body, rate);
+  its rota is set up from there.

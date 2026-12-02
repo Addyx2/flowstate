@@ -122,6 +122,7 @@ model Agency {
   supplyAgencies   SupplyAgency[]
   supplyRequests   SupplyRequest[]
   supplierInvoices SupplierInvoice[]
+  referrals        Referral[]
 }
 
 model User {
@@ -804,5 +805,38 @@ model SupplierInvoice {
   paidAt         DateTime?
 
   @@unique([supplyAgencyId, reference])
+  @@index([agencyId, status])
+}
+
+/// A hospital-discharge (or other) referral to bid for (D42). Logistics only:
+/// clinical detail stays in the commissioner's system, so there is no
+/// free-text field for it.
+model Referral {
+  id              String    @id @default(cuid())
+  agencyId        String
+  agency          Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  /// The commissioner's reference.
+  reference       String
+  /// Who sent it (a council, a hospital discharge team…).
+  source          String
+  /// A full postcode or just its area ("S10").
+  postcode        String
+  lat             Float?
+  lng             Float?
+  /// Call slots each day: MORNING | LUNCH | TEA | BED.
+  slots           String[]
+  minutesPerVisit Int
+  /// 2 for a double-up.
+  carersPerVisit  Int       @default(1)
+  startDate       DateTime
+  fundingBody     String?
+  status          String    @default("NEW") // NEW | BID | WON | LOST | PASSED
+  /// Our bid, in pence per hour.
+  bidRatePence    Int?
+  decidedAt       DateTime?
+  packageId       String?
+  createdById     String?
+  createdAt       DateTime  @default(now())
+
   @@index([agencyId, status])
 }

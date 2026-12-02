@@ -48,3 +48,23 @@ export async function geocodePostcodes(postcodes: string[]): Promise<Map<string,
   }
   return out;
 }
+
+/**
+ * A full postcode ("S10 3JJ") or just its area ("S10"), as coordinates. Areas
+ * use the middle of the postcode district: good enough for "nearby carers".
+ */
+export async function geocodeArea(code: string | null | undefined): Promise<{ lat: number; lng: number } | null> {
+  const clean = code?.replace(/\s+/g, "").toUpperCase();
+  if (!clean) return null;
+  if (/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(clean)) return geocodePostcode(clean);
+  if (!/^[A-Z]{1,2}\d[A-Z\d]?$/.test(clean)) return null;
+  try {
+    const res = await fetch(`https://api.postcodes.io/outcodes/${clean}`, { signal: AbortSignal.timeout(3_000) });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { result?: { latitude?: number; longitude?: number } };
+    const { latitude, longitude } = json.result ?? {};
+    return typeof latitude === "number" && typeof longitude === "number" ? { lat: latitude, lng: longitude } : null;
+  } catch {
+    return null;
+  }
+}
