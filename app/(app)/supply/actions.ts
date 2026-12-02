@@ -18,6 +18,7 @@ const agencySchema = z.object({
   contactName: z.string().trim().max(80).optional(),
   email: z.string().trim().toLowerCase().email("That email doesn't look right").max(120).optional().or(z.literal("")),
   phone: z.string().trim().max(30).optional(),
+  rate: z.union([z.literal(""), z.coerce.number().min(0).max(1000)]).optional(),
 });
 
 export async function addAgency(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -26,7 +27,15 @@ export async function addAgency(_prev: FormState, formData: FormData): Promise<F
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const count = await prisma.supplyAgency.count({ where: { agencyId: user.agencyId, active: true } });
   const a = await prisma.supplyAgency.create({
-    data: { agencyId: user.agencyId, name: parsed.data.name, contactName: parsed.data.contactName || null, email: parsed.data.email || null, phone: parsed.data.phone || null, rank: count + 1 },
+    data: {
+      agencyId: user.agencyId,
+      name: parsed.data.name,
+      contactName: parsed.data.contactName || null,
+      email: parsed.data.email || null,
+      phone: parsed.data.phone || null,
+      ratePence: typeof parsed.data.rate === "number" && parsed.data.rate > 0 ? Math.round(parsed.data.rate * 100) : null,
+      rank: count + 1,
+    },
   });
   await recordAudit(user, { action: "supply.agency_add", summary: `Added ${a.name} to the Preferred Supply List`, targetType: "SupplyAgency", targetId: a.id });
   done();
@@ -100,4 +109,18 @@ export async function cancel(formData: FormData): Promise<void> {
   const user = await requireOffice();
   await cancelBooking(user.agencyId, String(formData.get("id") ?? ""), user);
   done();
+}
+
+/** The agreed hourly charge, to check the agency's invoices against. */
+export async function setRate(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireOffice();
+  const a = await prisma.supplyAgency.findFirst({ where: { id: String(formData.get("id") ?? ""), agencyId: user.agencyId } });
+  if (!a) return { error: "Agency not found." };
+  const raw = String(formData.get("rate") ?? "").trim();
+  const rate = raw === "" ? null : Number(raw);
+  if (rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 1000)) return { error: "Enter a rate like 28.50" };
+  await prisma.supplyAgency.update({ where: { id: a.id }, data: { ratePence: rate ? Math.round(rate * 100) : null } });
+  await recordAudit(user, { action: "supply.rate", summary: `${a.name}'s agreed rate set to ${rate ? `£${rate.toFixed(2)}/h` : "none"}`, targetType: "SupplyAgency", targetId: a.id });
+  done();
+  return { ok: "Saved." };
 }

@@ -388,3 +388,16 @@ turned on, which keeps the database awake.
   shift; booking our own carer, or cancelling the shift, closes any requests.
 - Pleasant agencies through its Supply API, and invoices *from* agencies
   checked against these confirmed hours, are the next slices (D38).
+
+### D40 — Invoices from supply agencies, checked against confirmed hours (2 Dec 2026)
+- Office → Invoice has two tabs: to councils and clients (D38), and **from
+  supply agencies**.
+- An admin records an agency's invoice (their number, the month, hours and
+  total). Flowstate puts it beside what we confirmed for that agency's workers
+  that month (Supply → Manage, D39) and, where the Preferred Supply List has
+  an **agreed hourly rate**, what those hours cost. It says "Matches" (hours
+  equal, money within 50p) or shows the difference ("1h more, £28.50 more"),
+  with the visits behind it. An invoice number is recorded once per agency.
+- Nothing is settled automatically: RECEIVED → APPROVED → PAID, or QUERIED
+  with a note for the agency (then APPROVED once sorted).
+- No file upload of the agency's PDF yet (Flowstate has no file storage).

@@ -1,13 +1,14 @@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
-import { Badge, Card, cn, Field, inputClass, linkClass, Page, PageHeader, Table, Td } from "@/components/ui";
+import { Badge, Card, cn, Field, inputClass, linkClass, Page, PageHeader, Table, Tabs, Td } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtDate } from "@/lib/format";
 import { hours, money, STATUS } from "@/lib/invoices";
 
 import { generate } from "./actions";
+import { INVOICE_TABS } from "./tabs";
 
 export const metadata = { title: "Invoices" };
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   return (
     <Page>
       <PageHeader eyebrow="OFFICE // INVOICE" title="Invoices" intro="Invoices to councils and clients, made from each Package's completed visits at its hourly rate. They show times, hours and money only." />
+      <Tabs tabs={INVOICE_TABS} active="/office/invoices" />
 
       <div className="mb-6 grid gap-4 md:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

@@ -8,7 +8,7 @@ import { fmtRange } from "@/lib/format";
 import { postcodeArea } from "@/lib/links";
 import { SUPPLY_LABEL, type SupplyStatus } from "@/lib/supply";
 
-import { addAgency, moveAgency, removeAgency } from "../actions";
+import { addAgency, moveAgency, removeAgency, setRate } from "../actions";
 import { AskForm } from "./AskForm";
 
 export const metadata = { title: "Request" };
@@ -104,7 +104,16 @@ export default async function SupplyRequestPage({ searchParams }: { searchParams
                         <span className="mr-2 text-[12px] text-faint">{i + 1}</span>
                         {a.name}
                       </p>
-                      <p className="truncate text-[12px] text-muted">{[a.contactName, a.email, a.phone].filter(Boolean).join(" · ") || "No contact details"}</p>
+                      <p className="truncate text-[12px] text-muted">
+                        {[a.contactName, a.email, a.phone, a.ratePence ? `£${(a.ratePence / 100).toFixed(2)}/h` : null].filter(Boolean).join(" · ") || "No contact details"}
+                      </p>
+                      <details className="mt-0.5">
+                        <summary className="cursor-pointer list-none text-[12px] text-accent marker:hidden">Agreed rate</summary>
+                        <ActionForm action={setRate} submit="Save" quiet className="mt-1 flex items-end gap-2 space-y-0">
+                          <input type="hidden" name="id" value={a.id} />
+                          <input name="rate" type="number" step="0.01" min="0" defaultValue={a.ratePence ? (a.ratePence / 100).toFixed(2) : ""} aria-label="£ per hour" className={`${inputClass} w-24`} />
+                        </ActionForm>
+                      </details>
                     </div>
                     <div className="flex shrink-0 items-center gap-2 text-[12px]">
                       {i > 0 ? (
@@ -148,9 +157,14 @@ export default async function SupplyRequestPage({ searchParams }: { searchParams
                   <input name="phone" maxLength={30} className={inputClass} />
                 </Field>
               </div>
-              <Field label="Email (requests go here)">
-                <input name="email" type="email" maxLength={120} className={inputClass} />
-              </Field>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Email (requests go here)">
+                  <input name="email" type="email" maxLength={120} className={inputClass} />
+                </Field>
+                <Field label="Agreed £/hour">
+                  <input name="rate" type="number" step="0.01" min="0" placeholder="28.50" className={inputClass} />
+                </Field>
+              </div>
             </ActionForm>
           </Card>
         </aside>

@@ -97,30 +97,31 @@ model Agency {
   bankHolidayDivision String   @default("england-and-wales")
   createdAt           DateTime @default(now())
 
-  users          User[]
-  carers         Carer[]
-  jobRoles       JobRole[]
-  packages       Package[]
-  shifts         Shift[]
-  rotas          Rota[]
-  requests       ShiftRequest[]
-  praise         Praise[]
-  links          Link[]
-  signals        Signal[]
-  auditEvents    AuditEvent[]
-  assistAsks     AssistAction[]
-  assistChats    AssistConversation[]
-  imports        ImportSession[]
-  routines       Routine[]
-  directives     Directive[]
-  pushbot        Pushbot?
-  campaigns      PushbotCampaign[]
-  texts          SmsMessage[]
-  elements       ElementInstall[]
-  elementEvents  ElementEvent[]
-  invoices       Invoice[]
-  supplyAgencies SupplyAgency[]
-  supplyRequests SupplyRequest[]
+  users            User[]
+  carers           Carer[]
+  jobRoles         JobRole[]
+  packages         Package[]
+  shifts           Shift[]
+  rotas            Rota[]
+  requests         ShiftRequest[]
+  praise           Praise[]
+  links            Link[]
+  signals          Signal[]
+  auditEvents      AuditEvent[]
+  assistAsks       AssistAction[]
+  assistChats      AssistConversation[]
+  imports          ImportSession[]
+  routines         Routine[]
+  directives       Directive[]
+  pushbot          Pushbot?
+  campaigns        PushbotCampaign[]
+  texts            SmsMessage[]
+  elements         ElementInstall[]
+  elementEvents    ElementEvent[]
+  invoices         Invoice[]
+  supplyAgencies   SupplyAgency[]
+  supplyRequests   SupplyRequest[]
+  supplierInvoices SupplierInvoice[]
 }
 
 model User {
@@ -740,11 +741,14 @@ model SupplyAgency {
   email       String?
   phone       String?
   /// Order of preference: 1 is asked first.
+  /// The agreed charge per hour, in pence, to check their invoices against.
+  ratePence   Int?
   rank        Int      @default(100)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
 
   requests SupplyRequest[]
+  invoices SupplierInvoice[]
 
   @@index([agencyId, active])
 }
@@ -776,4 +780,29 @@ model SupplyRequest {
 
   @@index([agencyId, status])
   @@index([shiftId])
+}
+
+/// An invoice received from a supply agency (D40), checked against the hours we
+/// confirmed for its workers in the period. Money in pence.
+model SupplierInvoice {
+  id             String       @id @default(cuid())
+  agencyId       String
+  agency         Agency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  supplyAgencyId String
+  supplyAgency   SupplyAgency @relation(fields: [supplyAgencyId], references: [id], onDelete: Restrict)
+  /// Their invoice number.
+  reference      String
+  periodStart    DateTime
+  periodEnd      DateTime
+  minutes        Int
+  amountPence    Int
+  status         String       @default("RECEIVED") // RECEIVED | APPROVED | QUERIED | PAID
+  note           String?
+  createdById    String?
+  createdAt      DateTime     @default(now())
+  decidedAt      DateTime?
+  paidAt         DateTime?
+
+  @@unique([supplyAgencyId, reference])
+  @@index([agencyId, status])
 }
