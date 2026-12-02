@@ -1,0 +1,67 @@
+# Spec — Peak: rewarding carers
+
+_Source: the founder, 2 Dec 2026 (D44). Peak is built separately from Flowstate's
+coordinator screens; this page is what every product and tool builds Peak from._
+
+Peak rewards carers for good work. It shows in the **Aultrum carer app** (D10),
+so a carer sees their Peak whichever agency or product they work through
+(Flowstate or Pleasant).
+
+## The parts
+
+| Part | What it is |
+|---|---|
+| **Chorals** | Peak's volume: the points carers earn. Everything below earns or spends Chorals. |
+| **Passionboard** | _To define_ (see open questions). |
+| **Co-worker Recognition** | Carers recognise each other's work. |
+| **Praise** | From families and key persons (the praise link, `spec/links.md`) and from coordinators. Already recorded in Flowstate (D20). |
+| **Milestones** | Moments in a carer's working life: completed visits, on-time streaks, work anniversaries, checks and training completed. |
+| **Peak CV** | An **Auto-CV** built from the carer's verified work: visits, time in care, praise, milestones, checks and training. The carer owns it and uses it to look for more opportunities later. |
+| **Cashbacks** | Money back when carers shop at **partner stores**. |
+| **Peak Gems** | Bigger treats: **sponsored holidays, car insurance pay-offs, gas (energy bills) and more**. |
+
+## What Flowstate already has to give Peak
+
+- Completed visits and on-time check-ins (Peak events, D37).
+- Praise, sent **without its message** (D37): a message may mention the person
+  receiving care.
+- Checks and training with dates (`lib/checks.ts`).
+
+## Rules that still apply
+
+1. **Fairness (D7):** authorised absence pauses streaks; an agency's or a
+   client's cancellation never counts against a carer; **no leaderboards**;
+   balances are never shown to coordinators. Peak is for the carer.
+2. **No care records (`scope.md`):** nothing about the person receiving care
+   appears in Chorals, Praise, Milestones or the Peak CV. Visits show as work
+   done (dates, hours, setting), never who or why.
+3. **The carer owns their Peak CV.** It goes where they send it, nowhere else,
+   and they can download or delete it (Aultrum ID, D5).
+4. **Explain every Choral.** Each one says what it was for, like Peak's ledger today.
+
+## To check before money or gifts are involved
+
+- **Tax:** rewards given to employees can be taxable benefits. HMRC's "trivial
+  benefits" exemption has limits (amount, and never cash or cash vouchers). Get
+  advice on how Chorals, Cashbacks and Gems are taxed and reported.
+- **Financial rules:** points that can be turned into cash, or a stored
+  balance, can fall under e-money or payment-services rules. Cashback through
+  partners usually runs through a regulated cashback provider.
+- **Who pays:** the employer, partners and sponsors, or Aultrum. This decides
+  who sees what, and the tax treatment.
+
+## Open questions
+
+1. **Passionboard:** what is it? (A carer's board of what they care about? A
+   board of good moments? Something else?)
+2. **Where Peak is built:** its own repository, inside Canvas (replacing the
+   current Peak Element, whose screen has a leaderboard, D37), or another home?
+3. **Chorals' value:** can Chorals become money, or only Cashbacks and Gems?
+   Do they expire? Do they move with a carer between agencies?
+4. **Co-worker Recognition:** anyone in the same organisation, or only people
+   who've shared a Package? How is misuse handled?
+5. **Peak CV:** which fields, who verifies them, and in what form it's shared
+   (a link, a PDF, through Aultrum ID to other organisations)?
+6. **The carer app:** Peak needs new screens in the shared carer contract
+   (`lib/contracts/aultrum-v1.ts`), which changes in Flowstate, Pleasant and
+   Aultrum ID together.

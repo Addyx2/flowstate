@@ -28,7 +28,7 @@ beside the page (D27).
 
 | Route | Purpose |
 |---|---|
-| `/watchboard` | The important parts of every feature in one view, including the **Qualifiers as sliding cards** (`spec/persona.md`) |
+| `/watchboard` | The important parts of every feature in one view, including the **Qualifiers as sliding cards** (`spec/persona.md` · `spec/peak.md`) |
 | `/watchboard/qualifiers` | The Qualifiers in full: every Layer's flags and why (D30). Not in the Persona list |
 
 ### Flowstate

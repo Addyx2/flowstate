@@ -30,7 +30,7 @@ Everyone signs in with **Aultrum ID**. Menus are assembled by role.
   conditions.
 - **Shifts / rota** — visits and shifts tied to packages; open shifts; carer
   availability.
-- **Peak** — recognition and rewards, run by Canvas (see `ecosystem.md`).
+- **Peak** — rewarding carers: Chorals, Peak CV, Cashbacks and Gems (`spec/peak.md`, D44); built separately, fed by Flowstate.
   Fairness rules: authorised absence pauses streaks, agency cancellations never
   count against carers, no leaderboards, balances never shown to coordinators.
 

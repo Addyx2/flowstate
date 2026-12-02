@@ -447,3 +447,18 @@ turned on, which keeps the database awake.
   linking a Flowstate organisation to its Workspace organisation (with
   consent) and Aultrum ID issuing tokens for Flowstate to act for it, which
   changes who Pleasant trusts. A decision for the founder before any build.
+
+### D44 — Peak, defined: Chorals, Peak CV, Cashbacks and Gems; Honor folds in (2 Dec 2026)
+- **Peak rewards carers** and shows in the Aultrum carer app. Its volume is
+  **Chorals**. It has a **Passionboard**, **Co-worker Recognition**,
+  **Praise** and **Milestones**; a **Peak CV** (Auto-CV from verified work,
+  owned by the carer, for future opportunities); **Cashbacks** at partner
+  stores; and **Peak Gems** (sponsored holidays, car insurance pay-offs, gas
+  and more). Spec: `spec/peak.md`.
+- **Peak is built separately** from Flowstate's coordinator screens; Flowstate
+  feeds it (D37) and keeps its fairness rules (D7) and the care-record line.
+- **Honor folds into Peak:** its Live CV becomes the Peak CV and its chorals
+  become Peak's Chorals. Resolves the Honor open question; the old `/honor`
+  mock-ups go when Peak's screens exist.
+- Tax, financial-regulation and funding questions are listed in the spec
+  before any money or gifts are offered.

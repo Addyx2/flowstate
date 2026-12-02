@@ -72,7 +72,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 - Sidebar: two remaining questions in `spec/navigation.md` (which commissioner APIs Bid connects to first; keep/remove `/roadmap` and `/honor`).
 
-- Honor (Live CV, chorals, multi-job): fold into Teammates Profile + Peak, or remove?
+- ~~Honor~~: folds into Peak (D44). Peak's own open questions are in `spec/peak.md`.
 - Design deliverables still missing: tokens as JSON, component library, real
   screens, clickable prototypes. Wireframes still show expiring training on the
   Dashboard — align with v1 scope.
@@ -81,6 +81,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D44: Peak defined (Chorals, Passionboard, co-worker recognition, praise, milestones, Peak CV, Cashbacks, Gems); `spec/peak.md`; Honor folds into Peak |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D43: Pleasant agencies via Aultrum Workspace Supply (linked); in-Flowstate version waits on a decision |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D42: Bid — referrals by hand, attainability per call slot, won → Package |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D41: payroll hours export (planned/actual, weekday/weekend/bank holiday, CSVs) |
