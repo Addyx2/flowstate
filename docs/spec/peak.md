@@ -67,8 +67,14 @@ so a carer sees their Peak whichever agency or product they work through
    managers see their team by name, alphabetically, with no leaderboard, rank,
    balance, streak or badge count (Canvas no longer sends these to managers at
    all); every "points" is now Chorals. The cash-out CSV keeps its column names.
-2. Next: Co-worker Recognition (anyone in the organisation, no limit), then
-   Gems, then Cashbacks, then Milestones; the Passionboard once defined.
+2. **Co-worker Recognition** (Canvas branch `claude/peak-step-3`):
+   anyone in the organisation recognises anyone else from their own Peak
+   screen, with no limit. Nobody can recognise themselves, and "Praised by a
+   family" stays for families. Each recognition has a short note about the work
+   (the screen reminds people to leave out the people they support) and a
+   badge, and earns the person recognised a set number of Chorals: 10 by
+   default, changed in Peak's settings in the Canvas console.
+3. Next: Gems, then Cashbacks, then Milestones; the Passionboard once defined.
 
 ## Open questions
 

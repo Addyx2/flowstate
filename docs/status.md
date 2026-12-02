@@ -81,6 +81,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-step-3` | Peak Co-worker Recognition in Canvas: anyone recognises anyone, no limit, not themselves; 10 Chorals by default (`spec/peak.md`) |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-step-1` | Peak step 1 in Canvas: no leaderboard or balances for managers; points renamed Chorals. Recognition: no limits |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` → `main` | D45: Peak in Canvas, step by step; answers on co-worker recognition, Chorals, Cashbacks, Gems; Peak CV later |
 | 2 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D44: Peak defined (Chorals, Passionboard, co-worker recognition, praise, milestones, Peak CV, Cashbacks, Gems); `spec/peak.md`; Honor folds into Peak |
