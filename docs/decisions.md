@@ -401,3 +401,18 @@ turned on, which keeps the database awake.
 - Nothing is settled automatically: RECEIVED → APPROVED → PAID, or QUERIED
   with a note for the agency (then APPROVED once sorted).
 - No file upload of the agency's PDF yet (Flowstate has no file storage).
+
+### D41 — Payroll is an hours export, not a payroll run (2 Dec 2026)
+- Office → Payroll gives each of the provider's own carers' hours for a pay
+  period (last week, last month, this month so far, or any dates up to three
+  months), to hand to their payroll provider or accountant: visits, planned
+  hours (planned time less breaks, as invoiced), actual hours (check-in to
+  check-out, where both exist), and planned hours split into weekday, weekend
+  and bank holiday by the UK day each visit starts. CSV per carer and per
+  visit; each export is in the audit log.
+- Past visits still booked but never checked out are listed first and aren't
+  counted until they're sorted.
+- **Hours only:** no pay rates, no pay, and no claim about minimum wage.
+  Running payroll (Pleasant's engine: pay rules, holiday pay, HMRC returns,
+  BACS) isn't carried over; revisit only if providers ask for it. Agency
+  workers aren't included: their agency pays them.

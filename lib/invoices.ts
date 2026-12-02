@@ -42,8 +42,18 @@ export function ukMonth(ym: string): { start: Date; end: Date } | null {
   return { start: ukMidnight(y, mo, 1), end: mo === 12 ? ukMidnight(y + 1, 1, 1) : ukMidnight(y, mo + 1, 1) };
 }
 
+/** A "YYYY-MM-DD" date as 00:00 in London; null if it isn't a real date. */
+export function ukDate(ymd: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const check = new Date(Date.UTC(y, mo - 1, d));
+  if (check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
+  return ukMidnight(y, mo, d);
+}
+
 /** 00:00 in London on a date, whether it's GMT or BST then. */
-function ukMidnight(y: number, mo: number, d: number): Date {
+export function ukMidnight(y: number, mo: number, d: number): Date {
   const utc = Date.UTC(y, mo - 1, d);
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hourCycle: "h23" }).format(new Date(utc)));
   return new Date(utc - hour * 3_600_000);
