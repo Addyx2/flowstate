@@ -56,7 +56,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 1. **In Canvas (founder):** ~~connect Flowstate by key and trust it under
    Aultrum → Aultrum ID, then switch Peak on in Elements~~ — done 3 Dec 2026.
-   Left: check a coordinator and a carer see Peak.
+   Checked live: coordinators and carers both see Peak.
 2. **Settings on Vercel:** `ANTHROPIC_API_KEY` (Assist), `CRON_SECRET` and
    `APP_URL` (Associate), Twilio (Pushbots), `RESEND_API_KEY` (email),
    `SIGNUP_CODE`.
@@ -88,7 +88,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
-| 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Founder connected Flowstate in live Canvas by key, trusted it for Aultrum ID and switched Peak on in Elements |
+| 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Founder connected Flowstate in live Canvas by key, trusted it for Aultrum ID and switched Peak on; Peak checked live for coordinators and carers |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-cv`, `claude/flowstate-no-cqc-w3j841` | D51 Peak CV in Canvas: the carer's own CV from verified work across employers; share, download, delete; never care records or co-workers' notes |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/cashback-provider`, `claude/flowstate-no-cqc-w3j841` | D50: provider-neutral cashback provider connection in Canvas (Link a card, signed purchase reports); Canvas PR26 and Aultrum ID PR19 released to main |
 | 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841`, Canvas `claude/peak-carer-app`, Aultrum ID `claude/peak-chorals-copy` | Carer app Peak: Flowstate serves the carer's own Canvas Peak screen; default-rewards fix in Canvas; carer app wording in Chorals |
