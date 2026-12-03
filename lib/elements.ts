@@ -71,7 +71,10 @@ export async function uninstallElement(installationId: string): Promise<void> {
 }
 
 /** A five-minute address for showing an Element's screen inside Flowstate. */
-export async function elementScreenUrl(installationId: string, user: { id: string; name: string; role: "manager" | "member" }): Promise<string> {
+export async function elementScreenUrl(
+  installationId: string,
+  user: { id: string; name: string; role: "manager" | "member"; personId?: string; aultrumId?: string },
+): Promise<string> {
   const json = await call("/api/v1/embed-tokens", { body: { installationId, user } });
   if (typeof json.url !== "string") throw new ElementsError("Elements didn't return a screen");
   return json.url;

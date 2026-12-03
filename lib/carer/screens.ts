@@ -5,6 +5,8 @@ import type { z } from "zod";
 import { bestCheck, daysUntil, expiryState, STATUTORY } from "@/lib/checks";
 import * as contract from "@/lib/contracts/aultrum-v1";
 import { prisma } from "@/lib/db";
+import { elementScreenUrl, installationFor } from "@/lib/elements";
+import { fullName } from "@/lib/format";
 
 import type { CarerRef } from "./api";
 
@@ -188,10 +190,30 @@ export async function passportScreen(c: CarerRef, now = new Date()) {
   });
 }
 
-/** Peak runs on Canvas; it isn't connected to Flowstate yet. */
+/**
+ * Peak runs on Canvas. When the organisation has switched it on, the carer
+ * app shows the carer's own Peak screen from Canvas: a five-minute address for
+ * this carer only (their Chorals, badges, Milestones, Gems, Cashbacks and
+ * Passionboard). Their Aultrum ID goes with it so their Chorals follow them (D48).
+ */
 export async function peakScreen(c: CarerRef) {
   const { org: orgName } = await org(c);
-  return contract.peakScreen.parse({ org: orgName, on: false });
+  const installationId = await installationFor(c.agencyId, "peak");
+  if (!installationId) return contract.peakScreen.parse({ org: orgName, on: false });
+  const carer = await prisma.carer.findFirstOrThrow({ where: { id: c.carerId, agencyId: c.agencyId } });
+  try {
+    const url = await elementScreenUrl(installationId, {
+      id: carer.id,
+      name: fullName(carer),
+      role: "member",
+      personId: carer.id,
+      ...(carer.aultrumSub ? { aultrumId: carer.aultrumSub } : {}),
+    });
+    return contract.peakScreen.parse({ org: orgName, on: true, url });
+  } catch (error) {
+    console.error("carer peak screen", error instanceof Error ? error.message : error);
+    return contract.peakScreen.parse({ org: orgName, on: true, problem: "Peak couldn't be loaded. Try again in a minute." });
+  }
 }
 
 export async function timesheetsScreen(c: CarerRef, now = new Date()) {

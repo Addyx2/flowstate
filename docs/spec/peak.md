@@ -118,12 +118,16 @@ so a carer sees their Peak whichever agency or product they work through
    D48, D49): one balance per Aultrum ID across organisations; cash-outs use
    only Chorals earned with that employer; each Choral shows where it was
    earned. Aultrum staff trust which systems may send Aultrum IDs.
-8. Next: the Peak CV, when you're ready for it.
+8. **In the Aultrum carer app:** Flowstate's Carer API now answers the
+   carer app's Peak screen with the carer's own Peak from Canvas (a
+   five-minute address for that carer only, with their Aultrum ID). The shared
+   contract already had the Peak screen, so it didn't change. Checked end to
+   end against local Canvas: Chorals, the streak, the Passionboard, Milestones,
+   Gems, recognition and Cashbacks all show. The carer app's wording now says
+   Chorals (Aultrum ID branch `claude/peak-chorals-copy`).
+9. Next: the Peak CV, when you're ready for it.
 
 ## Open questions
 
 1. **Cashback provider:** which regulated cashback provider matches
    purchases and pays carers (card-linked or receipt-based)?
-2. **The carer app:** Peak needs new screens in the shared carer contract
-   (`lib/contracts/aultrum-v1.ts`), which changes in Flowstate, Pleasant and
-   Aultrum ID together.
