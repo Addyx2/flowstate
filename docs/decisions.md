@@ -572,3 +572,11 @@ turned on, which keeps the database awake.
   cashback provider, texts without Twilio) still say so where they appear.
 - Canvas (Peak's screens and the Peak CV page) keeps its own labels; changing
   those is a Canvas decision.
+
+### D53 — Peak's labels in Canvas say beta too (3 Dec 2026)
+- Supersedes the last point of D52, as the founder chose: Peak's screens in
+  Canvas (the Peak CV page and the "card linking isn't open yet" notes) say
+  **beta** instead of prototype, to match Flowstate. The same limits as D52
+  apply: beta never claims completeness or compliance, and features that
+  aren't connected still say so.
+

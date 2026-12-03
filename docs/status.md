@@ -88,6 +88,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-beta`, `claude/flowstate-no-cqc-w3j841` | D53: Peak's Canvas labels say beta instead of prototype |
 | 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D52: Flowstate labelled beta instead of prototype (sidebar, sign-in page, README, AGENTS.md, product.md) |
 | 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Founder connected Flowstate in live Canvas by key, trusted it for Aultrum ID and switched Peak on; Peak checked live for coordinators and carers |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-cv`, `claude/flowstate-no-cqc-w3j841` | D51 Peak CV in Canvas: the carer's own CV from verified work across employers; share, download, delete; never care records or co-workers' notes |
