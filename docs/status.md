@@ -81,6 +81,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-chorals-travel`, `claude/flowstate-no-cqc-w3j841` | D49: Chorals move with the carer by Aultrum ID; cash-outs only from Chorals earned with that employer; Flowstate sends Aultrum IDs |
 | 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D48: Chorals never expire and move with the carer (not built; needs Aultrum ID in Peak) |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-passionboard`, `claude/flowstate-no-cqc-w3j841` | D47 Passionboard: goal leaderboards in Canvas; Flowstate sends open-shift pick-ups to Peak |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-milestones`, `claude/flowstate-no-cqc-w3j841` | Peak Milestones in Canvas; Flowstate sends start dates and checks to Peak and drops the Package name from visit events (D46); Cashbacks released to Canvas main |

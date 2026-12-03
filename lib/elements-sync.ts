@@ -25,10 +25,19 @@ export function personChanged(agencyId: string, person: ReturnType<typeof carerP
   inBackground(() => sendElementEvent(agencyId, "gateway", "platform.person.updated", person));
 }
 
-type PeakCarer = { id: string; firstName: string; lastName: string; createdAt: Date };
+type PeakCarer = { id: string; firstName: string; lastName: string; createdAt: Date; aultrumSub?: string | null };
 
-/** Who, and since when (for Peak's work anniversaries). Never anything about the person receiving care. */
-const peakPerson = (carer: PeakCarer) => ({ personId: carer.id, name: fullName(carer), startedAt: carer.createdAt.toISOString() });
+/**
+ * Who, since when (for work anniversaries) and their Aultrum ID once they've
+ * joined in the carer app, so their Chorals move with them (D48). Never
+ * anything about the person receiving care.
+ */
+const peakPerson = (carer: PeakCarer) => ({
+  personId: carer.id,
+  name: fullName(carer),
+  startedAt: carer.createdAt.toISOString(),
+  ...(carer.aultrumSub ? { aultrumId: carer.aultrumSub } : {}),
+});
 
 export function reportCheckIn(agencyId: string, carer: PeakCarer, shiftId: string, minutesLate: number): void {
   inBackground(() => sendElementEvent(agencyId, "peak", "platform.clock.in", { ...peakPerson(carer), shiftId, minutesLate: Math.max(0, minutesLate) }));
@@ -51,6 +60,6 @@ export function reportCheckCompleted(agencyId: string, carer: PeakCarer, check: 
 }
 
 /** Praise for a carer: who it was from, never the message (it may mention the person receiving care). */
-export function reportPraise(agencyId: string, carer: { id: string; firstName: string; lastName: string }, praiseId: string, from: string): void {
-  inBackground(() => sendElementEvent(agencyId, "peak", "platform.praise.received", { personId: carer.id, name: fullName(carer), praiseId, from }));
+export function reportPraise(agencyId: string, carer: PeakCarer, praiseId: string, from: string): void {
+  inBackground(() => sendElementEvent(agencyId, "peak", "platform.praise.received", { ...peakPerson(carer), praiseId, from }));
 }

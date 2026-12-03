@@ -516,3 +516,17 @@ turned on, which keeps the database awake.
   carer app), and one balance in Canvas across organisations.
 - **Open:** who pays when Chorals earned with one employer are cashed out
   through another's payroll, or spent on its Gems.
+
+### D49 — How Chorals move with the carer (3 Dec 2026)
+- Builds D48 and answers its open question, as the founder chose: **one balance per carer, linked by Aultrum
+  ID**, across organisations. Flowstate sends the carer's Aultrum ID with every
+  Peak event once they've joined in the carer app.
+- **Spending:** Chorals from anywhere go on **perks, recognition and Gems**.
+  **Cash-outs** are paid through an employer's payroll, so they use **only
+  Chorals earned with that employer**: no agency pays for Chorals earned
+  elsewhere. The carer sees their whole balance, what can be cashed out here,
+  and which employer each Choral came from.
+- **Trust:** an Aultrum ID links someone's Chorals across organisations, so
+  Canvas only believes one from a system Aultrum staff have trusted (Canvas →
+  Aultrum → Aultrum ID). **Flowstate must be trusted there** before its carers'
+  Chorals link up.
