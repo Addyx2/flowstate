@@ -504,3 +504,15 @@ turned on, which keeps the database awake.
 - **Picking up a shift** means taking an open shift: a request approved or a
   Pushbot offer accepted. Flowstate now sends this to Peak, and it counts once
   the shift is completed, so picking up and dropping shifts can't climb a board.
+
+### D48 — Chorals don't expire and move with the carer (3 Dec 2026)
+- **Chorals never expire.** (Peak has no expiry today; none will be added.)
+- **Chorals move with the carer** between agencies and products. A carer's
+  Chorals belong to them, not to an employer.
+- **Not built yet.** Canvas keeps Chorals per organisation, keyed by each
+  system's own ID for the carer, so it can't yet tell that two agencies' carers
+  are the same person. Moving them needs the carer's **Aultrum ID** in Peak's
+  events and screens (Flowstate already holds it once a carer joins in the
+  carer app), and one balance in Canvas across organisations.
+- **Open:** who pays when Chorals earned with one employer are cashed out
+  through another's payroll, or spent on its Gems.

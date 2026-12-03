@@ -62,6 +62,8 @@ so a carer sees their Peak whichever agency or product they work through
   what's tax-free, or once advice says how it's taxed and reported).
 - **Cashbacks:** flat and natural. **Gems:** traded for Chorals, or issued outright.
 - **Peak CV:** later.
+- **Chorals (D48):** never expire, and move with the carer between agencies
+  (keyed by Aultrum ID; not built yet).
 - **Co-worker Recognition:** no limit on how many recognitions someone gives.
 
 ## Built, step by step (in Canvas)
@@ -115,7 +117,9 @@ so a carer sees their Peak whichever agency or product they work through
 
 ## Open questions
 
-1. **Chorals:** do they expire? Do they move with a carer between agencies?
+1. **Chorals moving between employers (D48):** who pays when Chorals earned
+   with one employer are cashed out through another's payroll, or spent on its
+   Gems?
 2. **Cashback provider:** which regulated cashback provider matches
    purchases and pays carers (card-linked or receipt-based)?
 3. **The carer app:** Peak needs new screens in the shared carer contract
