@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 26 Nov 2026 (Core built). Update this page at the end of every session._
+_Last updated: 3 Dec 2026 (Peak in Canvas, steps 1–9). Update this page at the end of every session._
 
 ## Built (in this repo)
 
@@ -36,6 +36,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Supply from Pleasant agencies | Supply → Request links to Aultrum Workspace Supply | **Linked** (D43); inside Flowstate waits on a decision (D43) |
 | Commissioner connections for Bid | — | Waiting on which systems (D42) |
 | Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; needs Flowstate connected in Canvas once |
+| Peak (in Canvas) | `lib/elements-sync.ts`, `lib/carer/screens.ts`, `spec/peak.md` | **Built** (D44–D50) — Chorals (never expire, move with the carer), Passionboard, recognition, praise, Milestones, Gems, Cashbacks with a provider-neutral card-linking connection; Flowstate sends visits, pick-ups, checks, praise; carer app's Peak screen. Peak CV later. Needs Flowstate connected and trusted in Canvas |
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 10 tests: checks, Rapport, readiness, the carer contract and a carer's day, Assist's loop |
 
@@ -51,17 +52,23 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 ## Next
 
-1. **Merge the Aultrum ID registration** — done: merged and live (aultrum-id #15, #16).
-2. **Merge to `main`** to put Flowstate on `flowstate.aultrum.co.uk` (shares the same database).
-3. **Designs** (D11) refine the screens as they arrive in `docs/design/`.
-4. **Office and Supply** (D18 step 2), then **Associate** and Pushbots (step 3).
-5. Peak via Canvas in Elements and the carer app's Peak tab.
+Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
+
+1. **In Canvas (founder):** connect Flowstate by key (Systems, key address
+   `https://flowstate.aultrum.co.uk/.well-known/jwks.json`), trust it under
+   Aultrum → Aultrum ID, then switch Peak on in Flowstate's Elements.
+2. **Settings on Vercel:** `ANTHROPIC_API_KEY` (Assist), `CRON_SECRET` and
+   `APP_URL` (Associate), Twilio (Pushbots), `RESEND_API_KEY` (email),
+   `SIGNUP_CODE`.
+3. **Neon:** move `flowstate-db` to a paid plan before the scheduler or a pilot.
+4. **Cashback provider:** choose one; connecting it is console setup in Canvas.
+5. **Designs** (D11) refine the screens as they arrive in `docs/design/`.
 
 ## Open questions
 
 - **Pleasant inside Flowstate's Supply (D43):** link Flowstate organisations to Workspace organisations so Flowstate can request Pleasant staff for them? Changes who Pleasant trusts; founder's call.
 
-- **Peak's leaderboard (blocks Peak for real use):** Canvas's Peak screen ranks carers, against Peak's fairness rules (D7). Needs a Canvas change (a no-leaderboard option, or none for Flowstate).
+- ~~Peak's leaderboard~~: resolved in Peak step 1 (no ranking or balances for managers); the Passionboard ranks goal progress only (D47).
 
 - Pushbots: who pays for texts (Pleasant charges each organisation an allowance), and is it Aultrum's Twilio account for every organisation?
 
