@@ -17,7 +17,7 @@ so a carer sees their Peak whichever agency or product they work through
 | **Co-worker Recognition** | Anybody in the organisation can recognise anybody else's work (D45). |
 | **Praise** | From families and key persons (the praise link, `spec/links.md`) and from coordinators. Already recorded in Flowstate (D20). |
 | **Milestones** | Moments in a carer's working life: completed visits, on-time streaks, work anniversaries, checks and training completed. |
-| **Peak CV** | _Later (D45)._ An **Auto-CV** built from the carer's verified work: visits, time in care, praise, milestones, checks and training. The carer owns it and uses it to look for more opportunities later. |
+| **Peak CV** | _Built (D51)._ An **Auto-CV** built from the carer's verified work: visits, time in care, praise, milestones, checks and training. The carer owns it and uses it to look for more opportunities later. |
 | **Cashbacks** | Money back when carers shop at **partner stores**: a **flat** rate, and **natural**, coming with everyday shopping without extra steps (D45). |
 | **Peak Gems** | Bigger treats: **sponsored holidays, car insurance pay-offs, gas (energy bills) and more**. A Gem is either **traded for Chorals** or **issued outright** (D45). |
 
@@ -61,7 +61,7 @@ so a carer sees their Peak whichever agency or product they work through
 - **Chorals into money:** yes, where there is no tax implication (so within
   what's tax-free, or once advice says how it's taxed and reported).
 - **Cashbacks:** flat and natural. **Gems:** traded for Chorals, or issued outright.
-- **Peak CV:** later.
+- **Peak CV:** built in step 10 (D51).
 - **Chorals (D48, D49):** never expire, and move with the carer between
   agencies, linked by Aultrum ID. They go on perks, recognition and Gems
   anywhere; cash-outs use only Chorals earned with that employer.
@@ -137,7 +137,17 @@ so a carer sees their Peak whichever agency or product they work through
    ignored and not kept. The contract is Canvas `docs/CASHBACK_PROVIDER.md`.
    Flowstate doesn't change. Until a provider is connected, staff still
    record purchases by hand.
-10. Next: choose the cashback provider; then the Peak CV, when you're ready.
+10. **Peak CV** (Canvas branch `claude/peak-cv`, D51): the carer's own CV,
+    built from their verified work at every employer their Aultrum ID links:
+    where they've worked and since when, visits completed, the share clocked
+    in on time, praise and co-worker recognition (badge names only, never
+    co-workers' notes), checks and training, and milestones. The carer adds a
+    line in their own words, hides any section, opens and downloads it (print
+    to PDF), shares a link and stops sharing, or deletes it, which kills any
+    link they shared. Managers can't see or change it. Flowstate doesn't
+    change: it already sends visits, on-time clock-ins, praise, start dates and
+    checks.
+11. Next: choose the cashback provider.
 
 ## Open questions
 

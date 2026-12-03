@@ -544,3 +544,20 @@ turned on, which keeps the database awake.
   aren't Peak partners are ignored and **not stored**.
 - Flowstate sends nothing new for Cashbacks: they're between the carer, the
   store and the provider, and managers never see them (as before).
+
+### D51 — The Peak CV (3 Dec 2026)
+- Builds the Peak CV that D44 defined and D45 left for later. **The carer owns
+  it:** only they see it on their Peak screen, choose what's on it, and decide
+  who else sees it, by sharing a link they can turn off. Managers can't see or
+  change it.
+- **Verified work only, never care records:** where they've worked and since
+  when, visits completed, the share clocked in on time, praise and co-worker
+  recognition (badge names, never co-workers' notes, which are free text),
+  checks and training, and milestones. Visits are counted, never who or why.
+- **One CV across employers,** linked by Aultrum ID as Chorals are (D49), so
+  it travels with the carer.
+- **Nothing is copied:** Canvas keeps only the carer's choices (their line,
+  hidden sections, whether it's shared) and works the CV out when it's shown.
+  **Deleting** forgets those choices and stops every shared link; the work
+  records stay with the employers who keep them.
+
