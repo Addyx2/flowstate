@@ -13,7 +13,7 @@ so a carer sees their Peak whichever agency or product they work through
 | Part | What it is |
 |---|---|
 | **Chorals** | Peak's volume: the points carers earn. Everything below earns or spends Chorals. |
-| **Passionboard** | _To define_ (see open questions). |
+| **Passionboard** | A leaderboard set by a goal (D47): all time or between dates, counting open shifts picked up, visits, on-time clock-ins, praise or recognition. |
 | **Co-worker Recognition** | Anybody in the organisation can recognise anybody else's work (D45). |
 | **Praise** | From families and key persons (the praise link, `spec/links.md`) and from coordinators. Already recorded in Flowstate (D20). |
 | **Milestones** | Moments in a carer's working life: completed visits, on-time streaks, work anniversaries, checks and training completed. |
@@ -32,8 +32,9 @@ so a carer sees their Peak whichever agency or product they work through
 
 ## Rules that still apply
 
-1. **Fairness (D7):** authorised absence pauses streaks; an agency's or a
-   client's cancellation never counts against a carer; **no leaderboards**;
+1. **Fairness (D7, D47):** authorised absence pauses streaks; an agency's or a
+   client's cancellation never counts against a carer; no leaderboards except
+   Passionboard goals, which rank progress towards the goal only;
    balances are never shown to coordinators. Peak is for the carer.
 2. **No care records (`scope.md`):** nothing about the person receiving care
    appears in Chorals, Praise, Milestones or the Peak CV. Visits show as work
@@ -103,15 +104,20 @@ so a carer sees their Peak whichever agency or product they work through
    Carers see them as a timeline on their Peak screen, with a bar to their
    next visit milestone. Flowstate now sends when a carer started and each
    check or course recorded, and visits as "a visit" without the Package name.
-6. Next: the Passionboard, once defined; then the Peak CV.
+6. **Passionboard** (Canvas branch `claude/peak-passionboard`, D47): managers
+   set goals on the Peak screen (all time, or between dates) counting open
+   shifts picked up, visits completed, on-time clock-ins, praise or co-worker
+   recognition. Each board ranks the top ten by progress only (never Chorals);
+   ties share a place, nobody at zero is listed, and a carer further down sees
+   their own place. A picked-up shift counts once it's completed. Flowstate
+   now sends pick-ups (a request approved or a Pushbot offer accepted).
+7. Next: the Peak CV, when you're ready for it.
 
 ## Open questions
 
-1. **Passionboard:** what is it? (A carer's board of what they care about? A
-   board of good moments? Something else?)
-2. **Chorals:** do they expire? Do they move with a carer between agencies?
-3. **Cashback provider:** which regulated cashback provider matches
+1. **Chorals:** do they expire? Do they move with a carer between agencies?
+2. **Cashback provider:** which regulated cashback provider matches
    purchases and pays carers (card-linked or receipt-based)?
-4. **The carer app:** Peak needs new screens in the shared carer contract
+3. **The carer app:** Peak needs new screens in the shared carer contract
    (`lib/contracts/aultrum-v1.ts`), which changes in Flowstate, Pleasant and
    Aultrum ID together.

@@ -488,3 +488,19 @@ turned on, which keeps the database awake.
   those milestones, and their Chorals, the first time Peak checks.
 - **Cashbacks** come from the partner store, not the employer, so coordinators
   never see a carer's cashback (in keeping with D7).
+
+### D47 — Passionboard: a leaderboard set by a goal (3 Dec 2026)
+- The founder defined the Passionboard as **a leaderboard set by a goal**.
+  This supersedes D7's "no leaderboards" **for Passionboard goals only**; the
+  rest of D7 stands: Chorals balances are never shown to coordinators or on a
+  board, authorised absence and cancellations never count against anyone.
+- **Goals** are set by managers on the Peak screen, **all time or between two
+  dates**, and count anything Flowstate can feed Peak: open shifts picked up,
+  visits completed, on-time clock-ins, praise received, recognition from
+  co-workers. Up to ten at a time; a manager can end one.
+- **Fair by default:** a board ranks progress towards its goal only; ties share
+  a place; nobody with nothing yet is listed; each board shows the top ten,
+  and a carer further down sees their own place privately.
+- **Picking up a shift** means taking an open shift: a request approved or a
+  Pushbot offer accepted. Flowstate now sends this to Peak, and it counts once
+  the shift is completed, so picking up and dropping shifts can't climb a board.

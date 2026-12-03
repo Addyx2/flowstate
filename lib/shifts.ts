@@ -7,7 +7,7 @@ import { prisma } from "./db";
 import { fmtRange, fullName } from "./format";
 import { milesBetween } from "./geo";
 import { complianceGate, rapportPairs, readinessIssues } from "./qualifiers";
-import { reportCheckIn, reportShiftCompleted } from "./elements-sync";
+import { reportCheckIn, reportShiftCompleted, reportShiftPickedUp } from "./elements-sync";
 import { releaseShift } from "./supply";
 
 export type Result = { ok: true; message: string } | { ok: false; error: string };
@@ -44,7 +44,11 @@ export async function bookShift(agencyId: string, shiftId: string, carerId: stri
   if (clash) return { ok: false, error: `Clashes with ${fmtRange(clash.startAt, clash.endAt)} at ${clash.package.name}` };
   const carer = await prisma.carer.findUniqueOrThrow({ where: { id: carerId } });
   await prisma.shift.update({ where: { id: shift.id }, data: { carerId, status: "BOOKED" } });
-  if (opts.viaOffer) await signal(agencyId, "OFFER_ACCEPTED", carerId, shift.packageId);
+  if (opts.viaOffer) {
+    await signal(agencyId, "OFFER_ACCEPTED", carerId, shift.packageId);
+    // Picked up an open shift: counts towards Peak's Passionboard goals (D47).
+    reportShiftPickedUp(agencyId, carer, shift.id);
+  }
   // Covered by our own carer: any agencies still asked are told it's no longer needed.
   await releaseShift(shift.id, `The shift ${fmtRange(shift.startAt, shift.endAt)} has been covered. Thank you, no need to answer.`);
   return { ok: true, message: `${fullName(carer)} booked ${fmtRange(shift.startAt, shift.endAt)} at ${shift.package.name}` };

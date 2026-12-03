@@ -81,6 +81,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-passionboard`, `claude/flowstate-no-cqc-w3j841` | D47 Passionboard: goal leaderboards in Canvas; Flowstate sends open-shift pick-ups to Peak |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-milestones`, `claude/flowstate-no-cqc-w3j841` | Peak Milestones in Canvas; Flowstate sends start dates and checks to Peak and drops the Package name from visit events (D46); Cashbacks released to Canvas main |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-cashbacks`, `claude/flowstate-no-cqc-w3j841` | Peak Cashbacks in Canvas (flat rate, nothing to claim, staff record purchases until a provider is connected); Gems released to Canvas main |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-gems`, `claude/flowstate-no-cqc-w3j841` | Peak Gems in Canvas (traded for Chorals or issued outright); Recognition released to Canvas main; Flowstate describes Gem events |

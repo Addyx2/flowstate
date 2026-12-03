@@ -39,6 +39,11 @@ export function reportShiftCompleted(agencyId: string, carer: PeakCarer, shiftId
   inBackground(() => sendElementEvent(agencyId, "peak", "platform.shift.completed", { ...peakPerson(carer), shiftId, shiftName: "a visit" }));
 }
 
+/** A carer picked up an open shift (request approved or offer accepted), for Passionboard goals. */
+export function reportShiftPickedUp(agencyId: string, carer: PeakCarer, shiftId: string): void {
+  inBackground(() => sendElementEvent(agencyId, "peak", "platform.shift.picked_up", { ...peakPerson(carer), shiftId }));
+}
+
 /** A check or training course recorded: a Peak milestone. Training keeps its course name; other checks are named by kind only. */
 export function reportCheckCompleted(agencyId: string, carer: PeakCarer, check: { id: string; kind: "DBS" | "RIGHT_TO_WORK" | "TRAINING" | "REFERENCE"; name: string }): void {
   const title = check.kind === "TRAINING" ? check.name : { DBS: "DBS check", RIGHT_TO_WORK: "Right to work check", REFERENCE: "References" }[check.kind];
