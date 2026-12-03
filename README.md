@@ -1,6 +1,6 @@
 # Flowstate
 
-Rota and carer coordination for home-care providers — **a prototype**.
+Rota and carer coordination for home-care providers — **in beta**.
 Coordinators run carers, Packages and rotas here; carers use the shared
 Aultrum carer app. Flowstate holds no care records.
 

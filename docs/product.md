@@ -6,7 +6,7 @@
 care notes.** Rota and carer coordination for home-care (domiciliary) providers.
 It sits beside the provider's care-records system, not against it.
 
-Flowstate is a **prototype**: keep it simple and explainable.
+Flowstate is in **beta** (D52): keep it simple and explainable.
 
 ## Who uses it
 

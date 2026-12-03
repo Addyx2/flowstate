@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="font-serif text-[40px] leading-[1.1] tracking-[-0.01em]">Run your carers and your rotas.</p>
           <p className="mt-4 text-[15px] text-side-muted">Keep your care-records system for care notes. Flowstate looks after who goes where, and how well it&rsquo;s going.</p>
         </div>
-        <p className="text-[12px] text-side-muted">A prototype by Aultrum</p>
+        <p className="text-[12px] text-side-muted">In beta · by Aultrum</p>
       </section>
       <section className="flex items-center justify-center px-5 py-12">
         <div className="w-full max-w-sm">

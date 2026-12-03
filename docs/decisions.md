@@ -561,3 +561,14 @@ turned on, which keeps the database awake.
   **Deleting** forgets those choices and stops every shared link; the work
   records stay with the employers who keep them.
 
+
+### D52 — Flowstate is labelled beta, not prototype (3 Dec 2026)
+- As the founder chose: Flowstate's label changes from **prototype** to
+  **beta** in the app (sidebar badge, sign-in page), the README and the agent
+  instructions. Everything built is on `main` and Peak is checked live.
+- **Beta is not a promise of completeness or compliance.** It still never
+  claims CQC compliance, and copy still says what it helps with ("helps you
+  see late and missed visits"). Features that aren't connected yet (e.g. a
+  cashback provider, texts without Twilio) still say so where they appear.
+- Canvas (Peak's screens and the Peak CV page) keeps its own labels; changing
+  those is a Canvas decision.

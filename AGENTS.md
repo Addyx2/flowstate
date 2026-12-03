@@ -30,7 +30,7 @@ Documentation is part of the change, not a follow-up.
   shown. See `docs/scope.md`.
 - **Never claim compliance.** UI and copy may say "helps you see late and missed
   visits", never "makes you CQC compliant". Don't write "no compliance constraint".
-- **Label it a prototype.** Keep it simple and explainable.
+- **Label it beta** (D52). Keep it simple and explainable.
 - **Emergencies:** any voice or text agent tells the person to ring 999 (or NHS
   111) and hands over to a human. It never triages or claims to dispatch help.
 - **This repository is public.** No secrets, customer names, prospect lists,

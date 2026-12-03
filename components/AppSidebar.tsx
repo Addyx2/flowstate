@@ -91,7 +91,7 @@ function SidebarBody({ user, closeButton }: { user: SidebarUser; closeButton?: R
         <Link href="/watchboard" className="font-serif text-[26px] leading-none tracking-[-0.01em]">
           Flowstate
         </Link>
-        {closeButton ?? <span className="rounded-full border border-side-line px-2 py-0.5 text-[10px] text-side-muted">Prototype</span>}
+        {closeButton ?? <span className="rounded-full border border-side-line px-2 py-0.5 text-[10px] text-side-muted">Beta</span>}
       </div>
 
       <button
