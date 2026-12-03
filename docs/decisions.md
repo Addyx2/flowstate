@@ -530,3 +530,17 @@ turned on, which keeps the database awake.
   Canvas only believes one from a system Aultrum staff have trusted (Canvas →
   Aultrum → Aultrum ID). **Flowstate must be trusted there** before its carers'
   Chorals link up.
+
+### D50 — The cashback provider connection is provider-neutral (3 Dec 2026)
+- As the founder chose: build the connection **any card-linked cashback
+  provider** can use, and choose the provider later. Choosing one becomes a
+  console setup step in Canvas, not new code.
+- **Card details stay with the provider.** Carers link a card on the
+  provider's own page. Canvas gives the provider an opaque reference per carer
+  (no name, employer or personal detail) and keeps only the last four digits.
+  Peak, Flowstate and employers never see card numbers or what was bought.
+- **Purchases are reported by the provider, signed** with a secret shown once
+  and stored encrypted. Each purchase counts once; purchases at stores that
+  aren't Peak partners are ignored and **not stored**.
+- Flowstate sends nothing new for Cashbacks: they're between the carer, the
+  store and the provider, and managers never see them (as before).

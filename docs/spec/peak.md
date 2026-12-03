@@ -125,9 +125,23 @@ so a carer sees their Peak whichever agency or product they work through
    end against local Canvas: Chorals, the streak, the Passionboard, Milestones,
    Gems, recognition and Cashbacks all show. The carer app's wording now says
    Chorals (Aultrum ID branch `claude/peak-chorals-copy`).
-9. Next: the Peak CV, when you're ready for it.
+9. **Cashback provider connection** (Canvas branch `claude/cashback-provider`,
+   D50): provider-neutral, so any card-linked provider can plug in. Aultrum
+   staff connect a provider in the Canvas console (its card-linking page; a
+   signing secret shown once) and give each partner store the provider's
+   reference. A carer taps **Link a card** on their Peak screen and links it
+   on the provider's own page, so card details never reach Peak, Flowstate or
+   the employer; Peak keeps only the last four digits. The provider reports
+   card links and purchases (made, confirmed, refunded, paid) to a signed
+   address; each purchase counts once, and purchases at other stores are
+   ignored and not kept. The contract is Canvas `docs/CASHBACK_PROVIDER.md`.
+   Flowstate doesn't change. Until a provider is connected, staff still
+   record purchases by hand.
+10. Next: choose the cashback provider; then the Peak CV, when you're ready.
 
 ## Open questions
 
-1. **Cashback provider:** which regulated cashback provider matches
-   purchases and pays carers (card-linked or receipt-based)?
+1. **Cashback provider:** which regulated, card-linked cashback provider
+   matches purchases and pays carers? The connection is built (step 9), so
+   choosing one is a setup task in the Canvas console, not new code, as long
+   as it can send the signed reports in Canvas `docs/CASHBACK_PROVIDER.md`.
