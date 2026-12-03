@@ -35,8 +35,8 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Office → Bid | `/office/bids`, `lib/bids.ts` | **Done** (D42) — referrals entered by hand (logistics only), attainability per call slot, bid / won / lost, won → Package |
 | Supply from Pleasant agencies | Supply → Request links to Aultrum Workspace Supply | **Linked** (D43); inside Flowstate waits on a decision (D43) |
 | Commissioner connections for Bid | — | Waiting on which systems (D42) |
-| Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; needs Flowstate connected in Canvas once |
-| Peak (in Canvas) | `lib/elements-sync.ts`, `lib/carer/screens.ts`, `spec/peak.md` | **Built** (D44–D50) — Chorals (never expire, move with the carer), Passionboard, recognition, praise, Milestones, Gems, Cashbacks with a provider-neutral card-linking connection; the Peak CV (D51); Flowstate sends visits, pick-ups, checks, praise; carer app's Peak screen. Needs Flowstate connected and trusted in Canvas |
+| Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; Flowstate connected in Canvas (3 Dec 2026) |
+| Peak (in Canvas) | `lib/elements-sync.ts`, `lib/carer/screens.ts`, `spec/peak.md` | **Built** (D44–D50) — Chorals (never expire, move with the carer), Passionboard, recognition, praise, Milestones, Gems, Cashbacks with a provider-neutral card-linking connection; the Peak CV (D51); Flowstate sends visits, pick-ups, checks, praise; carer app's Peak screen. Flowstate connected and trusted in Canvas (3 Dec 2026) |
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 10 tests: checks, Rapport, readiness, the carer contract and a carer's day, Assist's loop |
 
@@ -54,9 +54,9 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 
 Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
-1. **In Canvas (founder):** connect Flowstate by key (Systems, key address
-   `https://flowstate.aultrum.co.uk/.well-known/jwks.json`), trust it under
-   Aultrum → Aultrum ID, then switch Peak on in Flowstate's Elements.
+1. **In Canvas (founder):** ~~connect Flowstate by key and trust it under
+   Aultrum → Aultrum ID~~ — done 3 Dec 2026. Left: switch Peak on in
+   Flowstate's Elements and check a coordinator and a carer see it.
 2. **Settings on Vercel:** `ANTHROPIC_API_KEY` (Assist), `CRON_SECRET` and
    `APP_URL` (Associate), Twilio (Pushbots), `RESEND_API_KEY` (email),
    `SIGNUP_CODE`.
@@ -88,6 +88,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Founder connected Flowstate in live Canvas by key and trusted it for Aultrum ID; next: switch Peak on in Elements |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-cv`, `claude/flowstate-no-cqc-w3j841` | D51 Peak CV in Canvas: the carer's own CV from verified work across employers; share, download, delete; never care records or co-workers' notes |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/cashback-provider`, `claude/flowstate-no-cqc-w3j841` | D50: provider-neutral cashback provider connection in Canvas (Link a card, signed purchase reports); Canvas PR26 and Aultrum ID PR19 released to main |
 | 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841`, Canvas `claude/peak-carer-app`, Aultrum ID `claude/peak-chorals-copy` | Carer app Peak: Flowstate serves the carer's own Canvas Peak screen; default-rewards fix in Canvas; carer app wording in Chorals |
