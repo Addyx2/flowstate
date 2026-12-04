@@ -88,6 +88,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 4 Dec 2026 | Claude Code (cloud) | — | Every Claude Code session in this log copied to the Aultrum Dev Agents Sessions events log (Notion); Canvas beta labels released to main (PR32, PR33) |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-beta`, `claude/flowstate-no-cqc-w3j841` | D53: Peak's Canvas labels say beta instead of prototype |
 | 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D52: Flowstate labelled beta instead of prototype (sidebar, sign-in page, README, AGENTS.md, product.md) |
 | 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Founder connected Flowstate in live Canvas by key, trusted it for Aultrum ID and switched Peak on; Peak checked live for coordinators and carers |
