@@ -58,6 +58,8 @@ beside the page (D27).
 
 ### Elements — add-ons run on Canvas
 
+_Hidden while the pilot runs (D54): set `NEXT_PUBLIC_ELEMENTS_ON=1` to show this list._
+
 | Item | Route | Purpose |
 |---|---|---|
 | Gateway | `/elements/gateway` | Always-on contact centre. Built in Canvas; Flowstate only connects to it by API |

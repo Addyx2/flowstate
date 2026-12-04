@@ -7,6 +7,7 @@ import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtRange, fmtTime, fullName, hoursBetween, startOfWeek } from "@/lib/format";
 import { computeLayers } from "@/lib/qualifiers";
+import { elementsOn } from "@/lib/elements-flag";
 import { AskAssistButton } from "@/components/assist/AssistPanel";
 
 export const metadata = { title: "Watchboard" };
@@ -92,7 +93,7 @@ export default async function WatchboardPage() {
         </div>
       </header>
 
-      {elementCount ? (
+      {elementCount && elementsOn() ? (
         <Link href={elementHref} className={`mb-3 flex items-center gap-3 rounded-2xl border px-5 py-4 text-[14px] text-ink ${elementUrgent ? "border-bad/40 bg-bad-soft hover:border-bad" : "border-line bg-card hover:border-faint"}`}>
           <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[12px] text-white ${elementUrgent ? "bg-bad" : "bg-ink"}`}>{elementCount}</span>
           <span>

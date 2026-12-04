@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 3 Dec 2026 (Peak in Canvas, steps 1–10). Update this page at the end of every session._
+_Last updated: 4 Dec 2026 (Gateway and Peak hidden for the pilot, D54). Update this page at the end of every session._
 
 ## Built (in this repo)
 
@@ -35,7 +35,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Office → Bid | `/office/bids`, `lib/bids.ts` | **Done** (D42) — referrals entered by hand (logistics only), attainability per call slot, bid / won / lost, won → Package |
 | Supply from Pleasant agencies | Supply → Request links to Aultrum Workspace Supply | **Linked** (D43); inside Flowstate waits on a decision (D43) |
 | Commissioner connections for Bid | — | Waiting on which systems (D42) |
-| Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; Flowstate connected in Canvas (3 Dec 2026) |
+| Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Hidden for the pilot** (D54: `NEXT_PUBLIC_ELEMENTS_ON=1` shows them). **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; Flowstate connected in Canvas (3 Dec 2026) |
 | Peak (in Canvas) | `lib/elements-sync.ts`, `lib/carer/screens.ts`, `spec/peak.md` | **Built** (D44–D50) — Chorals (never expire, move with the carer), Passionboard, recognition, praise, Milestones, Gems, Cashbacks with a provider-neutral card-linking connection; the Peak CV (D51); Flowstate sends visits, pick-ups, checks, praise; carer app's Peak screen. Flowstate connected and trusted in Canvas (3 Dec 2026) |
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 10 tests: checks, Rapport, readiness, the carer contract and a carer's day, Assist's loop |
@@ -88,6 +88,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 4 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D54: Gateway and Peak hidden for the pilot (sidebar, pages, carer app, Watchboard, events); same in Pleasant. Pilot to-do lists in Notion (Hybrid Projects) |
 | 4 Dec 2026 | Claude Code (cloud) | — | Every Claude Code session in this log copied to the Aultrum Dev Agents Sessions events log (Notion); Canvas beta labels released to main (PR32, PR33) |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-beta`, `claude/flowstate-no-cqc-w3j841` | D53: Peak's Canvas labels say beta instead of prototype |
 | 3 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D52: Flowstate labelled beta instead of prototype (sidebar, sign-in page, README, AGENTS.md, product.md) |

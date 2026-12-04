@@ -7,12 +7,14 @@ import { recordAudit } from "@/lib/audit";
 import { requireAdmin, requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ELEMENTS, ElementsError, installElement, isElementModule, uninstallElement } from "@/lib/elements";
+import { elementsOn } from "@/lib/elements-flag";
 import { syncGatewayDirectory } from "@/lib/elements-sync";
 
 const path = (module: string) => `/elements/${module}`;
 
 export async function switchOn(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireAdmin();
+  if (!elementsOn()) return { error: "Elements are not available during the pilot." };
   const module = formData.get("module");
   if (!isElementModule(module)) return { error: "Unknown Element." };
   if (await prisma.elementInstall.findUnique({ where: { agencyId_module: { agencyId: user.agencyId, module } } })) return { ok: "It's already on." };

@@ -1,3 +1,5 @@
+import { elementsOn } from "./elements-flag";
+
 /**
  * Coordinator sidebar. Spec: docs/spec/navigation.md — if this file and the
  * spec disagree, the spec wins.
@@ -15,10 +17,10 @@ export interface NavItem {
 export type NavGroup = "flowstate" | "persona" | "elements";
 
 export const NAV_GROUPS: { id: NavGroup; label: string }[] = [
-  { id: "flowstate", label: "Flowstate" },
-  { id: "persona", label: "Persona" },
-  { id: "elements", label: "Elements" },
-];
+  { id: "flowstate" as const, label: "Flowstate" },
+  { id: "persona" as const, label: "Persona" },
+  { id: "elements" as const, label: "Elements" },
+].filter((g) => g.id !== "elements" || elementsOn()); // hidden in the pilot (D54)
 
 export interface NavSection {
   title: string;
@@ -36,7 +38,7 @@ export interface NavSection {
   items?: NavItem[];
 }
 
-export const NAVIGATION: NavSection[] = [
+const ALL_SECTIONS: NavSection[] = [
   {
     title: "Workforce",
     group: "flowstate",
@@ -120,6 +122,9 @@ export const NAVIGATION: NavSection[] = [
   },
 ];
 
+/** The sidebar's sections. Elements are hidden in the pilot (D54). */
+export const NAVIGATION: NavSection[] = ALL_SECTIONS.filter((s) => s.group !== "elements" || elementsOn());
+
 /** Find the page for a path, for placeholder pages. */
 export function findPage(path: string): { section: NavSection; item?: NavItem } | null {
   for (const section of NAVIGATION) {
@@ -137,7 +142,7 @@ export function groupForPath(path: string): NavGroup | null {
     const hrefs = [section.href, ...(section.items ?? []).map((i) => i.href)];
     if (hrefs.some((h) => h && (path === h || path.startsWith(`${h}/`)))) return section.group;
   }
-  if (path === "/elements" || path.startsWith("/elements/")) return "elements";
+  if (elementsOn() && (path === "/elements" || path.startsWith("/elements/"))) return "elements";
   return null;
 }
 

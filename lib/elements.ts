@@ -14,6 +14,7 @@ import { after } from "next/server";
 
 import { signedAssertion } from "./aultrum-id";
 import { prisma } from "./db";
+import { elementsOn } from "./elements-flag";
 import { defaultOrigin } from "./url";
 
 export type ElementModule = "gateway" | "peak";
@@ -80,7 +81,9 @@ export async function elementScreenUrl(
   return json.url;
 }
 
+/** The organisation's installation, or null when it's off or Elements are hidden (D54). */
 export async function installationFor(agencyId: string, module: ElementModule): Promise<string | null> {
+  if (!elementsOn()) return null;
   return (await prisma.elementInstall.findUnique({ where: { agencyId_module: { agencyId, module } } }))?.installationId ?? null;
 }
 

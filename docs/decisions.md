@@ -580,3 +580,19 @@ turned on, which keeps the database awake.
   apply: beta never claims completeness or compliance, and features that
   aren't connected still say so.
 
+
+### D54 — Gateway and Peak hidden while the pilot runs (4 Dec 2026)
+- As the founder chose, ahead of the first demo agencies: **Gateway and Peak
+  are hidden** in Flowstate and in Pleasant until those platforms are fixed.
+  Care providers are wary of AI answering their calls, so the pilot leads with
+  rotas, late and missed visits, shifts, payroll and invoices.
+- **Hidden, not removed.** One setting, `NEXT_PUBLIC_ELEMENTS_ON`, is off by
+  default. While it's off: no Elements list in the sidebar or ⌘K, the Element
+  pages go to the Watchboard, nothing can be switched on, no Peak screen in
+  the carer app, no Gateway or Peak card on the Watchboard, and no events are
+  sent to Canvas. Each organisation's switch and the Canvas connection stay
+  as they are. Set it to `1` and redeploy to bring them back.
+- When Gateway returns, its phone calls are planned to move to a
+  speech-to-speech model (GPT-Live), switched on per organisation, with the
+  999 check still run on a live transcript and a person always reachable.
+  That needs its own spec and decision first.
