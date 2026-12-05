@@ -630,3 +630,9 @@ turned on, which keeps the database awake.
   page opens by itself. Each person's choices are remembered in a cookie.
 - The **Expand** button moves to the top of the icon sidebar, under the
   mark, where people look for it (⌘\ still works).
+
+### D58 — Names under the sidebar icons (5 Dec 2026)
+- As the founder chose, so the icon sidebar reads without hovering: every
+  icon carries its name underneath (Expand, Search, Watchboard, Workforce,
+  Shifts, Supply, Office, Persona, Account). The strip widens slightly to
+  fit them; the fly-outs and the expanded sidebar (D55, D57) are unchanged.

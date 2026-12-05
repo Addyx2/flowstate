@@ -210,10 +210,11 @@ function CategorySection({
   );
 }
 
+// Each icon carries its name underneath, so it reads without hovering.
 const railButton = (active: boolean) =>
   cn(
-    "relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
-    active && "before:absolute before:-left-[15px] before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-side-ink",
+    "relative flex w-[76px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 transition-colors",
+    active && "before:absolute before:-left-[6px] before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-side-ink",
     active ? "bg-side-active text-side-ink" : "text-side-ink/70 hover:bg-side-hover hover:text-side-ink",
   );
 
@@ -222,6 +223,10 @@ const railButton = (active: boolean) =>
  * by a line; each category opens a fly-out with its pages on hover, focus or
  * click.
  */
+function RailLabel({ children }: { children: React.ReactNode }) {
+  return <span className="max-w-full truncate text-[10.5px] leading-none tracking-[0.01em]">{children}</span>;
+}
+
 function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void }) {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -252,12 +257,12 @@ function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void 
         <Link
           key={section.title}
           href={section.href}
-          aria-label={section.title}
           title={section.title}
           aria-current={isActive(section.href) ? "page" : undefined}
           className={railButton(isActive(section.href))}
         >
           <Icon d={section.icon} />
+          <RailLabel>{section.title}</RailLabel>
         </Link>
       );
     }
@@ -276,7 +281,6 @@ function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void 
       >
         <button
           type="button"
-          aria-label={section.title}
           aria-expanded={isOpen}
           onMouseEnter={(e) => openFor(section, e.currentTarget)}
           onFocus={(e) => openFor(section, e.currentTarget)}
@@ -284,12 +288,13 @@ function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void 
           className={railButton(holdsActive)}
         >
           <Icon d={section.icon} />
+          <RailLabel>{section.title}</RailLabel>
         </button>
         {isOpen ? (
           <div
             onMouseEnter={cancelClose}
             style={{ top: fly.top }}
-            className="fixed left-[76px] z-40 w-56 rounded-xl border border-side-line bg-side p-1.5 text-side-ink shadow-2xl"
+            className="fixed left-[94px] z-40 w-56 rounded-xl border border-side-line bg-side p-1.5 text-side-ink shadow-2xl"
           >
             <p className="px-3 pb-1 pt-1.5 text-[11px] uppercase tracking-wider text-side-muted">{section.title}</p>
             {section.items?.map((item) => (
@@ -320,11 +325,13 @@ function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void 
         F
       </Link>
       {/* Expand sits at the top, where people look for it. */}
-      <button type="button" onClick={onExpand} aria-label="Expand sidebar" title="Expand sidebar: show names and pages (⌘\)" className={cn(railButton(false), "mb-1")}>
+      <button type="button" onClick={onExpand} aria-label="Expand sidebar" title="Expand sidebar: show names and pages (⌘\)" className={railButton(false)}>
         <Icon d={EXPAND_ICON} />
+        <RailLabel>Expand</RailLabel>
       </button>
-      <button type="button" onClick={openCommandPalette} aria-label="Search" title="Search (⌘K)" className={cn(railButton(false), "mb-3")}>
+      <button type="button" onClick={openCommandPalette} aria-label="Search" title="Search (⌘K)" className={cn(railButton(false), "mb-2")}>
         <Icon d={SEARCH_ICON} />
+        <RailLabel>Search</RailLabel>
       </button>
       <div className="flex flex-col items-center gap-1">{NAVIGATION.filter((s) => s.pinned === "top" && visible(s)).map(renderRail)}</div>
       {NAV_GROUPS.map((g) => {
@@ -418,7 +425,7 @@ export function AppSidebar({ user, initialWide, initialSections }: { user: Sideb
           />
         </nav>
       ) : (
-        <nav aria-label="Main" className="sticky top-0 hidden h-screen print:!hidden w-[72px] shrink-0 flex-col items-center overflow-y-auto bg-side py-6 text-side-ink lg:flex">
+        <nav aria-label="Main" className="sticky top-0 hidden h-screen print:!hidden w-[88px] shrink-0 flex-col items-center overflow-y-auto bg-side py-6 text-side-ink lg:flex">
           <RailBody user={user} onExpand={toggleWide} />
         </nav>
       )}

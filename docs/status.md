@@ -89,6 +89,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D58: names under the icon sidebar's icons |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D57: expanded sidebar lists categories folded (icon and name), click to show pages; Expand button at the top of the icon sidebar |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D56: polish pass — one primary button per screen, Remove on hover, charts mark today and not-yet-generated days, tabular numbers, sidebar mark |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D55: sidebar folds to icons by default with fly-outs (like Pleasant); expand with ⌘\; categories fold in the wide sidebar |
