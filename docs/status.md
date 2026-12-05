@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 4 Dec 2026 (Gateway and Peak hidden for the pilot, D54). Update this page at the end of every session._
+_Last updated: 5 Dec 2026 (icon sidebar by default, D55). Update this page at the end of every session._
 
 ## Built (in this repo)
 
@@ -21,6 +21,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Carer API v1 | `app/api/carer/v1/*`, `lib/carer/*` | **Done** — matches the shared contract; Flowstate is an Aultrum app connector (D20) |
 | Assist | `/persona/assist`, `lib/assist.ts`, `lib/assist-chats.ts`, `app/api/assist` | **Done** — needs `ANTHROPIC_API_KEY`; proposals wait for confirmation; saved chats (D33) |
 | Phone layout | `components/AppSidebar.tsx`, `app/manifest.ts` | **Done** (D28) — top bar and menu drawer below laptop width; add to home screen |
+| Sidebar | `components/AppSidebar.tsx`, `lib/sidebar.ts` | **Done** (D55) — icons only by default with fly-outs; expand with ⌘\; categories fold |
 | Search and Assist panel | `components/CommandPalette.tsx`, `components/assist/*`, `app/(app)/search` | **Done** (D27) — ⌘K search and go, ⌘J Assist beside any page |
 | Organisation | `/account/organisation`, `lib/password.ts`, `/login/set-password` | **Done** (D22) — add people, roles, remove access, set-password links |
 | Audit log | `/account/settings/audit`, `lib/audit-format.ts` | **Done** (D31) — filter by area, pages, CSV export |
@@ -88,6 +89,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D55: sidebar folds to icons by default with fly-outs (like Pleasant); expand with ⌘\; categories fold in the wide sidebar |
 | 4 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D54: Gateway and Peak hidden for the pilot (sidebar, pages, carer app, Watchboard, events); same in Pleasant. Pilot to-do lists in Notion (Hybrid Projects) |
 | 4 Dec 2026 | Claude Code (cloud) | — | Every Claude Code session in this log copied to the Aultrum Dev Agents Sessions events log (Notion); Canvas beta labels released to main (PR32, PR33) |
 | 3 Dec 2026 | Claude Code (cloud) | Canvas `claude/peak-beta`, `claude/flowstate-no-cqc-w3j841` | D53: Peak's Canvas labels say beta instead of prototype |

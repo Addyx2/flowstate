@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { logoutAction } from "@/app/login/actions";
 import { openCommandPalette } from "@/components/CommandPalette";
 import { groupForPath, NAV_GROUPS, NAVIGATION, type NavGroup, type NavSection } from "@/lib/navigation";
+import { CLOSED_COOKIE, WIDE_COOKIE } from "@/lib/sidebar";
 
 function cn(...classes: (string | false | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -30,8 +31,41 @@ const STORAGE_KEY = "flowstate.sidebar.group";
 
 type SidebarUser = { name: string; role: string; agency: string };
 
+const CHEVRON = "M6 9l6 6 6-6";
+const COLLAPSE_ICON = "M4 4h16v16H4zM9 4v16M15 10l-2 2 2 2";
+const EXPAND_ICON = "M4 4h16v16H4zM9 4v16M13 10l2 2-2 2";
+
+function saveCookie(name: string, value: string) {
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; samesite=lax`;
+}
+
+/** Categories whose pages are folded away in the wide sidebar, remembered in a cookie. */
+function useClosedSections(initial: string[]) {
+  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(initial));
+  const toggle = useCallback((title: string) => {
+    setClosed((prev) => {
+      const next = new Set(prev);
+      if (next.has(title)) next.delete(title);
+      else next.add(title);
+      saveCookie(CLOSED_COOKIE, [...next].join(","));
+      return next;
+    });
+  }, []);
+  return { closed, toggle };
+}
+
 /** The sidebar's lists, shared by the desktop sidebar and the phone drawer. */
-function SidebarBody({ user, closeButton }: { user: SidebarUser; closeButton?: React.ReactNode }) {
+function SidebarBody({
+  user,
+  closeButton,
+  closed,
+  toggleSection,
+}: {
+  user: SidebarUser;
+  closeButton?: React.ReactNode;
+  closed: ReadonlySet<string>;
+  toggleSection: (title: string) => void;
+}) {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -69,20 +103,9 @@ function SidebarBody({ user, closeButton }: { user: SidebarUser; closeButton?: R
         {section.title}
       </Link>
     ) : (
-      // A category carries the icon; its pages sit under it, indented, without one.
-      <div key={section.title} className="mt-5">
-        <p className="mb-1 flex items-center gap-3 px-3 py-[5px] text-[14px] font-medium text-side-ink">
-          <Icon d={section.icon} />
-          {section.title}
-        </p>
-        <div className="ml-[19px] border-l border-side-line pl-2">
-          {section.items?.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={itemClass(isActive(item.href))}>
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </div>
+      // A category carries the icon; its pages sit under it, indented, without
+      // one. Clicking the category folds its pages away (as in Pleasant).
+      <CategorySection key={section.title} section={section} open={!closed.has(section.title)} onToggle={() => toggleSection(section.title)} isActive={isActive} />
     );
 
   return (
@@ -146,6 +169,178 @@ function SidebarBody({ user, closeButton }: { user: SidebarUser; closeButton?: R
   );
 }
 
+function CategorySection({
+  section,
+  open,
+  onToggle,
+  isActive,
+}: {
+  section: NavSection;
+  open: boolean;
+  onToggle: () => void;
+  isActive: (href: string) => boolean;
+}) {
+  const holdsActive = section.items?.some((i) => isActive(i.href)) ?? false;
+  const listId = `nav-${section.title.toLowerCase().replace(/\W+/g, "-")}`;
+  return (
+    <div className="mt-5">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={listId}
+        className="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-[5px] text-left text-[14px] font-medium text-side-ink transition-colors hover:bg-side-hover"
+      >
+        <Icon d={section.icon} />
+        <span className="flex-1">{section.title}</span>
+        {holdsActive && !open ? <span className="h-1.5 w-1.5 rounded-full bg-side-ink" title="You are on a page in here" /> : null}
+        <svg viewBox="0 0 24 24" className={cn("h-3.5 w-3.5 shrink-0 fill-none stroke-current stroke-[1.6] text-side-muted transition-transform duration-150", !open && "-rotate-90")} aria-hidden="true">
+          <path d={CHEVRON} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open ? (
+        <div id={listId} className="ml-[19px] border-l border-side-line pl-2">
+          {section.items?.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={itemClass(isActive(item.href))}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+const railButton = (active: boolean) =>
+  cn(
+    "flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
+    active ? "bg-side-active text-side-ink" : "text-side-ink/70 hover:bg-side-hover hover:text-side-ink",
+  );
+
+/**
+ * Icon-only sidebar, the default (D55). Every list is shown at once, divided
+ * by a line; each category opens a fly-out with its pages on hover, focus or
+ * click.
+ */
+function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void }) {
+  const pathname = usePathname();
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const visible = (s: NavSection) => !s.adminOnly || user.role === "ADMIN";
+  const [fly, setFly] = useState<{ title: string; top: number } | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => setFly(null), 150);
+  };
+  const openFor = (section: NavSection, target: HTMLElement) => {
+    cancelClose();
+    const rect = target.getBoundingClientRect();
+    const height = 48 + (section.items?.length ?? 0) * 36;
+    setFly({ title: section.title, top: Math.max(8, Math.min(rect.top - 6, window.innerHeight - height - 8)) });
+  };
+
+  useEffect(() => setFly(null), [pathname]);
+  useEffect(() => cancelClose, []);
+
+  const renderRail = (section: NavSection) => {
+    if (section.href) {
+      return (
+        <Link
+          key={section.title}
+          href={section.href}
+          aria-label={section.title}
+          title={section.title}
+          aria-current={isActive(section.href) ? "page" : undefined}
+          className={railButton(isActive(section.href))}
+        >
+          <Icon d={section.icon} />
+        </Link>
+      );
+    }
+    const holdsActive = section.items?.some((i) => isActive(i.href)) ?? false;
+    const isOpen = fly?.title === section.title;
+    return (
+      <div
+        key={section.title}
+        onMouseLeave={scheduleClose}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) scheduleClose();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setFly(null);
+        }}
+      >
+        <button
+          type="button"
+          aria-label={section.title}
+          aria-expanded={isOpen}
+          onMouseEnter={(e) => openFor(section, e.currentTarget)}
+          onFocus={(e) => openFor(section, e.currentTarget)}
+          onClick={(e) => openFor(section, e.currentTarget)}
+          className={railButton(holdsActive)}
+        >
+          <Icon d={section.icon} />
+        </button>
+        {isOpen ? (
+          <div
+            onMouseEnter={cancelClose}
+            style={{ top: fly.top }}
+            className="fixed left-[76px] z-40 w-56 rounded-xl border border-side-line bg-side p-1.5 text-side-ink shadow-2xl"
+          >
+            <p className="px-3 pb-1 pt-1.5 text-[11px] uppercase tracking-wider text-side-muted">{section.title}</p>
+            {section.items?.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setFly(null)}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={itemClass(isActive(item.href))}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <Link href="/watchboard" aria-label="Flowstate" title="Flowstate" className="mb-5 flex h-10 w-10 items-center justify-center font-serif text-[24px] leading-none">
+        F
+      </Link>
+      <button type="button" onClick={openCommandPalette} aria-label="Search" title="Search (⌘K)" className={cn(railButton(false), "mb-3")}>
+        <Icon d={SEARCH_ICON} />
+      </button>
+      <div className="flex flex-col items-center gap-1">{NAVIGATION.filter((s) => s.pinned === "top" && visible(s)).map(renderRail)}</div>
+      {NAV_GROUPS.map((g) => {
+        const sections = NAVIGATION.filter((s) => s.group === g.id && visible(s));
+        if (sections.length === 0) return null;
+        return (
+          <div key={g.id} role="group" aria-label={g.label} className="flex flex-col items-center gap-1">
+            <span className="my-2 h-px w-6 bg-side-line" aria-hidden="true" />
+            {sections.map(renderRail)}
+          </div>
+        );
+      })}
+      <div className="mt-auto flex flex-col items-center gap-1 pt-6">
+        {NAVIGATION.filter((s) => s.pinned === "bottom" && visible(s)).map(renderRail)}
+        <span title={`${user.name} · ${user.agency}`} className="mt-3 flex h-8 w-8 items-center justify-center rounded-md bg-side-active text-[13px]">
+          {user.name.charAt(0)}
+        </span>
+        <button type="button" onClick={onExpand} aria-label="Expand sidebar" title="Expand sidebar (⌘\)" className={cn(railButton(false), "mt-2")}>
+          <Icon d={EXPAND_ICON} />
+        </button>
+      </div>
+    </>
+  );
+}
+
 const MENU_ICON = "M4 7h16M4 12h16M4 17h16";
 const SEARCH_ICON = "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5";
 
@@ -153,9 +348,30 @@ const SEARCH_ICON = "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5";
  * The sidebar on laptops and up; on phones and tablets a top bar with search
  * and a menu that opens the same lists in a drawer.
  */
-export function AppSidebar({ user }: { user: SidebarUser }) {
+export function AppSidebar({ user, initialWide, initialClosed }: { user: SidebarUser; initialWide: boolean; initialClosed: string[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [wide, setWide] = useState(initialWide);
+  const { closed, toggle: toggleSection } = useClosedSections(initialClosed);
+
+  const toggleWide = useCallback(() => {
+    setWide((w) => {
+      saveCookie(WIDE_COOKIE, w ? "0" : "1");
+      return !w;
+    });
+  }, []);
+
+  // ⌘\ / Ctrl+\ collapses or expands the sidebar.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
+        e.preventDefault();
+        toggleWide();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggleWide]);
   const menuButton = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLDivElement>(null);
 
@@ -179,9 +395,27 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
 
   return (
     <>
-      <nav aria-label="Main" className="sticky top-0 hidden h-screen print:!hidden w-[260px] shrink-0 flex-col overflow-y-auto bg-side px-4 py-7 text-side-ink lg:flex">
-        <SidebarBody user={user} />
-      </nav>
+      {wide ? (
+        <nav aria-label="Main" className="sticky top-0 hidden h-screen print:!hidden w-[260px] shrink-0 flex-col overflow-y-auto bg-side px-4 py-7 text-side-ink lg:flex">
+          <SidebarBody
+            user={user}
+            closed={closed}
+            toggleSection={toggleSection}
+            closeButton={
+              <span className="flex items-center gap-1">
+                <span className="rounded-full border border-side-line px-2 py-0.5 text-[10px] text-side-muted">Beta</span>
+                <button type="button" onClick={toggleWide} aria-label="Collapse sidebar" title="Collapse sidebar (⌘\)" className="flex h-8 w-8 items-center justify-center rounded-lg text-side-muted hover:bg-side-hover hover:text-side-ink">
+                  <Icon d={COLLAPSE_ICON} />
+                </button>
+              </span>
+            }
+          />
+        </nav>
+      ) : (
+        <nav aria-label="Main" className="sticky top-0 hidden h-screen print:!hidden w-[72px] shrink-0 flex-col items-center overflow-y-auto bg-side py-6 text-side-ink lg:flex">
+          <RailBody user={user} onExpand={toggleWide} />
+        </nav>
+      )}
 
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-side print:hidden px-4 py-3 text-side-ink lg:hidden">
         <Link href="/watchboard" className="min-w-0 leading-tight">
@@ -223,6 +457,8 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
           >
             <SidebarBody
               user={user}
+              closed={closed}
+              toggleSection={toggleSection}
               closeButton={
                 <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-9 w-9 items-center justify-center rounded-lg text-side-muted hover:bg-side-hover hover:text-side-ink">
                   ✕

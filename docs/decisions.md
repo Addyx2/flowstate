@@ -596,3 +596,15 @@ turned on, which keeps the database awake.
   speech-to-speech model (GPT-Live), switched on per organisation, with the
   999 check still run on a live transcript and a person always reachable.
   That needs its own spec and decision first.
+
+### D55 — The sidebar folds to icons, and that is the default (5 Dec 2026)
+- As the founder chose, like Pleasant's sidebar: on laptops and up, the
+  sidebar shows **icons only by default**. Every list (Flowstate, Persona)
+  is shown at once, divided by a line; pointing at, tabbing to or clicking a
+  category opens a fly-out with its pages.
+- **Expand** (the button at the bottom, or ⌘\ / Ctrl+\) gives the wide
+  sidebar, where each category's pages **fold away** by clicking the
+  category. Both choices are remembered per browser in cookies, so the page
+  is drawn the right way first time.
+- Phones and tablets keep the top bar and menu drawer (D28); the drawer uses
+  the wide lists with the same folding.

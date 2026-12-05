@@ -16,6 +16,8 @@ switches between three lists: **Flowstate · Persona · Elements**. The sidebar
 opens on the list the current page belongs to, otherwise the last one used.
 **Account** is pinned at the bottom under every list.
 
+On laptops and up the sidebar shows **icons only by default** (D55), every list at once with fly-outs; expanding it (⌘\) shows these lists, and each category folds.
+
 On phones and tablets (narrower than a laptop) the sidebar becomes a dark top
 bar with Search and a menu; the menu opens the same lists in a drawer (D28).
 
