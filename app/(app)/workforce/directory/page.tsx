@@ -4,6 +4,7 @@ import { Badge, linkClass, Page, PageHeader, Table, Tabs, Td } from "@/component
 import { requireOffice } from "@/lib/auth";
 import { bestCheck, expiryState, STATUTORY } from "@/lib/checks";
 import { prisma } from "@/lib/db";
+import { HOME_VISIT_KINDS, packageHref, SETTING_KINDS } from "@/lib/package-types";
 import { fullName } from "@/lib/format";
 import { ROLE_LABELS, type AppRole } from "@/lib/permissions";
 
@@ -23,13 +24,13 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
     prisma.user.findMany({ where: { agencyId: a, role: { not: "CARER" } }, orderBy: { name: "asc" } }),
     prisma.keyPerson.findMany({ where: { package: { agencyId: a } }, include: { package: true }, orderBy: { name: "asc" } }),
   ]);
-  const receivers = packages.filter((p) => p.kind === "CARE_RECEIVER");
-  const homes = packages.filter((p) => p.kind === "CARE_HOME");
+  const receivers = packages.filter((p) => HOME_VISIT_KINDS.includes(p.kind));
+  const homes = packages.filter((p) => SETTING_KINDS.includes(p.kind));
 
   const tabs = [
     { href: "/workforce/directory?tab=carers", label: "Carers", count: carers.length },
     { href: "/workforce/directory?tab=receivers", label: "Care receivers", count: receivers.length },
-    { href: "/workforce/directory?tab=homes", label: "Care homes", count: homes.length },
+    { href: "/workforce/directory?tab=homes", label: "Care homes and hospices", count: homes.length },
     { href: "/workforce/directory?tab=coordinators", label: "Coordinators", count: users.length },
     { href: "/workforce/directory?tab=key", label: "Key persons", count: keyPersons.length },
   ];
@@ -76,7 +77,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
           {(tab === "receivers" ? receivers : homes).map((p) => (
             <tr key={p.id}>
               <Td>
-                <Link href={`/workforce/teams/${p.id}`} className={linkClass}>
+                <Link href={packageHref(p)} className={linkClass}>
                   {p.name}
                 </Link>
               </Td>

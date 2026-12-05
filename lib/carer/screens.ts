@@ -1,5 +1,6 @@
 // The Aultrum carer app's screens for a Flowstate carer (Carer API v1).
 // Shapes are checked against the shared contract before they're sent.
+import type { PackageKind } from "@prisma/client";
 import type { z } from "zod";
 
 import { bestCheck, daysUntil, expiryState, STATUTORY } from "@/lib/checks";
@@ -7,6 +8,7 @@ import * as contract from "@/lib/contracts/aultrum-v1";
 import { prisma } from "@/lib/db";
 import { elementScreenUrl, installationFor } from "@/lib/elements";
 import { fullName } from "@/lib/format";
+import { packageLabel, packageType } from "@/lib/package-types";
 
 import type { CarerRef } from "./api";
 
@@ -26,7 +28,7 @@ type ShiftWith = {
   checkInAt: Date | null;
   checkOutAt: Date | null;
   carerSignedAt: Date | null;
-  package: { name: string; kind: string; address: string | null; postcode: string | null; accessInstructions: string | null };
+  package: { name: string; kind: PackageKind; address: string | null; postcode: string | null; accessInstructions: string | null };
   jobRole: { name: string } | null;
 };
 
@@ -38,7 +40,7 @@ function card(s: ShiftWith): z.infer<typeof contract.shiftCard> {
     id: s.id,
     title: s.jobRole?.name ?? "Visit",
     place: s.package.name,
-    detail: [s.package.kind === "CARE_HOME" ? "Care home" : "Home visit", s.jobRole?.name].filter(Boolean).join(" · "),
+    detail: [packageType(s.package.kind).homeVisit ? "Home visit" : packageLabel(s.package.kind), s.jobRole?.name].filter(Boolean).join(" · "),
     startAt: s.startAt.toISOString(),
     endAt: s.endAt.toISOString(),
     day: ukDay(s.startAt),

@@ -13,6 +13,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Sidebar | `docs/spec/navigation.md`, `lib/navigation.ts` | **Done** — Watchboard on its own at the top (D25), Flowstate / Persona / Elements lists, Account pinned |
 | Directory | `/workforce/directory` | **Done** |
 | Onboarding | `/workforce/onboarding`, `/workforce/onboarding/checks` | **Done** — checks and training, ready-to-work gate; Checks and expiry list (D32) |
+| Packages | `/packages`, `/packages/[type]`, `/packages/[type]/[id]`, `lib/package-types.ts`, `lib/package-members.ts` | **Done** (D59) — six types (care homes, domiciliary, hospices, companionship, supported living, live-in), each with its own page; care homes' Residents and hospices' Patients (logistics only), with contacts; demo hospice in the seed |
 | Teams (Packages) | `/workforce/teams`, `/workforce/teams/[id]` | **Done** — logistics only, team with Rapport, key persons, praise links, pairing feedback |
 | Shifts | `/shifts/rotas`, `/open`, `/manage`, `/requests`; `lib/shifts.ts` | **Done** — generate weeks from rotas, explained suggestions, Compliance gate, clash checks |
 | Watchboard | `/watchboard` | **Done** — today's visits, late/missed, open, requests, praise, Layer cards |
@@ -74,6 +75,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 - Pushbots: who pays for texts (Pleasant charges each organisation an allowance), and is it Aultrum's Twilio account for every organisation?
 
 
+- Residents / Patients (D59): add preferred carer gender? Left out on purpose until decided.
 - Persona: how watches notify (`spec/persona.md`).
 - Links: v1 link kinds; can links be forwarded (`spec/links.md`).
 - Account pinned under every list, or Flowstate list only (`spec/navigation.md`).
@@ -89,6 +91,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D59: Packages category — a page per type, Residents (care homes) and Patients (hospices), logistics only |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D58: names under the icon sidebar's icons |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D57: expanded sidebar lists categories folded (icon and name), click to show pages; Expand button at the top of the icon sidebar |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D56: polish pass — one primary button per screen, Remove on hover, charts mark today and not-yet-generated days, tabular numbers, sidebar mark |

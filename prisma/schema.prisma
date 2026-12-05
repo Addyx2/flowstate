@@ -29,9 +29,15 @@ enum CheckKind {
   REFERENCE
 }
 
+/// The type of a Package (D59). CARE_RECEIVER is shown as "Domiciliary".
+/// See lib/package-types.ts for each type's labels and subsets.
 enum PackageKind {
   CARE_RECEIVER
   CARE_HOME
+  HOSPICE
+  COMPANIONSHIP
+  SUPPORTED_LIVING
+  LIVE_IN
 }
 
 enum ShiftStatus {
@@ -245,8 +251,37 @@ model Package {
   signals    Signal[]
   links      Link[]
   invoices   Invoice[]
+  members    PackageMember[]
 
   @@index([agencyId])
+}
+
+/// A resident of a care home or a patient of a hospice (D59). Logistics for
+/// coordinating care only: never health, needs, conditions or medication
+/// (docs/scope.md). Every field here is on the list in lib/package-types.ts.
+model PackageMember {
+  id        String    @id @default(cuid())
+  agencyId  String
+  packageId String
+  package   Package   @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  /// Preferred name or initials, e.g. "Mrs A." — keep it short.
+  name      String
+  /// Room or bed.
+  room      String?
+  /// Unit, floor, wing or ward.
+  unit      String?
+  /// Language to speak with them, if not English.
+  language  String?
+  /// Moved in / admitted.
+  startedOn DateTime? @db.Date
+  /// Moved out / discharged. Set = no longer here.
+  endedOn   DateTime? @db.Date
+  createdAt DateTime  @default(now())
+
+  keyPersons KeyPerson[]
+
+  @@index([agencyId])
+  @@index([packageId])
 }
 
 model TeamMember {
@@ -263,14 +298,17 @@ model TeamMember {
 
 /// Family or friends around a Package. No account; they use praise links.
 model KeyPerson {
-  id           String   @id @default(cuid())
+  id           String         @id @default(cuid())
   packageId    String
-  package      Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  package      Package        @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  /// Set when this is a resident's or patient's own contact (D59).
+  memberId     String?
+  member       PackageMember? @relation(fields: [memberId], references: [id], onDelete: Cascade)
   name         String
   relationship String?
   email        String?
   phone        String?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime       @default(now())
 
   links Link[]
 }

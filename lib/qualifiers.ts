@@ -8,6 +8,7 @@ import { bestCheck, expiryState, STATUTORY } from "./checks";
 import { prisma } from "./db";
 import { fmtRange, fullName } from "./format";
 import { milesBetween } from "./geo";
+import { HOME_VISIT_KINDS } from "./package-types";
 
 export type LayerId = "competence" | "compliance" | "readiness" | "rapport";
 export type Severity = "block" | "warn";
@@ -267,7 +268,7 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
     prisma.jobRole.findMany({ where: { agencyId } }),
     rapportPairs(agencyId, now),
     prisma.shift.findMany({
-      where: { agencyId, startAt: { gte: new Date(now.getTime() - 14 * 86_400_000), lte: now }, status: "COMPLETED", package: { kind: "CARE_RECEIVER" } },
+      where: { agencyId, startAt: { gte: new Date(now.getTime() - 14 * 86_400_000), lte: now }, status: "COMPLETED", package: { kind: { in: HOME_VISIT_KINDS } } },
       select: { packageId: true, carerId: true, package: { select: { name: true } } },
     }),
   ]);

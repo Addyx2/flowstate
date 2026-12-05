@@ -4,6 +4,7 @@
 import { prisma } from "./db";
 import { fullName } from "./format";
 import { geocodePostcodes } from "./geo";
+import { packageLabel } from "./package-types";
 import { carerKey, readImport, type CarerDraft, type ImportIssue, type ImportKind, type PackageDraft, type VisitDraft } from "./import";
 
 export interface ImportPlan {
@@ -72,7 +73,7 @@ export async function plan(agencyId: string, kind: ImportKind, text: string, now
   if (kind === "packages") {
     const rows = read.rows as PackageDraft[];
     const fresh = rows.filter((p) => !ctx.packages.has(p.name.toLowerCase()));
-    return { ...base, toCreate: fresh.length, alreadyHere: rows.length - fresh.length, sample: fresh.slice(0, 5).map((p) => `${p.name} · ${p.kind === "CARE_HOME" ? "care home" : "care receiver"}${p.postcode ? ` · ${p.postcode}` : ""}`) };
+    return { ...base, toCreate: fresh.length, alreadyHere: rows.length - fresh.length, sample: fresh.slice(0, 5).map((p) => `${p.name} · ${packageLabel(p.kind).toLowerCase()}${p.postcode ? ` · ${p.postcode}` : ""}`) };
   }
 
   const rows = read.rows as VisitDraft[];

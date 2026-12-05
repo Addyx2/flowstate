@@ -7,7 +7,7 @@ Carers don't see this: they use the Aultrum carer app (D10).
 
 ## Three lists, side by side
 
-Each category (Workforce, Shifts, Supply, Office, Persona, Elements,
+Each category (Workforce, Packages, Shifts, Supply, Office, Persona, Elements,
 Account) shows its icon; its pages sit under it, indented, without icons (D29).
 
 **Watchboard** stands on its own at the top of the sidebar, above the toggle,
@@ -40,6 +40,8 @@ beside the page (D27).
 | **Workforce** | Onboarding | `/workforce/onboarding` (tabs: New carers; Checks and expiry at `/workforce/onboarding/checks`, D32) | Bring new carers in: application → checks (right to work, DBS, references, training) → ready to work. _Wording not yet confirmed_ |
 | | Directory | `/workforce/directory` | Everyone: carers, care receivers, coordinators, key persons. _Wording not yet confirmed_ |
 | | Teams | `/workforce/teams` | The care team around each **Package**. A Package is a care receiver **or** a care home |
+| **Packages** (D59) | All | `/packages` | Every Package by type, with counts of residents and patients |
+| | Care homes, Domiciliary, Hospices, Companionship, Supported living, Live-in | `/packages/<type>`, one Package at `/packages/<type>/<id>` | The Packages of that type. Care homes have **Residents**, hospices **Patients**: logistics only |
 | **Shifts** | Rotas | `/shifts/rotas` | The weekly rota and repeating patterns. _Wording not yet confirmed_ |
 | | Open | `/shifts/open` | Shifts nobody is booked on yet. _Wording not yet confirmed_ |
 | | Manage | `/shifts/manage` | All shifts: create, change, cancel. _Wording not yet confirmed_ |

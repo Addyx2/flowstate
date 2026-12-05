@@ -5,6 +5,7 @@ import { Badge, Card, Field, inputClass, linkClass, Page, PageHeader, Table, Td 
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fullName } from "@/lib/format";
+import { packageLabel, packageType, PACKAGE_TYPES } from "@/lib/package-types";
 
 import { createPackage } from "../actions";
 
@@ -37,7 +38,7 @@ export default async function TeamsPage() {
                 <span className="block text-xs text-muted">{p.postcode}</span>
               </Td>
               <Td>
-                <Badge tone={p.kind === "CARE_HOME" ? "info" : "muted"}>{p.kind === "CARE_HOME" ? "CARE HOME" : "CARE RECEIVER"}</Badge>
+                <Badge tone={packageType(p.kind).homeVisit ? "muted" : "info"}>{packageLabel(p.kind).toUpperCase()}</Badge>
               </Td>
               <Td>
                 {p.team.length === 0 ? <span className="text-muted">No one yet</span> : p.team.map((m) => fullName(m.carer)).join(", ")}
@@ -52,8 +53,11 @@ export default async function TeamsPage() {
           <ActionForm action={createPackage} submit="Create Package">
             <Field label="Kind">
               <select name="kind" className={inputClass}>
-                <option value="CARE_RECEIVER">Care receiver</option>
-                <option value="CARE_HOME">Care home</option>
+                {PACKAGE_TYPES.map((t) => (
+                  <option key={t.kind} value={t.kind}>
+                    {t.label}
+                  </option>
+                ))}
               </select>
             </Field>
             <Field label="Short name">

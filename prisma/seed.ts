@@ -219,6 +219,44 @@ async function main() {
   for (const c of [0, 2, 4]) signals.push({ kind: "OFFER_ACCEPTED", carerId: carers[c]!.id, packageId: packages[2]!.id, at: new Date(now.getTime() - 3 * DAY) });
   signals.push({ kind: "OFFER_DECLINED", carerId: carers[5]!.id, packageId: packages[1]!.id, at: new Date(now.getTime() - 2 * DAY) });
 
+  // Residents at Oakwood House, and a hospice with its Patients (D59). Names,
+  // rooms and dates only: logistics, never care records.
+  const oakwood = packages[5]!;
+  const residents = [
+    { name: "Mrs F.", room: "3", unit: "Ground floor", startedOn: at(today, -400, "00:00") },
+    { name: "Mr G.", room: "7", unit: "Ground floor", startedOn: at(today, -120, "00:00"), language: "Punjabi" },
+    { name: "Mrs H.", room: "12", unit: "First floor", startedOn: at(today, -45, "00:00") },
+    { name: "Mr J.", room: "15", unit: "First floor", startedOn: at(today, -9, "00:00") },
+  ];
+  for (const r of residents) await prisma.packageMember.create({ data: { ...r, agencyId: agency.id, packageId: oakwood.id } });
+  const g = await prisma.packageMember.findFirst({ where: { packageId: oakwood.id, name: "Mr G." } });
+  await prisma.keyPerson.create({ data: { packageId: oakwood.id, memberId: g!.id, name: "Amrit G.", relationship: "Son", phone: "07700 900123" } });
+
+  const hospice = await prisma.package.create({
+    data: { agencyId: agency.id, kind: "HOSPICE", name: "St Lukes Hospice (demo)", postcode: "S11 7JJ", lat: 53.36, lng: -1.5, address: "S11 7JJ (demo address)", fundingBody: "Hospice trust", hourlyRate: 26 },
+  });
+  packages.push(hospice);
+  await prisma.teamMember.create({ data: { packageId: hospice.id, carerId: carers[0]!.id, primary: true } });
+  await prisma.teamMember.create({ data: { packageId: hospice.id, carerId: carers[4]!.id, primary: false } });
+  const patients = [
+    { name: "Mr K.", room: "Bed 2", unit: "Ward A", startedOn: at(today, -6, "00:00") },
+    { name: "Mrs L.", room: "Bed 5", unit: "Ward A", startedOn: at(today, -2, "00:00"), language: "Polish" },
+    { name: "Mr M.", room: "Room 1", unit: "Ward B", startedOn: at(today, -11, "00:00"), endedOn: at(today, -1, "00:00") },
+  ];
+  for (const p of patients) await prisma.packageMember.create({ data: { ...p, agencyId: agency.id, packageId: hospice.id } });
+  const nights = await prisma.rota.create({ data: { agencyId: agency.id, packageId: hospice.id, name: "Night shifts" } });
+  for (let weekday = 0; weekday < 7; weekday++) {
+    await prisma.rotaLine.create({ data: { rotaId: nights.id, weekday, startTime: "20:00", endTime: "08:00", jobRoleId: senior.id, carerId: carers[weekday % 2 ? 4 : 0]!.id } });
+  }
+  for (let d = 1; d <= 6; d++) {
+    const c = d % 2 ? 4 : 0;
+    const startAt = at(today, d, "20:00");
+    const endAt = at(today, d + 1, "08:00");
+    const open = d === 4 || isBusy(c, startAt, endAt);
+    if (!open) busy.set(c, [...(busy.get(c) ?? []), [startAt.getTime(), endAt.getTime()]]);
+    await prisma.shift.create({ data: { agencyId: agency.id, packageId: hospice.id, carerId: open ? null : carers[c]!.id, jobRoleId: senior.id, startAt, endAt, status: open ? "OPEN" : "BOOKED" } });
+  }
+
   await prisma.signal.createMany({ data: signals.map((s) => ({ ...s, agencyId: agency.id })) });
   console.log(`Seeded ${agency.name}: ${carers.length} carers, ${packages.length} packages, ${signals.length} signals.`);
 }

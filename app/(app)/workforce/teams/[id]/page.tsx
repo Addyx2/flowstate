@@ -8,6 +8,7 @@ import { Badge, Card, Details, Field, inputClass, Label, linkClass, Page, PageHe
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
+import { packageLabel } from "@/lib/package-types";
 import { RAPPORT_LOW, rapportPairs } from "@/lib/qualifiers";
 
 import { addKeyPerson, addTeamMember, recordFeedback, removeTeamMember, setPrimary } from "../../actions";
@@ -37,7 +38,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
   return (
     <Page>
       <PageHeader
-        eyebrow={`WORKFORCE // TEAMS // ${pkg.kind === "CARE_HOME" ? "CARE HOME" : "CARE RECEIVER"}`}
+        eyebrow={`WORKFORCE // TEAMS // ${packageLabel(pkg.kind).toUpperCase()}`}
         title={pkg.name}
         intro={[pkg.address, pkg.fundingBody].filter(Boolean).join(" · ") || undefined}
         actions={

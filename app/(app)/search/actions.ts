@@ -2,6 +2,7 @@
 
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { packageLabel } from "@/lib/package-types";
 
 export interface SearchResult {
   kind: "Carer" | "Package" | "Key person";
@@ -51,7 +52,7 @@ export async function searchAction(query: string): Promise<SearchResult[]> {
       kind: "Package" as const,
       id: p.id,
       title: p.name,
-      subtitle: [p.kind === "CARE_HOME" ? "Care home" : "Care receiver", p.postcode, p.active ? null : "Ended"].filter(Boolean).join(" · "),
+      subtitle: [packageLabel(p.kind), p.postcode, p.active ? null : "Ended"].filter(Boolean).join(" · "),
       href: `/workforce/teams/${p.id}`,
     })),
     ...keyPersons.map((k) => ({

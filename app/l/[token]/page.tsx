@@ -1,5 +1,6 @@
 import { fmtRange } from "@/lib/format";
 import { openLink, postcodeArea } from "@/lib/links";
+import { packageLabel, packageType } from "@/lib/package-types";
 
 import { PraiseForm, ShiftResponseForm } from "./Forms";
 import { prisma } from "@/lib/db";
@@ -59,7 +60,7 @@ export default async function PublicLink({ params }: { params: Promise<{ token: 
           </div>
           <div className="flex justify-between gap-2">
             <dt className="text-muted">Setting</dt>
-            <dd>{s.package.kind === "CARE_HOME" ? "Care home" : "Home visit"}</dd>
+            <dd>{packageType(s.package.kind).homeVisit ? "Home visit" : packageLabel(s.package.kind)}</dd>
           </div>
           <div className="flex justify-between gap-2">
             <dt className="text-muted">Role</dt>

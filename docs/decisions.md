@@ -636,3 +636,25 @@ turned on, which keeps the database awake.
   icon carries its name underneath (Expand, Search, Watchboard, Workforce,
   Shifts, Supply, Office, Persona, Account). The strip widens slightly to
   fit them; the fly-outs and the expanded sidebar (D55, D57) are unchanged.
+
+### D59 — Packages by type, with Residents and Patients (5 Dec 2026)
+- As the founder asked, **Packages** is its own sidebar category, between
+  Workforce and Shifts. Each type has its own page: **Care homes**,
+  **Domiciliary** (care at home, the old "care receiver"), **Hospices**,
+  **Companionship**, **Supported living** and **Live-in**. Each Package opens
+  on one page with its people, team, coming shifts and details. Teams stay
+  where they are (Workforce → Teams) for rapport and key persons.
+- A **care home** holds **Residents**; a **hospice** holds **Patients**. The
+  other types are one person's own Package and hold no subset.
+- A resident or patient has these fields and no others: **preferred name or
+  initials**, **room** (or bed), **unit** (floor or ward), **moved in /
+  admitted**, **moved out / discharged**, **language** if not English, and
+  their own **contacts** (family, next of kin). That is what carers and
+  coordinators need to find and reach them. Short limits stop a field being
+  used as a note. Nothing about health, needs, conditions, medication,
+  mobility, diet, DNACPR or "how they are": those are care records and stay
+  with the provider (`scope.md`). Preferred carer gender is left out on
+  purpose for now; adding it is a new decision.
+- Someone who leaves is marked moved out / discharged, not deleted, and can
+  come back; "Remove" is only for someone added by mistake. Every change is
+  in the audit log.

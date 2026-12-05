@@ -1,4 +1,5 @@
 import { elementsOn } from "./elements-flag";
+import { PACKAGE_TYPES } from "./package-types";
 
 /**
  * Coordinator sidebar. Spec: docs/spec/navigation.md — if this file and the
@@ -47,6 +48,15 @@ const ALL_SECTIONS: NavSection[] = [
       { href: "/workforce/onboarding", label: "Onboarding", purpose: "Bring new carers in: application, checks and ready to work.", built: true },
       { href: "/workforce/directory", label: "Directory", purpose: "Everyone: carers, care receivers, coordinators and key persons.", built: true },
       { href: "/workforce/teams", label: "Teams", purpose: "The care team around each Package: a care receiver or a care home.", built: true },
+    ],
+  },
+  {
+    title: "Packages",
+    group: "flowstate",
+    icon: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
+    items: [
+      { href: "/packages", label: "All", purpose: "Every Package by type: care homes and residents, hospices and patients, care at home and more.", built: true },
+      ...PACKAGE_TYPES.map((t) => ({ href: `/packages/${t.slug}`, label: t.plural, purpose: t.intro, built: true })),
     ],
   },
   {
@@ -151,6 +161,7 @@ export const QUICK_ACTIONS: { label: string; href: string; keywords: string; adm
   { label: "Fill open shifts", href: "/shifts/open", keywords: "cover book assign unfilled" },
   { label: "Qualifiers in full", href: "/watchboard/qualifiers", keywords: "layers competence compliance readiness rapport flags" },
   { label: "Add a shift", href: "/shifts/manage", keywords: "new create visit" },
+  { label: "Add a resident or patient", href: "/packages", keywords: "care home hospice residents patients room ward package" },
   { label: "Generate a week from rotas", href: "/shifts/rotas", keywords: "rota pattern schedule week" },
   { label: "Checks and expiry", href: "/workforce/onboarding/checks", keywords: "compliance dbs right to work training expiring expired renew" },
   { label: "Answer carers' requests", href: "/shifts/requests", keywords: "swap time off holiday leave" },

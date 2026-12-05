@@ -9,6 +9,7 @@ import { reportCheckCompleted } from "@/lib/elements-sync";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { geocodePostcode } from "@/lib/geo";
+import { PACKAGE_KINDS, packageHref } from "@/lib/package-types";
 import { carerPerson, keyPerson, personChanged } from "@/lib/elements-sync";
 
 export interface FormState {
@@ -84,7 +85,7 @@ export async function setCarerStatus(formData: FormData): Promise<void> {
 }
 
 const packageSchema = z.object({
-  kind: z.enum(["CARE_RECEIVER", "CARE_HOME"]),
+  kind: z.enum(PACKAGE_KINDS),
   name: text(60).min(1, "Give the Package a short name"),
   address: optional(200),
   postcode: optional(10),
@@ -101,7 +102,8 @@ export async function createPackage(_prev: FormState, formData: FormData): Promi
   const pkg = await prisma.package.create({ data: { ...parsed.data, agencyId: user.agencyId, lat: coords?.lat, lng: coords?.lng } });
   await recordAudit(user, { action: "package.create", summary: `Created Package ${pkg.name}`, targetType: "Package", targetId: pkg.id });
   refresh();
-  redirect(`/workforce/teams/${pkg.id}`);
+  revalidatePath("/packages", "layout");
+  redirect(packageHref(pkg));
 }
 
 async function ownPackage(agencyId: string, id: string) {
