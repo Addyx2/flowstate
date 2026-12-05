@@ -4,7 +4,7 @@ import { after, test } from "node:test";
 
 import { prisma } from "@/lib/db";
 
-import { addMember, addMemberContact, endMember, MemberError, memberSchema, membersOf, removeMember, updateMember } from "./package-members";
+import { addMember, addMemberContact, endMember, MemberError, memberSchema, membersOf, removeMember, setPackageKind, updateMember } from "./package-members";
 import { HOME_VISIT_KINDS, MEMBER_FIELDS, PACKAGE_TYPES, packageHref, packageTypeBySlug, SETTING_KINDS } from "./package-types";
 
 const skip = !process.env.DATABASE_URL;
@@ -17,7 +17,7 @@ test("every type has its own slug and page, and only care homes and hospices hol
   assert.deepEqual(PACKAGE_TYPES.filter((t) => t.members).map((t) => t.kind).sort(), ["CARE_HOME", "HOSPICE"]);
   assert.equal(packageTypeBySlug("care-homes")?.members?.plural, "Residents");
   assert.equal(packageTypeBySlug("hospices")?.members?.plural, "Patients");
-  assert.equal(packageHref({ id: "x", kind: "HOSPICE" }), "/packages/hospices/x");
+  assert.equal(packageHref({ id: "x" }), "/packages/x");
   assert.equal(HOME_VISIT_KINDS.length + SETTING_KINDS.length, PACKAGE_TYPES.length);
   assert.ok(HOME_VISIT_KINDS.includes("CARE_RECEIVER") && SETTING_KINDS.includes("CARE_HOME"));
 });
@@ -58,10 +58,15 @@ test("patients are added, moved, discharged, brought back and removed, with thei
     await endMember(admin, p.id, null);
     assert.equal((await membersOf(hospice)).current.length, 1);
 
+    // The type is a feature of the Package: it can change, but nobody is lost.
+    await assert.rejects(setPackageKind(admin, hospice.id, "CARE_RECEIVER"), /still here/);
+    assert.equal((await setPackageKind(admin, hospice.id, "CARE_HOME")).kind, "CARE_HOME");
+    await setPackageKind(admin, hospice.id, "HOSPICE");
+
     await removeMember(admin, p.id);
     assert.equal(await prisma.keyPerson.count({ where: { memberId: p.id } }), 0, "their contacts go with them");
     const audit = await prisma.auditEvent.findMany({ where: { agencyId, targetId: hospice.id }, select: { action: true } });
-    for (const a of ["package.member.add", "package.member.update", "package.member.end", "package.member.return", "package.member.remove", "keyperson.add"]) {
+    for (const a of ["package.kind", "package.member.add", "package.member.update", "package.member.end", "package.member.return", "package.member.remove", "keyperson.add"]) {
       assert.ok(audit.some((e) => e.action === a), a);
     }
   } finally {

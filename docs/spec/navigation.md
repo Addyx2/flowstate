@@ -40,8 +40,8 @@ beside the page (D27).
 | **Workforce** | Onboarding | `/workforce/onboarding` (tabs: New carers; Checks and expiry at `/workforce/onboarding/checks`, D32) | Bring new carers in: application → checks (right to work, DBS, references, training) → ready to work. _Wording not yet confirmed_ |
 | | Directory | `/workforce/directory` | Everyone: carers, care receivers, coordinators, key persons. _Wording not yet confirmed_ |
 | | Teams | `/workforce/teams` | The care team around each **Package**. A Package is a care receiver **or** a care home |
-| **Packages** (D59) | All | `/packages` | Every Package by type, with counts of residents and patients |
-| | Care homes, Domiciliary, Hospices, Companionship, Supported living, Live-in | `/packages/<type>`, one Package at `/packages/<type>/<id>` | The Packages of that type. Care homes have **Residents**, hospices **Patients**: logistics only |
+| **Packages** (D59, D60) | All packages | `/packages` (filter `?type=<slug>`, search `?q=`); one Package at `/packages/<id>` | Every Package in one list; its type is a column and can be changed. Care homes have **Residents**, hospices **Patients**: logistics only |
+| | By category | `/packages/categories` | The same Packages grouped by type, with counts |
 | **Shifts** | Rotas | `/shifts/rotas` | The weekly rota and repeating patterns. _Wording not yet confirmed_ |
 | | Open | `/shifts/open` | Shifts nobody is booked on yet. _Wording not yet confirmed_ |
 | | Manage | `/shifts/manage` | All shifts: create, change, cancel. _Wording not yet confirmed_ |

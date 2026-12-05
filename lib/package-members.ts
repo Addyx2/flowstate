@@ -1,6 +1,6 @@
 // Residents and Patients (D59): the people in a care home or hospice Package.
 // Logistics only, see lib/package-types.ts and docs/scope.md.
-import type { Package, PackageMember } from "@prisma/client";
+import type { Package, PackageKind, PackageMember } from "@prisma/client";
 import { z } from "zod";
 
 import { recordAudit, type AuditActor } from "./audit";
@@ -109,4 +109,25 @@ export async function membersOf(pkg: Pick<Package, "id" | "agencyId">) {
   const text = (v: string | null) => v ?? "\uffff";
   all.sort((a, b) => text(a.unit).localeCompare(text(b.unit)) || text(a.room).localeCompare(text(b.room), "en", { numeric: true }) || a.name.localeCompare(b.name));
   return { current: all.filter((m) => !m.endedOn), left: all.filter((m) => m.endedOn) };
+}
+
+/**
+ * Changes a Package's type (D60). A type with Residents or Patients can only
+ * become another such type while anyone is still there, so nobody is lost.
+ */
+export async function setPackageKind(actor: AuditActor, packageId: string, kind: PackageKind): Promise<Package> {
+  const before = await prisma.package.findFirst({ where: { id: packageId, agencyId: actor.agencyId } });
+  if (!before) throw new MemberError("Package not found");
+  if (before.kind === kind) return before;
+  const to = packageType(kind);
+  if (!to.members) {
+    const here = await prisma.packageMember.count({ where: { packageId: before.id, endedOn: null } });
+    if (here) {
+      const from = packageType(before.kind).members!;
+      throw new MemberError(`${here} ${here === 1 ? from.singular.toLowerCase() : from.plural.toLowerCase()} still here: mark them ${from.endedState.toLowerCase()} first`);
+    }
+  }
+  const pkg = await prisma.package.update({ where: { id: before.id }, data: { kind } });
+  await recordAudit(actor, { action: "package.kind", summary: `Changed ${pkg.name} from ${packageType(before.kind).label} to ${to.label}`, targetType: "Package", targetId: pkg.id });
+  return pkg;
 }

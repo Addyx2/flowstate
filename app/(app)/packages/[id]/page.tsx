@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/ActionForm";
 import { Badge, Card, Details, Field, inputClass, Label, linkClass, Page, PageHeader, Table, Td } from "@/components/ui";
@@ -7,9 +7,9 @@ import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtRange, fullName } from "@/lib/format";
 import { membersOf } from "@/lib/package-members";
-import { packageHref, packageType, packageTypeBySlug, type MemberLabels } from "@/lib/package-types";
+import { PACKAGE_TYPES, packageType, type MemberLabels } from "@/lib/package-types";
 
-import { addMemberAction, addMemberContactAction, endMemberAction, removeMemberAction, updateMemberAction } from "../../actions";
+import { addMemberAction, addMemberContactAction, endMemberAction, removeMemberAction, setPackageKindAction, updateMemberAction } from "../actions";
 
 export const metadata = { title: "Package" };
 
@@ -42,9 +42,9 @@ function MemberFields({ labels, member }: { labels: MemberLabels; member?: { nam
   );
 }
 
-export default async function PackageDetailPage({ params, searchParams }: { params: Promise<{ type: string; id: string }>; searchParams: Promise<{ edit?: string }> }) {
+export default async function PackageDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ edit?: string }> }) {
   const user = await requireOffice();
-  const { type: slug, id } = await params;
+  const { id } = await params;
   const pkg = await prisma.package.findFirst({
     where: { id, agencyId: user.agencyId },
     include: {
@@ -56,8 +56,6 @@ export default async function PackageDetailPage({ params, searchParams }: { para
   });
   if (!pkg) notFound();
   const type = packageType(pkg.kind);
-  // An old or mistyped address: send to the right type's page.
-  if (packageTypeBySlug(slug)?.kind !== pkg.kind) redirect(packageHref(pkg));
   const labels = type.members;
   const members = labels ? await membersOf(pkg) : null;
   const editId = (await searchParams).edit;
@@ -66,7 +64,7 @@ export default async function PackageDetailPage({ params, searchParams }: { para
   return (
     <Page>
       <PageHeader
-        eyebrow={`PACKAGES // ${type.plural.toUpperCase()}`}
+        eyebrow={`PACKAGES // ${type.label.toUpperCase()}`}
         title={pkg.name}
         intro={[type.label, pkg.address, pkg.postcode && !pkg.address?.includes(pkg.postcode) ? pkg.postcode : null, pkg.fundingBody].filter(Boolean).join(" · ")}
         actions={
@@ -240,7 +238,18 @@ export default async function PackageDetailPage({ params, searchParams }: { para
             <dl className="space-y-2 text-[14px]">
               <div>
                 <dt className="text-muted">Type</dt>
-                <dd>{type.label}</dd>
+                <dd className="mt-1">
+                  <ActionForm action={setPackageKindAction} submit="Change type" quiet>
+                    <input type="hidden" name="packageId" value={pkg.id} />
+                    <select name="kind" defaultValue={pkg.kind} className={inputClass} aria-label="Type">
+                      {PACKAGE_TYPES.map((t) => (
+                        <option key={t.kind} value={t.kind}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                  </ActionForm>
+                </dd>
               </div>
               {pkg.hourlyRate ? (
                 <div>

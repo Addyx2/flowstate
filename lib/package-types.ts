@@ -1,4 +1,5 @@
-// Package types (D59). Each type has its own page under Packages, and some
+// Package types (D59, D60). The type is a feature of a Package, not where it
+// lives: every Package is in one list, filtered or grouped by type. Some types
 // have a subset of people: a care home's Residents, a hospice's Patients.
 //
 // The subset holds what carers and coordinators need to find and reach the
@@ -23,7 +24,7 @@ export type MemberLabels = {
 
 export type PackageType = {
   kind: PackageKind;
-  /** URL segment: /packages/<slug>. */
+  /** Filter in the list: /packages?type=<slug>. */
   slug: string;
   label: string;
   plural: string;
@@ -105,7 +106,7 @@ const BY_SLUG = new Map(PACKAGE_TYPES.map((t) => [t.slug, t]));
 export const packageType = (kind: PackageKind): PackageType => BY_KIND.get(kind)!;
 export const packageTypeBySlug = (slug: string): PackageType | null => BY_SLUG.get(slug) ?? null;
 export const packageLabel = (kind: PackageKind) => packageType(kind).label;
-export const packageHref = (p: { id: string; kind: PackageKind }) => `/packages/${packageType(p.kind).slug}/${p.id}`;
+export const packageHref = (p: { id: string }) => `/packages/${p.id}`;
 
 /** Types where carers visit someone's own home. */
 export const HOME_VISIT_KINDS: PackageKind[] = PACKAGE_TYPES.filter((t) => t.homeVisit).map((t) => t.kind);
@@ -116,3 +117,9 @@ export const PACKAGE_KINDS = PACKAGE_TYPES.map((t) => t.kind) as [PackageKind, .
 /** The only fields a resident or patient has. Short, so they can't hold a care note. */
 export const MEMBER_FIELDS = ["name", "room", "unit", "language", "startedOn", "endedOn"] as const;
 export const MEMBER_LIMITS = { name: 40, room: 20, unit: 40, language: 30 } as const;
+
+/** The two ways to look at Packages (D60): one list, or grouped by type. */
+export const PACKAGE_VIEWS = [
+  { href: "/packages", label: "All packages" },
+  { href: "/packages/categories", label: "By category" },
+];

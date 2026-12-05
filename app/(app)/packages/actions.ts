@@ -5,7 +5,8 @@ import { z } from "zod";
 
 import type { FormState } from "@/components/ActionForm";
 import { requireOffice } from "@/lib/auth";
-import { addMember, addMemberContact, contactSchema, endMember, MemberError, memberSchema, removeMember, updateMember } from "@/lib/package-members";
+import { PACKAGE_KINDS, packageLabel } from "@/lib/package-types";
+import { addMember, addMemberContact, contactSchema, endMember, MemberError, memberSchema, removeMember, setPackageKind, updateMember } from "@/lib/package-members";
 
 function refresh() {
   revalidatePath("/packages", "layout");
@@ -60,4 +61,16 @@ export async function addMemberContactAction(_prev: FormState, formData: FormDat
   const parsed = contactSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   return run(async () => `${(await addMemberContact(user, String(formData.get("memberId") ?? ""), parsed.data)).name} added.`);
+}
+
+const kindSchema = z.object({ packageId: z.string().min(1), kind: z.enum(PACKAGE_KINDS) });
+
+export async function setPackageKindAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireOffice();
+  const parsed = kindSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "Choose a type" };
+  return run(async () => {
+    const pkg = await setPackageKind(user, parsed.data.packageId, parsed.data.kind);
+    return `Now a ${packageLabel(pkg.kind).toLowerCase()} Package.`;
+  });
 }

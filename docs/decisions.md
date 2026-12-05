@@ -658,3 +658,17 @@ turned on, which keeps the database awake.
 - Someone who leaves is marked moved out / discharged, not deleted, and can
   come back; "Remove" is only for someone added by mistake. Every change is
   in the audit log.
+
+### D60 — One list of Packages; the type is a feature (5 Dec 2026)
+- Supersedes D59's "each type has its own page", as the founder chose. Every
+  Package is in **one list** (`/packages`) with its type as a column, filters
+  by type, and search by name, postcode or funder. **By category**
+  (`/packages/categories`) shows the same Packages grouped by type, with
+  counts of residents and patients; a category opens the list filtered.
+- A Package has one page (`/packages/<id>`). Its **type can be changed** there.
+  A care home or hospice can't become a type without Residents or Patients
+  while anyone is still there; they're marked moved out or discharged first.
+- Packages, with Layers and Persona, are meant to become the base for
+  **discharge coordination**: getting people out of hospital into the right
+  Package quickly. Nothing of that is built yet; see the open question in
+  `status.md`.

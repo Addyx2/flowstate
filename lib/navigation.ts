@@ -1,5 +1,4 @@
 import { elementsOn } from "./elements-flag";
-import { PACKAGE_TYPES } from "./package-types";
 
 /**
  * Coordinator sidebar. Spec: docs/spec/navigation.md — if this file and the
@@ -55,8 +54,8 @@ const ALL_SECTIONS: NavSection[] = [
     group: "flowstate",
     icon: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
     items: [
-      { href: "/packages", label: "All", purpose: "Every Package by type: care homes and residents, hospices and patients, care at home and more.", built: true },
-      ...PACKAGE_TYPES.map((t) => ({ href: `/packages/${t.slug}`, label: t.plural, purpose: t.intro, built: true })),
+      { href: "/packages", label: "All packages", purpose: "Every Package in one list; filter by type, search by name or postcode.", built: true },
+      { href: "/packages/categories", label: "By category", purpose: "The same Packages grouped by type: care homes and residents, hospices and patients, care at home and more.", built: true },
     ],
   },
   {
