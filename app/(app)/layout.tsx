@@ -4,7 +4,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { AssistPanel } from "@/components/assist/AssistPanel";
 import { CommandPalette } from "@/components/CommandPalette";
 import { requireOffice } from "@/lib/auth";
-import { CLOSED_COOKIE, closedSections, startsWide, WIDE_COOKIE } from "@/lib/sidebar";
+import { sectionChoices, SECTIONS_COOKIE, startsWide, WIDE_COOKIE } from "@/lib/sidebar";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireOffice();
@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <AppSidebar
         user={{ name: user.name, role: user.role, agency: user.agency.name }}
         initialWide={startsWide(jar.get(WIDE_COOKIE)?.value)}
-        initialClosed={closedSections(jar.get(CLOSED_COOKIE)?.value)}
+        initialSections={sectionChoices(jar.get(SECTIONS_COOKIE)?.value)}
       />
       <main className="min-w-0 flex-1">{children}</main>
       <CommandPalette role={user.role} />

@@ -621,3 +621,12 @@ turned on, which keeps the database awake.
   reads "No change", never "↑ 0".
 - **Numbers line up:** tabular figures everywhere.
 - The icon sidebar has a proper mark and a bar beside the current section.
+
+### D57 — The wide sidebar lists categories folded (5 Dec 2026)
+- Supersedes D55's "each category's pages fold away by clicking the
+  category", as the founder chose: when the icon sidebar is expanded, it
+  lists every category with its **icon and name, folded**; clicking one
+  shows its pages, clicking again folds it. The category holding the current
+  page opens by itself. Each person's choices are remembered in a cookie.
+- The **Expand** button moves to the top of the icon sidebar, under the
+  mark, where people look for it (⌘\ still works).

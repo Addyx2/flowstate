@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/login/actions";
 import { openCommandPalette } from "@/components/CommandPalette";
 import { groupForPath, NAV_GROUPS, NAVIGATION, type NavGroup, type NavSection } from "@/lib/navigation";
-import { CLOSED_COOKIE, WIDE_COOKIE } from "@/lib/sidebar";
+import { sectionChoicesCookie, sectionOpen, SECTIONS_COOKIE, WIDE_COOKIE, type SectionChoices } from "@/lib/sidebar";
 
 function cn(...classes: (string | false | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -39,32 +39,30 @@ function saveCookie(name: string, value: string) {
   document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; samesite=lax`;
 }
 
-/** Categories whose pages are folded away in the wide sidebar, remembered in a cookie. */
-function useClosedSections(initial: string[]) {
-  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set(initial));
-  const toggle = useCallback((title: string) => {
-    setClosed((prev) => {
-      const next = new Set(prev);
-      if (next.has(title)) next.delete(title);
-      else next.add(title);
-      saveCookie(CLOSED_COOKIE, [...next].join(","));
+/** Which categories someone has opened or folded in the wide sidebar, remembered in a cookie. */
+function useSectionChoices(initial: SectionChoices) {
+  const [choices, setChoices] = useState<SectionChoices>(initial);
+  const toggle = useCallback((title: string, openNow: boolean) => {
+    setChoices((prev) => {
+      const next = { ...prev, [title]: !openNow };
+      saveCookie(SECTIONS_COOKIE, sectionChoicesCookie(next));
       return next;
     });
   }, []);
-  return { closed, toggle };
+  return { choices, toggle };
 }
 
 /** The sidebar's lists, shared by the desktop sidebar and the phone drawer. */
 function SidebarBody({
   user,
   closeButton,
-  closed,
+  choices,
   toggleSection,
 }: {
   user: SidebarUser;
   closeButton?: React.ReactNode;
-  closed: ReadonlySet<string>;
-  toggleSection: (title: string) => void;
+  choices: SectionChoices;
+  toggleSection: (title: string, openNow: boolean) => void;
 }) {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -105,7 +103,7 @@ function SidebarBody({
     ) : (
       // A category carries the icon; its pages sit under it, indented, without
       // one. Clicking the category folds its pages away (as in Pleasant).
-      <CategorySection key={section.title} section={section} open={!closed.has(section.title)} onToggle={() => toggleSection(section.title)} isActive={isActive} />
+      <CategorySection key={section.title} section={section} choices={choices} onToggle={toggleSection} isActive={isActive} />
     );
 
   return (
@@ -171,22 +169,23 @@ function SidebarBody({
 
 function CategorySection({
   section,
-  open,
+  choices,
   onToggle,
   isActive,
 }: {
   section: NavSection;
-  open: boolean;
-  onToggle: () => void;
+  choices: SectionChoices;
+  onToggle: (title: string, openNow: boolean) => void;
   isActive: (href: string) => boolean;
 }) {
   const holdsActive = section.items?.some((i) => isActive(i.href)) ?? false;
+  const open = sectionOpen(choices, section.title, holdsActive);
   const listId = `nav-${section.title.toLowerCase().replace(/\W+/g, "-")}`;
   return (
-    <div className="mt-5">
+    <div className={open ? "mt-4" : "mt-1"}>
       <button
         type="button"
-        onClick={onToggle}
+        onClick={() => onToggle(section.title, open)}
         aria-expanded={open}
         aria-controls={listId}
         className="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-[5px] text-left text-[14px] font-medium text-side-ink transition-colors hover:bg-side-hover"
@@ -320,6 +319,10 @@ function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void 
       >
         F
       </Link>
+      {/* Expand sits at the top, where people look for it. */}
+      <button type="button" onClick={onExpand} aria-label="Expand sidebar" title="Expand sidebar: show names and pages (⌘\)" className={cn(railButton(false), "mb-1")}>
+        <Icon d={EXPAND_ICON} />
+      </button>
       <button type="button" onClick={openCommandPalette} aria-label="Search" title="Search (⌘K)" className={cn(railButton(false), "mb-3")}>
         <Icon d={SEARCH_ICON} />
       </button>
@@ -339,9 +342,6 @@ function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void 
         <span title={`${user.name} · ${user.agency}`} className="mt-3 flex h-8 w-8 items-center justify-center rounded-md bg-side-active text-[13px]">
           {user.name.charAt(0)}
         </span>
-        <button type="button" onClick={onExpand} aria-label="Expand sidebar" title="Expand sidebar (⌘\)" className={cn(railButton(false), "mt-2")}>
-          <Icon d={EXPAND_ICON} />
-        </button>
       </div>
     </>
   );
@@ -354,11 +354,11 @@ const SEARCH_ICON = "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5";
  * The sidebar on laptops and up; on phones and tablets a top bar with search
  * and a menu that opens the same lists in a drawer.
  */
-export function AppSidebar({ user, initialWide, initialClosed }: { user: SidebarUser; initialWide: boolean; initialClosed: string[] }) {
+export function AppSidebar({ user, initialWide, initialSections }: { user: SidebarUser; initialWide: boolean; initialSections: SectionChoices }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [wide, setWide] = useState(initialWide);
-  const { closed, toggle: toggleSection } = useClosedSections(initialClosed);
+  const { choices, toggle: toggleSection } = useSectionChoices(initialSections);
 
   const toggleWide = useCallback(() => {
     setWide((w) => {
@@ -405,7 +405,7 @@ export function AppSidebar({ user, initialWide, initialClosed }: { user: Sidebar
         <nav aria-label="Main" className="sticky top-0 hidden h-screen print:!hidden w-[260px] shrink-0 flex-col overflow-y-auto bg-side px-4 py-7 text-side-ink lg:flex">
           <SidebarBody
             user={user}
-            closed={closed}
+            choices={choices}
             toggleSection={toggleSection}
             closeButton={
               <span className="flex items-center gap-1">
@@ -463,7 +463,7 @@ export function AppSidebar({ user, initialWide, initialClosed }: { user: Sidebar
           >
             <SidebarBody
               user={user}
-              closed={closed}
+              choices={choices}
               toggleSection={toggleSection}
               closeButton={
                 <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-9 w-9 items-center justify-center rounded-lg text-side-muted hover:bg-side-hover hover:text-side-ink">
