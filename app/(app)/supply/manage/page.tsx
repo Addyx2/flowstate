@@ -57,7 +57,7 @@ export default async function SupplyManagePage() {
                 {r.supplyAgency.name} offers <span className="text-ink">{r.workerName}</span>
                 {r.workerContact ? ` · ${r.workerContact}` : ""} · {r.respondedAt ? ago(r.respondedAt) : ""}
               </p>
-              <ActionForm action={book} submit="Book this worker">
+              <ActionForm action={book} submit="Book this worker" quiet>
                 <input type="hidden" name="id" value={r.id} />
                 <label className="flex items-start gap-2 text-[13px] text-ink">
                   <input type="checkbox" name="checks" className="mt-0.5" /> {r.supplyAgency.name} has confirmed {r.workerName}&apos;s DBS and right to work are in date
@@ -80,7 +80,7 @@ export default async function SupplyManagePage() {
                 {r.workerName} from {r.supplyAgency.name}
               </p>
               <div className="flex flex-wrap items-end gap-4">
-                <ActionForm action={hours} submit="Confirm hours" className="flex flex-wrap items-end gap-3 space-y-0">
+                <ActionForm action={hours} submit="Confirm hours" quiet className="flex flex-wrap items-end gap-3 space-y-0">
                   <input type="hidden" name="id" value={r.id} />
                   <Field label="Hours worked">
                     <input name="hours" type="number" step="0.25" min="0" max="24" defaultValue={plannedHours(r)} className={`${inputClass} w-28`} />

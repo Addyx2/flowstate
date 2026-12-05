@@ -35,7 +35,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
           <Field label="To (inclusive)">
             <input type="date" name="to" defaultValue={p.toText} className={inputClass} />
           </Field>
-          <button className={buttonClass}>Show</button>
+          <button className={ghostButtonClass}>Show</button>
           <div className="flex flex-wrap gap-1.5 pb-1">
             {presets().map((x) => (
               <Link key={x.label} href={`?from=${x.from}&to=${x.to}`} className={cn("rounded-full px-3 py-1 text-[13px]", x.from === p.fromText && x.to === p.toText ? "bg-ink text-white" : "bg-subtle text-muted hover:text-ink")}>

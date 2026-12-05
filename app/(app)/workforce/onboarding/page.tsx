@@ -76,7 +76,7 @@ export default async function OnboardingPage() {
                 </ul>
                 <div className="mt-3">
                   <Details summary="Record a check">
-                    <ActionForm action={addCheck} submit="Record">
+                    <ActionForm action={addCheck} submit="Record" quiet>
                       <input type="hidden" name="carerId" value={c.id} />
                       <div className="grid gap-3 sm:grid-cols-2">
                         <Field label="Kind">

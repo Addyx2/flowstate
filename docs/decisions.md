@@ -608,3 +608,16 @@ turned on, which keeps the database awake.
   is drawn the right way first time.
 - Phones and tablets keep the top bar and menu drawer (D28); the drawer uses
   the wide lists with the same folding.
+
+### D56 — Design polish rules (5 Dec 2026)
+- **One black (primary) button per screen.** Buttons repeated on every row
+  or card (e.g. a rota's "This week" / "Next week", "Record", "Book this
+  worker", "Fill by text") are outlined (`quiet`).
+- **Actions appear where they're used:** small repeated actions such as a
+  rota visit's "Remove" show when pointing at or tabbing to that item.
+- **Charts say what's missing:** today is picked out in the accent colour,
+  labels stay on one line, and later days with nothing generated show a
+  dashed placeholder and a legend line instead of blank space. A zero change
+  reads "No change", never "↑ 0".
+- **Numbers line up:** tabular figures everywhere.
+- The icon sidebar has a proper mark and a bar beside the current section.

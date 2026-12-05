@@ -89,6 +89,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D56: polish pass — one primary button per screen, Remove on hover, charts mark today and not-yet-generated days, tabular numbers, sidebar mark |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D55: sidebar folds to icons by default with fly-outs (like Pleasant); expand with ⌘\; categories fold in the wide sidebar |
 | 4 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D54: Gateway and Peak hidden for the pilot (sidebar, pages, carer app, Watchboard, events); same in Pleasant. Pilot to-do lists in Notion (Hybrid Projects) |
 | 4 Dec 2026 | Claude Code (cloud) | — | Every Claude Code session in this log copied to the Aultrum Dev Agents Sessions events log (Notion); Canvas beta labels released to main (PR32, PR33) |

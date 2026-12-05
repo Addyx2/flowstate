@@ -213,7 +213,8 @@ function CategorySection({
 
 const railButton = (active: boolean) =>
   cn(
-    "flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
+    "relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
+    active && "before:absolute before:-left-[15px] before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-side-ink",
     active ? "bg-side-active text-side-ink" : "text-side-ink/70 hover:bg-side-hover hover:text-side-ink",
   );
 
@@ -311,7 +312,12 @@ function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void 
 
   return (
     <>
-      <Link href="/watchboard" aria-label="Flowstate" title="Flowstate" className="mb-5 flex h-10 w-10 items-center justify-center font-serif text-[24px] leading-none">
+      <Link
+        href="/watchboard"
+        aria-label="Flowstate"
+        title="Flowstate"
+        className="mb-5 flex h-9 w-9 items-center justify-center rounded-[10px] bg-side-ink font-serif text-[21px] leading-none text-side shadow-[inset_0_-2px_0_rgba(0,0,0,0.12)] transition-transform hover:scale-105"
+      >
         F
       </Link>
       <button type="button" onClick={openCommandPalette} aria-label="Search" title="Search (⌘K)" className={cn(railButton(false), "mb-3")}>

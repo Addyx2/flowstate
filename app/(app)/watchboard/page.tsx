@@ -60,13 +60,16 @@ export default async function WatchboardPage() {
     const start = from28.getTime() + i * DAY;
     return recent.filter((s) => s.startAt.getTime() >= start && s.startAt.getTime() < start + DAY).length;
   });
-  const dayLabels = [0, 7, 14, 21, 27].map((i) => ({ index: i, text: new Date(from28.getTime() + i * DAY).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) }));
+  const dayLabels = [0, 7, 14, 21, 27].map((i) => ({ index: i, text: i === 27 ? "Today" : new Date(from28.getTime() + i * DAY).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) }));
 
   // This week: booked vs open, per day.
   const weekGroups = DAYS.map((label, i) => {
     const start = monday.getTime() + i * DAY;
     const day = week.filter((s) => s.startAt.getTime() >= start && s.startAt.getTime() < start + DAY);
-    return { label, a: day.filter((s) => s.status !== "OPEN").length, b: day.filter((s) => s.status === "OPEN").length };
+    const isToday = start <= now.getTime() && now.getTime() < start + DAY;
+    // A later day with nothing on it hasn't been generated from the rotas yet.
+    const notYet = start > now.getTime() && day.length === 0;
+    return { label: isToday ? "Today" : label, a: day.filter((s) => s.status !== "OPEN").length, b: day.filter((s) => s.status === "OPEN").length, highlight: isToday, placeholder: notYet };
   });
   const openThisWeek = weekGroups.reduce((n, g) => n + g.b, 0);
   const coveredThisWeek = weekGroups.reduce((n, g) => n + g.a, 0);
@@ -127,10 +130,10 @@ export default async function WatchboardPage() {
       <div className="grid gap-5 lg:grid-cols-[1fr_1.35fr]">
         <Card className="flex flex-col gap-6">
           <div className="flex items-start justify-between gap-3">
-            <Stat value={`${rate}%`} label="Visits started on time, last 28 days" delta={rateDelta === null ? null : `${rateDelta >= 0 ? "↑" : "↓"} ${Math.abs(rateDelta)} pts`} deltaGood={(rateDelta ?? 0) >= 0} />
+            <Stat value={`${rate}%`} label="Visits started on time, last 28 days" delta={rateDelta === null ? null : rateDelta === 0 ? "No change" : `${rateDelta > 0 ? "↑" : "↓"} ${Math.abs(rateDelta)} pts`} deltaGood={(rateDelta ?? 0) >= 0} />
             <span className="rounded-lg border border-line px-2.5 py-1 text-[12px] text-muted">28 days</span>
           </div>
-          <Hairlines values={perDay} labels={dayLabels} />
+          <Hairlines values={perDay} labels={dayLabels} highlight={27} />
           <Legend items={[{ label: "Visits completed per day", tone: "bar" }]} />
         </Card>
 
@@ -151,6 +154,7 @@ export default async function WatchboardPage() {
             items={[
               { label: "Covered", tone: "bar" },
               { label: "Open — needs attention", tone: "attention" },
+              ...(weekGroups.some((g) => g.placeholder) ? [{ label: "Not generated from rotas yet", tone: "placeholder" as const }] : []),
             ]}
           />
         </Card>

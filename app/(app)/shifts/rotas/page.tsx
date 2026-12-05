@@ -46,11 +46,11 @@ export default async function RotasPage() {
                 <p className="-mt-1 font-serif text-[21px]">{r.name}</p>
               </div>
               <div className="flex gap-2">
-                <ActionForm action={generateAction} submit="This week">
+                <ActionForm action={generateAction} submit="This week" quiet>
                   <input type="hidden" name="rotaId" value={r.id} />
                   <input type="hidden" name="week" value="0" />
                 </ActionForm>
-                <ActionForm action={generateAction} submit="Next week">
+                <ActionForm action={generateAction} submit="Next week" quiet>
                   <input type="hidden" name="rotaId" value={r.id} />
                   <input type="hidden" name="week" value="1" />
                 </ActionForm>
@@ -63,14 +63,15 @@ export default async function RotasPage() {
                   {r.lines
                     .filter((l) => l.weekday === i)
                     .map((l) => (
-                      <div key={l.id} className="mt-1 text-xs">
+                      // "Remove" shows only when pointing at (or tabbing to) this visit.
+                      <div key={l.id} className="group mt-1 rounded px-1 -mx-1 text-xs hover:bg-hover">
                         <span className="text-ink">
                           {l.startTime}–{l.endTime}
                         </span>
                         <span className="block text-muted">{l.carer ? fullName(l.carer) : "open"}</span>
                         <form action={removeRotaLineAction}>
                           <input type="hidden" name="lineId" value={l.id} />
-                          <button className="text-[11px] text-faint hover:text-bad">Remove</button>
+                          <button className="text-[11px] text-faint opacity-0 transition-opacity hover:text-bad focus:opacity-100 group-hover:opacity-100">Remove</button>
                         </form>
                       </div>
                     ))}
@@ -79,7 +80,7 @@ export default async function RotasPage() {
             </div>
             <div className="mt-3">
               <Details summary="Add to this rota">
-                <ActionForm action={addRotaLineAction} submit="Add">
+                <ActionForm action={addRotaLineAction} submit="Add" quiet>
                   <input type="hidden" name="rotaId" value={r.id} />
                   <div className="grid gap-3 sm:grid-cols-5">
                     <Field label="Day">

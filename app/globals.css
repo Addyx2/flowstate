@@ -39,6 +39,8 @@
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+  /* Every digit the same width, so times, counts and money line up. */
+  font-variant-numeric: tabular-nums;
 }
 
 /* Section titles inside cards read in sentence case whatever they were written as. */

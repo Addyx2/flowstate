@@ -140,7 +140,7 @@ export default async function PushbotsPage() {
                   ) : null}
                 </p>
                 {first.length ? (
-                  <ActionForm action={startFilling} submit="Fill by text" className="mt-3">
+                  <ActionForm action={startFilling} submit="Fill by text" quiet className="mt-3">
                     <input type="hidden" name="shiftId" value={s.id} />
                   </ActionForm>
                 ) : null}

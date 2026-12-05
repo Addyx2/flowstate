@@ -14,7 +14,18 @@ export function Stat({ value, label, delta, deltaGood = true }: { value: string;
 }
 
 /** Thin vertical bars, one per value, like a hairline histogram. */
-export function Hairlines({ values, labels, height = 150 }: { values: number[]; labels?: { index: number; text: string }[]; height?: number }) {
+export function Hairlines({
+  values,
+  labels,
+  height = 150,
+  highlight,
+}: {
+  values: number[];
+  labels?: { index: number; text: string }[];
+  height?: number;
+  /** One bar to pick out, e.g. today. */
+  highlight?: number;
+}) {
   const max = Math.max(1, ...values);
   const w = 600;
   const step = w / Math.max(1, values.length);
@@ -25,16 +36,24 @@ export function Hairlines({ values, labels, height = 150 }: { values: number[]; 
         <line x1="0" x2={w} y1={height - 0.5} y2={height - 0.5} className="stroke-line" strokeWidth="1" />
         {values.map((v, i) => {
           const h = Math.max(v > 0 ? 3 : 1, (v / max) * (height - 8));
-          return <rect key={i} x={i * step + (step - barW) / 2} y={height - h} width={barW} height={h} className={v > 0 ? "fill-bar" : "fill-bar-soft"} />;
+          return <rect key={i} x={i * step + (step - barW) / 2} y={height - h} width={barW} height={h} className={i === highlight ? "fill-accent" : v > 0 ? "fill-bar" : "fill-bar-soft"} />;
         })}
       </svg>
       {labels ? (
         <div className="relative mt-2 h-4 text-[11px] text-faint">
-          {labels.map((l) => (
-            <span key={l.index} className="absolute -translate-x-1/2" style={{ left: `${((l.index + 0.5) / values.length) * 100}%` }}>
-              {l.text}
-            </span>
-          ))}
+          {labels.map((l) => {
+            // Keep the first and last labels inside the chart, on one line.
+            const edge = l.index === 0 ? "translate-x-0" : l.index === values.length - 1 ? "-translate-x-full" : "-translate-x-1/2";
+            return (
+              <span
+                key={l.index}
+                className={cn("absolute whitespace-nowrap", edge, l.index === highlight && "font-medium text-accent")}
+                style={{ left: l.index === 0 ? "0%" : l.index === values.length - 1 ? "100%" : `${((l.index + 0.5) / values.length) * 100}%` }}
+              >
+                {l.text}
+              </span>
+            );
+          })}
         </div>
       ) : null}
     </div>
@@ -49,7 +68,8 @@ export function PairedBars({
   bTone = "attention",
   height = 170,
 }: {
-  groups: { label: string; a: number; b: number }[];
+  /** `highlight` picks out a group (e.g. today); `placeholder` marks one with nothing set up yet. */
+  groups: { label: string; a: number; b: number; highlight?: boolean; placeholder?: boolean }[];
   aLabel: string;
   bLabel: string;
   bTone?: "attention" | "soft";
@@ -67,29 +87,37 @@ export function PairedBars({
         </div>
         <div className="relative flex flex-1 items-end justify-around border-b border-line" style={{ height }}>
           <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-divider" />
-          {groups.map((g) => (
+          {groups.map((g) =>
+            g.placeholder ? (
+              <div key={g.label} className="flex h-full items-end" title={`${g.label}: not generated from rotas yet`}>
+                <div className="h-[18%] w-8 rounded-t-[3px] border border-b-0 border-dashed border-faint/60" />
+              </div>
+            ) : (
             <div key={g.label} className="flex h-full items-end gap-1">
-              <div className="w-3.5 rounded-t-[3px] bg-bar" style={{ height: `${(g.a / max) * 100}%` }} title={`${g.label}: ${g.a} ${aLabel.toLowerCase()}`} />
+              <div className={cn("w-3.5 rounded-t-[3px]", g.highlight ? "bg-accent" : "bg-bar")} style={{ height: `${(g.a / max) * 100}%` }} title={`${g.label}: ${g.a} ${aLabel.toLowerCase()}`} />
               <div
                 className={cn("w-3.5 rounded-t-[3px]", bTone === "attention" ? "bg-bad/70" : "bg-bar-soft")}
                 style={{ height: `${(g.b / max) * 100}%` }}
                 title={`${g.label}: ${g.b} ${bLabel.toLowerCase()}`}
               />
             </div>
-          ))}
+            ),
+          )}
         </div>
       </div>
       <div className="ml-8 mt-2 flex justify-around text-[11px] text-faint">
         {groups.map((g) => (
-          <span key={g.label}>{g.label}</span>
+          <span key={g.label} className={cn("w-8 text-center", g.highlight && "font-medium text-accent")}>
+            {g.label}
+          </span>
         ))}
       </div>
     </div>
   );
 }
 
-export function Legend({ items }: { items: { label: string; tone: "bar" | "soft" | "attention" }[] }) {
-  const dot = { bar: "bg-bar", soft: "bg-bar-soft", attention: "bg-bad/70" };
+export function Legend({ items }: { items: { label: string; tone: "bar" | "soft" | "attention" | "placeholder" }[] }) {
+  const dot = { bar: "bg-bar", soft: "bg-bar-soft", attention: "bg-bad/70", placeholder: "border border-dashed border-faint" };
   return (
     <div className="flex flex-wrap gap-4 border-t border-divider pt-4 text-[12px] text-muted">
       {items.map((i) => (
