@@ -1,0 +1,37 @@
+# Replaces the demo organisation (Northfield Home Care, admin@flowstate.demo)
+# with fresh demo data. Every other organisation is left alone (RESET_DEMO=1).
+# Needs repository secrets PRODUCTION_DATABASE_URL and/or PREVIEW_DATABASE_URL
+# (Neon's direct, unpooled connection string).
+name: Reset demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which database
+        type: choice
+        options: [production, preview]
+        default: production
+      confirm:
+        description: Type "reset demo" to confirm
+        required: true
+
+jobs:
+  reset:
+    if: inputs.confirm == 'reset demo'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Reset the demo organisation
+        env:
+          DATABASE_URL: ${{ inputs.target == 'production' && secrets.PRODUCTION_DATABASE_URL || secrets.PREVIEW_DATABASE_URL }}
+          RESET_DEMO: "1"
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "Add the ${{ inputs.target }} database secret first."; exit 1; fi
+          npx prisma migrate deploy
+          npx tsx prisma/seed.ts

@@ -23,7 +23,15 @@ async function main() {
     console.log("Database already has data; skipping the demo seed.");
     return;
   }
-  await prisma.agency.deleteMany();
+  if (process.env.RESET_DEMO === "1") {
+    // Replace only the demo organisation (found by its admin's sign-in); every other organisation is left alone.
+    const demo = await prisma.user.findUnique({ where: { email: "admin@flowstate.demo" }, select: { agencyId: true } });
+    if (demo) await prisma.agency.delete({ where: { id: demo.agencyId } });
+    console.log(demo ? "Removed the old demo organisation." : "No demo organisation yet.");
+  } else {
+    if (process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production") throw new Error("Refusing to wipe a production database; use RESET_DEMO=1.");
+    await prisma.agency.deleteMany();
+  }
   const agency = await prisma.agency.create({ data: { name: "Northfield Home Care" } });
   const hash = await bcrypt.hash("flowstate123", 10);
   await prisma.user.createMany({

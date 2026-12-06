@@ -49,6 +49,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 - **Databases:** Neon `flowstate-db` for Production and `flowstate-preview-db`
   for Preview and Development (both free plan, London `lhr1`) — D23. Builds migrate over the direct connection and seed
   demo data only into an empty database (`vercel.json`).
+- **Reset demo:** GitHub → Actions → *Reset demo* → Run workflow (type `reset demo`) replaces only the demo organisation (`admin@flowstate.demo`) with fresh data; other organisations are untouched. Needs repository secrets `PRODUCTION_DATABASE_URL` / `PREVIEW_DATABASE_URL` (Neon direct connection). Locally: `RESET_DEMO=1 npm run db:seed`.
 - **Neon compute:** the free plan's monthly allowance runs out if the database never sleeps. Uptime touches it hourly (D35); the Associate scheduler (every 15 minutes, once `CRON_SECRET` is set) keeps it awake, so move `flowstate-db` to a paid plan before turning that on or when the pilot starts.
 - `ANTHROPIC_API_KEY` on Vercel may be empty: Assist says "isn't set up" until a key is added.
 
@@ -92,6 +93,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Seed can replace only the demo organisation (`RESET_DEMO=1`) and refuses to wipe production; *Reset demo* workflow |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D60: Packages as one list (type is a feature, changeable) plus a By category view |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D59: Packages category — a page per type, Residents (care homes) and Patients (hospices), logistics only |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D58: names under the icon sidebar's icons |
