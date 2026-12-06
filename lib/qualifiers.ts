@@ -428,29 +428,37 @@ export interface ShiftScoreInput {
 }
 
 export interface ShiftScore {
+  /** Used only to choose the band; screens show the light, never the number (D63). */
   score: number;
   band: ReadinessBand;
+  /** What to watch, worst first. */
   reasons: string[];
+  /** What's going well (e.g. good rapport). */
+  good: string[];
 }
 
+/** The traffic light shown for a band (D63): green, orange or red. */
+export const READINESS_LIGHT: Record<ReadinessBand, "green" | "orange" | "red"> = { Ready: "green", Check: "orange", "At risk": "red", Blocked: "red" };
+
 export function scoreShift(i: ShiftScoreInput): ShiftScore {
-  if (i.blockers.length) return { score: 0, band: "Blocked", reasons: i.blockers };
+  if (i.blockers.length) return { score: 0, band: "Blocked", reasons: i.blockers, good: [] };
   let score = 100;
   const reasons: string[] = [];
+  const good: string[] = [];
   const take = (n: number, why: string) => {
     score -= n;
-    reasons.push(`−${n} ${why}`);
+    reasons.push(why);
   };
   if (i.timeOff) take(40, "on approved time off then");
   for (const g of i.trainingGaps) take(25, `no ${g} in date`);
   for (const r of i.readiness) take(20, r);
   if (i.rapport === null) {
     if (!i.onTeam) take(10, "first time at this Package");
-  } else if (i.rapport < RAPPORT_LOW) take(15, `low rapport here (${i.rapport})`);
-  else if (i.rapport >= 70) reasons.push(`good rapport here (${i.rapport})`);
+  } else if (i.rapport < RAPPORT_LOW) take(15, "low rapport here");
+  else if (i.rapport >= 70) good.push("good rapport here");
   if (i.lateRate !== null && i.lateRate > 0.2) take(10, `late to ${Math.round(i.lateRate * 100)}% of recent visits`);
   score = Math.max(0, Math.min(100, score));
-  return { score, band: score >= 80 ? "Ready" : score >= 55 ? "Check" : "At risk", reasons };
+  return { score, band: score >= 80 ? "Ready" : score >= 55 ? "Check" : "At risk", reasons, good };
 }
 
 /** A carer's booked shifts over the next `days`, each with its readiness score. */

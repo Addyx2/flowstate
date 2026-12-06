@@ -13,14 +13,14 @@ after(() => prisma.$disconnect());
 const base = { blockers: [], trainingGaps: [], readiness: [], rapport: 75, onTeam: true, lateRate: 0.05, timeOff: false };
 
 test("a shift's readiness score explains every point it takes off", () => {
-  assert.deepEqual(scoreShift(base), { score: 100, band: "Ready", reasons: ["good rapport here (75)"] });
+  assert.deepEqual(scoreShift(base), { score: 100, band: "Ready", reasons: [], good: ["good rapport here"] });
   const blocked = scoreShift({ ...base, blockers: ["Enhanced DBS expired by then"] });
   assert.equal(blocked.score, 0);
   assert.equal(blocked.band, "Blocked");
   const tired = scoreShift({ ...base, readiness: ["only 8.0 hours' rest before it"], rapport: null, onTeam: false });
   assert.equal(tired.score, 70);
   assert.equal(tired.band, "Check");
-  assert.ok(tired.reasons.every((r) => r.startsWith("−")));
+  assert.deepEqual(tired.reasons, ["only 8.0 hours' rest before it", "first time at this Package"]);
   const risky = scoreShift({ ...base, trainingGaps: ["Medication awareness"], rapport: 20, lateRate: 0.5 });
   assert.equal(risky.score, 50);
   assert.equal(risky.band, "At risk");

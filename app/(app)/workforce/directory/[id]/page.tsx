@@ -10,13 +10,29 @@ import { complianceRows, STATE_LABEL, STATE_TONE } from "@/lib/checks";
 import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
 import { packageHref, packageLabel } from "@/lib/package-types";
-import { carerShiftScores, rapportPairs, type ReadinessBand } from "@/lib/qualifiers";
+import { carerShiftScores, rapportPairs, READINESS_LIGHT, type ReadinessBand } from "@/lib/qualifiers";
 
 import { addCommentAction, closeCaseAction, openCaseAction, removeCommentAction } from "./actions";
 
 export const metadata = { title: "Carer profile" };
 
-const BAND_TONE: Record<ReadinessBand, "ok" | "warn" | "bad"> = { Ready: "ok", Check: "warn", "At risk": "bad", Blocked: "bad" };
+// Readiness is a traffic light with an icon (D63), never a number.
+const LIGHT = {
+  green: { text: "text-ok", bg: "bg-ok-soft", icon: "M20 6 9 17l-5-5" },
+  orange: { text: "text-warn", bg: "bg-warn-soft", icon: "M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" },
+  red: { text: "text-bad", bg: "bg-bad-soft", icon: "M18 6 6 18M6 6l12 12" },
+} as const;
+
+function Light({ band, size = "md" }: { band: ReadinessBand; size?: "md" | "sm" }) {
+  const l = LIGHT[READINESS_LIGHT[band]];
+  return (
+    <span className={cn("inline-flex shrink-0 items-center justify-center rounded-full", l.bg, l.text, size === "md" ? "h-9 w-9" : "h-5 w-5")} title={band} aria-label={band}>
+      <svg viewBox="0 0 24 24" className={size === "md" ? "h-[18px] w-[18px]" : "h-3 w-3"} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d={l.icon} />
+      </svg>
+    </span>
+  );
+}
 const STATUS_TONE = { ACTIVE: "ok", ONBOARDING: "info", INACTIVE: "muted" } as const;
 const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" });
 
@@ -63,10 +79,10 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
   const rapportBy = new Map(pairs.map((p) => [p.packageId, p.rapport.score]));
   const checks = complianceRows([carer], roles, new Map(scores[0] ? [[carer.id, scores[0].shift.startAt]] : []), now);
   const openCases = carer.cases.filter((c) => c.status === "OPEN");
-  const atRisk = scores.filter((s) => s.band === "At risk" || s.band === "Blocked").length;
+  const lights = { green: 0, orange: 0, red: 0 };
+  for (const s of scores) lights[READINESS_LIGHT[s.band]]++;
   // Reasons on every coming shift are said once, above the list.
-  const everywhere = scores.length > 1 ? scores[0]!.reasons.filter((r) => r.startsWith("−") && scores.every((x) => x.reasons.includes(r))) : [];
-  const avg = scores.length ? Math.round(scores.reduce((n, s) => n + s.score, 0) / scores.length) : null;
+  const everywhere = scores.length > 1 ? scores[0]!.reasons.filter((r) => scores.every((x) => x.reasons.includes(r))) : [];
 
   const stat = (value: string, label: string, tone?: string) => (
     <div className="rounded-xl border border-line bg-card px-4 py-3">
@@ -92,7 +108,21 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
       />
 
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {stat(avg === null ? "—" : String(avg), `Readiness, next ${scores.length} shift${scores.length === 1 ? "" : "s"}${atRisk ? ` · ${atRisk} at risk` : ""}`, atRisk ? "text-bad" : undefined)}
+        <div className="rounded-xl border border-line bg-card px-4 py-3">
+          {scores.length ? (
+            <p className="flex items-center gap-3 text-[15px]">
+              {(["green", "orange", "red"] as const).map((k) => (
+                <span key={k} className={cn("flex items-center gap-1.5", lights[k] ? LIGHT[k].text : "text-faint")}>
+                  <Light band={k === "green" ? "Ready" : k === "orange" ? "Check" : "At risk"} size="sm" />
+                  {lights[k]}
+                </span>
+              ))}
+            </p>
+          ) : (
+            <p className="font-serif text-[28px] leading-none">—</p>
+          )}
+          <p className="mt-2 text-[12px] text-muted">Readiness, next {scores.length} shift{scores.length === 1 ? "" : "s"}</p>
+        </div>
         {stat(onTime === null ? "—" : `${onTime}%`, "Visits on time, last 28 days")}
         {stat(`${hoursDone} h`, "Worked, last 28 days")}
         {stat(String(openCases.length), `Open case${openCases.length === 1 ? "" : "s"}`, openCases.length ? "text-warn" : undefined)}
@@ -100,20 +130,15 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
 
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <div className="space-y-5">
-          <Section title="Next shifts" aside="Readiness score from the four Layers">
+          <Section title="Next shifts" aside="Readiness from the four Layers">
             {scores.length === 0 ? <p className="text-[14px] text-muted">Nothing booked in the next two weeks.</p> : null}
             {everywhere.length ? (
-              <p className="mb-2 rounded-lg bg-warn-soft px-3 py-2 text-[13px] text-warn">On every shift: {everywhere.join(" · ")}. Fixing this lifts each score.</p>
+              <p className="mb-2 rounded-lg bg-warn-soft px-3 py-2 text-[13px] text-warn">On every shift: {everywhere.join(" · ")}. Fixing it improves every shift.</p>
             ) : null}
             <ul className="divide-y divide-divider">
-              {scores.map(({ shift: s, score, band, reasons }) => (
+              {scores.map(({ shift: s, band, reasons, good }) => (
                 <li key={s.id} className="flex items-start gap-4 py-3">
-                  <div className="w-12 shrink-0 text-center">
-                    <p className={cn("font-serif text-[26px] leading-none", band === "Ready" ? "text-ok" : band === "Check" ? "text-warn" : "text-bad")}>{score}</p>
-                    <Badge tone={BAND_TONE[band]} raw>
-                      {band}
-                    </Badge>
-                  </div>
+                  <Light band={band} />
                   <div className="min-w-0 flex-1 text-[14px]">
                     <p>
                       {fmtRange(s.startAt, s.endAt)} ·{" "}
@@ -122,7 +147,11 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
                       </Link>
                       {s.jobRole ? <span className="text-muted"> · {s.jobRole.name}</span> : null}
                     </p>
-                    <p className="mt-0.5 text-[13px] text-muted">{reasons.filter((r) => !everywhere.includes(r)).join(" · ") || (everywhere.length ? "Nothing else to watch." : "Nothing to watch.")}</p>
+                    <p className="mt-0.5 text-[13px] text-muted">
+                      <span className={LIGHT[READINESS_LIGHT[band]].text}>{band}</span>
+                      {" · "}
+                      {[...reasons.filter((r) => !everywhere.includes(r)), ...good].join(" · ") || (everywhere.length ? "nothing else to watch" : "nothing to watch")}
+                    </p>
                   </div>
                 </li>
               ))}

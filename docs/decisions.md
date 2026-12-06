@@ -711,3 +711,12 @@ turned on, which keeps the database awake.
   time at the Package, −10 late to over 20% of recent visits. 80+ Ready,
   55+ Check, below that At risk. Rules, not a model: every point taken off
   is shown.
+
+### D63 — Readiness is a traffic light, not a score (6 Dec 2026)
+- Supersedes D62's "Readiness score (0–100)" on screen, as the founder chose:
+  the number was distracting. Each coming shift shows a **green** (Ready),
+  **orange** (Check) or **red** (At risk, or Blocked by a missing check) light
+  with an icon (tick, warning, cross), the band's name and what to watch in
+  words. The profile's summary counts green, orange and red shifts.
+- The same rules choose the light (`scoreShift`, `READINESS_LIGHT` in
+  `lib/qualifiers.ts`); the points behind them stay internal and are never shown.
