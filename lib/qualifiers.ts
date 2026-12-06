@@ -404,3 +404,98 @@ export async function complianceGate(agencyId: string, carerId: string, now = ne
   }
   return null;
 }
+
+// ── Readiness score for each coming shift (D62) ─────────────────────────
+// One number per booked shift, from all four Layers, with its reasons, so a
+// coordinator can see trouble before the day. Rules, not a model: every
+// point taken off says why.
+
+export type ReadinessBand = "Ready" | "Check" | "At risk" | "Blocked";
+
+export interface ShiftScoreInput {
+  /** Compliance: statutory checks missing or expired by the shift's start (blocks). */
+  blockers: string[];
+  /** Competence: training the booked role needs and the carer lacks by then. */
+  trainingGaps: string[];
+  /** Shift Readiness: long shift, overlap, rest, travel, weekly hours. */
+  readiness: string[];
+  /** Rapport with this Package, or null when they've no history there. */
+  rapport: number | null;
+  onTeam: boolean;
+  /** Share of recent visits started late (0–1), or null with too few visits. */
+  lateRate: number | null;
+  timeOff: boolean;
+}
+
+export interface ShiftScore {
+  score: number;
+  band: ReadinessBand;
+  reasons: string[];
+}
+
+export function scoreShift(i: ShiftScoreInput): ShiftScore {
+  if (i.blockers.length) return { score: 0, band: "Blocked", reasons: i.blockers };
+  let score = 100;
+  const reasons: string[] = [];
+  const take = (n: number, why: string) => {
+    score -= n;
+    reasons.push(`−${n} ${why}`);
+  };
+  if (i.timeOff) take(40, "on approved time off then");
+  for (const g of i.trainingGaps) take(25, `no ${g} in date`);
+  for (const r of i.readiness) take(20, r);
+  if (i.rapport === null) {
+    if (!i.onTeam) take(10, "first time at this Package");
+  } else if (i.rapport < RAPPORT_LOW) take(15, `low rapport here (${i.rapport})`);
+  else if (i.rapport >= 70) reasons.push(`good rapport here (${i.rapport})`);
+  if (i.lateRate !== null && i.lateRate > 0.2) take(10, `late to ${Math.round(i.lateRate * 100)}% of recent visits`);
+  score = Math.max(0, Math.min(100, score));
+  return { score, band: score >= 80 ? "Ready" : score >= 55 ? "Check" : "At risk", reasons };
+}
+
+/** A carer's booked shifts over the next `days`, each with its readiness score. */
+export async function carerShiftScores(agencyId: string, carerId: string, now = new Date(), days = LOOKAHEAD_DAYS) {
+  const until = new Date(now.getTime() + days * 86_400_000);
+  const [carer, shifts, roles, pairs, punctuality, timeOff] = await Promise.all([
+    prisma.carer.findFirst({ where: { id: carerId, agencyId }, include: { checks: true } }),
+    prisma.shift.findMany({
+      where: { agencyId, carerId, status: "BOOKED", endAt: { gte: now }, startAt: { lte: until } },
+      include: { package: true, jobRole: true },
+      orderBy: { startAt: "asc" },
+    }),
+    prisma.jobRole.findMany({ where: { agencyId } }),
+    rapportPairs(agencyId, now, { carerId }),
+    prisma.signal.groupBy({ by: ["kind"], where: { agencyId, carerId, kind: { in: ["ON_TIME", "LATE"] }, at: { gte: new Date(now.getTime() - 28 * 86_400_000) } }, _count: true }),
+    prisma.shiftRequest.findMany({ where: { agencyId, carerId, kind: "TIME_OFF", status: "APPROVED", endAt: { gte: now }, startAt: { lte: until } } }),
+  ]);
+  if (!carer) return [];
+  const late = punctuality.find((p) => p.kind === "LATE")?._count ?? 0;
+  const visits = late + (punctuality.find((p) => p.kind === "ON_TIME")?._count ?? 0);
+  const lateRate = visits >= 5 ? late / visits : null;
+  const rapport = new Map(pairs.map((p) => [p.packageId, p]));
+  const roleById = new Map(roles.map((r) => [r.id, r]));
+  const issues = readinessIssues(
+    shifts.map((s) => ({ id: s.id, startAt: s.startAt, endAt: s.endAt, lat: s.package.lat, lng: s.package.lng, label: `${fmtRange(s.startAt, s.endAt)} at ${s.package.name}` })),
+    carer.maxWeeklyHours,
+  );
+  return shifts.map((s) => {
+    const blockers = STATUTORY.filter((k) => ["MISSING", "EXPIRED"].includes(expiryState(bestCheck(carer.checks, k.kind), s.startAt))).map(
+      (k) => `${k.label} ${expiryState(bestCheck(carer.checks, k.kind), s.startAt) === "MISSING" ? "missing" : "expired by then"}`,
+    );
+    const role = s.jobRoleId ? roleById.get(s.jobRoleId) : null;
+    const trainingGaps = (role?.requiredTraining ?? []).filter((t) => ["MISSING", "EXPIRED"].includes(expiryState(bestCheck(carer.checks, "TRAINING", t), s.startAt)));
+    const pair = rapport.get(s.packageId);
+    return {
+      shift: s,
+      ...scoreShift({
+        blockers,
+        trainingGaps,
+        readiness: issues.filter((i) => i.shiftId === s.id).map((i) => i.reason),
+        rapport: pair && pair.stats.visits > 0 ? pair.rapport.score : null,
+        onTeam: pair?.onTeam ?? false,
+        lateRate,
+        timeOff: timeOff.some((t) => t.startAt! < s.endAt && t.endAt! > s.startAt),
+      }),
+    };
+  });
+}

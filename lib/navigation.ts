@@ -45,7 +45,7 @@ const ALL_SECTIONS: NavSection[] = [
     icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
     items: [
       { href: "/workforce/onboarding", label: "Onboarding", purpose: "Bring new carers in: application, checks and ready to work.", built: true },
-      { href: "/workforce/directory", label: "Directory", purpose: "Everyone: carers, care receivers, coordinators and key persons.", built: true },
+      { href: "/workforce/directory", label: "Directory", purpose: "Carers and coordinators; each carer has a full profile.", built: true },
       { href: "/workforce/teams", label: "Teams", purpose: "The care team around each Package: a care receiver or a care home.", built: true },
     ],
   },

@@ -39,7 +39,7 @@ beside the page (D27).
 | Section | Item | Route | Purpose |
 |---|---|---|---|
 | **Workforce** | Onboarding | `/workforce/onboarding` (tabs: New carers; Checks and expiry at `/workforce/onboarding/checks`, D32) | Bring new carers in: application → checks (right to work, DBS, references, training) → ready to work. _Wording not yet confirmed_ |
-| | Directory | `/workforce/directory` | Everyone: carers, care receivers, coordinators, key persons. _Wording not yet confirmed_ |
+| | Directory | `/workforce/directory`; a carer's profile at `/workforce/directory/<id>` | Carers and coordinators (D62). A carer's profile: Packages, training, cases, comments, next shifts with readiness |
 | | Teams | `/workforce/teams` | The care team around each **Package**. A Package is a care receiver **or** a care home |
 | **Packages** (D59, D60) | All packages | `/packages` (filter `?type=<slug>`, search `?q=`); one Package at `/packages/<id>` | Every Package in one list; its type is a column and can be changed. Care homes have **Residents**, hospices **Patients**: logistics only |
 | | By category | `/packages/categories` | The same Packages grouped by type, with counts |

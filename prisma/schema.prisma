@@ -126,6 +126,8 @@ model Agency {
   elementEvents    ElementEvent[]
   invoices         Invoice[]
   notes            Note[]
+  carerCases       CarerCase[]
+  carerComments    CarerComment[]
   supplyAgencies   SupplyAgency[]
   supplyRequests   SupplyRequest[]
   supplierInvoices SupplierInvoice[]
@@ -159,6 +161,8 @@ model User {
   directives  Directive[]
   notes       Note[]
   sharedNotes NoteShare[]
+  carerCasesOpened CarerCase[]
+  carerComments    CarerComment[]
 }
 
 /// A job role the agency staffs, and the training it needs (Competence layer).
@@ -207,6 +211,8 @@ model Carer {
   links     Link[]
   rotaLines RotaLine[]
   offers    ShiftOffer[]
+  cases     CarerCase[]
+  comments  CarerComment[]
 
   @@index([agencyId])
 }
@@ -910,4 +916,59 @@ model NoteShare {
 
   @@id([noteId, userId])
   @@index([userId])
+}
+
+enum CaseKind {
+  SUPERVISION
+  SPOT_CHECK
+  CONCERN
+  COMPLAINT
+  ABSENCE
+  DISCIPLINARY
+  GRIEVANCE
+  OTHER
+}
+
+enum CaseStatus {
+  OPEN
+  CLOSED
+}
+
+/// An HR case on a carer's profile (D62): supervision, a spot check, a
+/// concern, an absence and so on. About the carer's work, never the health
+/// or care of the people they support; absences hold dates, not medical detail.
+model CarerCase {
+  id         String     @id @default(cuid())
+  agencyId   String
+  agency     Agency     @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  carerId    String
+  carer      Carer      @relation(fields: [carerId], references: [id], onDelete: Cascade)
+  kind       CaseKind
+  title      String     @db.VarChar(120)
+  detail     String?    @db.VarChar(2000)
+  status     CaseStatus @default(OPEN)
+  /// When the next step is due (e.g. the next supervision).
+  dueOn      DateTime?  @db.Date
+  outcome    String?    @db.VarChar(500)
+  openedById String?
+  openedBy   User?      @relation(fields: [openedById], references: [id], onDelete: SetNull)
+  openedAt   DateTime   @default(now())
+  closedAt   DateTime?
+
+  @@index([agencyId, carerId])
+}
+
+/// A coordinator's comment on a carer's profile (D62), signed with their account.
+model CarerComment {
+  id        String   @id @default(cuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  carerId   String
+  carer     Carer    @relation(fields: [carerId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String   @db.VarChar(1000)
+  createdAt DateTime @default(now())
+
+  @@index([carerId, createdAt])
 }

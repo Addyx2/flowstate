@@ -28,6 +28,7 @@ const optional = (max = 120) =>
 
 function refresh() {
   for (const p of ["/workforce/directory", "/workforce/onboarding", "/workforce/onboarding/checks", "/workforce/teams", "/watchboard", "/watchboard/qualifiers"]) revalidatePath(p);
+  revalidatePath("/workforce/directory", "layout");
 }
 
 const carerSchema = z.object({

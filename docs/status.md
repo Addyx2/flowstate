@@ -11,7 +11,8 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Foundation | `prisma/`, `lib/auth.ts`, `lib/audit.ts`, `middleware.ts` | **Done** — sessions, roles (Admin, Coordinator, Carer), lockout, audit log; ported from Pleasant |
 | Sign-in with Aultrum ID | `lib/aultrum-id.ts`, `app/api/auth/aultrum/*`, `/.well-known/jwks.json` | **Built; registered in Aultrum ID** (D20, `aultrum-id` branch `claude/flowstate-no-cqc-w3j841`) — live once that's merged and both are deployed |
 | Sidebar | `docs/spec/navigation.md`, `lib/navigation.ts` | **Done** — Watchboard on its own at the top (D25), Flowstate / Persona / Elements lists, Account pinned |
-| Directory | `/workforce/directory` | **Done** |
+| Directory | `/workforce/directory` | **Done** (D62) — carers and coordinators |
+| Carer profile | `/workforce/directory/[id]`, `lib/carer-profile.ts`, `scoreShift` in `lib/qualifiers.ts` | **Done** (D62) — Packages, training and checks, cases, comments (per coordinator), requests, praise; next shifts with a readiness score |
 | Onboarding | `/workforce/onboarding`, `/workforce/onboarding/checks` | **Done** — checks and training, ready-to-work gate; Checks and expiry list (D32) |
 | Packages | `/packages` (list), `/packages/categories`, `/packages/[id]`, `lib/package-types.ts`, `lib/package-members.ts` | **Done** (D59, D60) — one list with type filters and search, a By category view, one page per Package; six types (care homes, domiciliary, hospices, companionship, supported living, live-in), changeable; care homes' Residents and hospices' Patients (logistics only), with contacts; demo hospice in the seed |
 | Teams (Packages) | `/workforce/teams`, `/workforce/teams/[id]` | **Done** — logistics only, team with Rapport, key persons, praise links, pairing feedback |
@@ -94,6 +95,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D62: Directory is carers and coordinators; carer profile with cases, comments, training and next shifts with a readiness score |
 | 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D61: Notepads — coordinators' shared notes (grid page and Watchboard slider) |
 | 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Seed can replace only the demo organisation (`RESET_DEMO=1`) and refuses to wipe production; *Reset demo* workflow |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D60: Packages as one list (type is a feature, changeable) plus a By category view |

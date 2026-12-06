@@ -686,3 +686,28 @@ turned on, which keeps the database awake.
 - Notes are office notes ("ring the council back", "Mark can't do Fridays"),
   never care records: the form says so, and titles and notes are kept short
   (80 and 1,000 characters). See `scope.md`.
+
+### D62 — Directory is people; carers have a full profile (6 Dec 2026)
+- As the founder asked, **Workforce → Directory** lists only **Carers** and
+  **Coordinators**. Care receivers, homes and key persons now live with their
+  Packages (D59, D60).
+- Each carer opens on a **profile** (`/workforce/directory/<id>`): their
+  **Packages** (with Rapport), **training and checks** (record one there),
+  **cases**, **comments**, **requests**, **praise**, details and status, and
+  their **next shifts** for two weeks.
+- **Cases** are HR follow-ups: supervision, spot check, concern, complaint,
+  absence, disciplinary, grievance, other. Open, close with an outcome,
+  reopen; a "next step due" date. About the carer's work only: no health
+  details of the people they support, and absences hold dates and a type,
+  never medical detail (the carer's own health is special-category data).
+- **Comments** are signed with the coordinator's account; only the author
+  removes one. Cases and comments are in the audit log (`carer.case.*`,
+  `carer.comment.*`).
+- **Readiness score** for each coming shift (0–100, `scoreShift` in
+  `lib/qualifiers.ts`): from all four Layers as they'll stand **on the day**
+  (a check that expires before the shift counts). Compliance gaps block (0);
+  then −40 approved time off, −25 per training gap, −20 per Shift Readiness
+  issue (long shift, rest, travel, weekly hours), −15 low Rapport, −10 first
+  time at the Package, −10 late to over 20% of recent visits. 80+ Ready,
+  55+ Check, below that At risk. Rules, not a model: every point taken off
+  is shown.

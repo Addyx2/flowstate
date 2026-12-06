@@ -283,6 +283,25 @@ async function main() {
     });
   }
 
+  // Carer profiles (D62): HR cases and coordinators' comments. About the carer's work only.
+  const daysAgo = (n: number) => new Date(now.getTime() - n * DAY);
+  await prisma.carerCase.createMany({
+    data: [
+      { agencyId: agency.id, carerId: carers[0]!.id, kind: "SUPERVISION", title: "Quarterly supervision", status: "CLOSED", openedById: ada.id, openedAt: daysAgo(40), closedAt: daysAgo(38), outcome: "Going well; next in three months" },
+      { agencyId: agency.id, carerId: carers[0]!.id, kind: "SUPERVISION", title: "Quarterly supervision", openedById: ada.id, openedAt: daysAgo(2), dueOn: at(today, 12, "00:00") },
+      { agencyId: agency.id, carerId: carers[3]!.id, kind: "CONCERN", title: "Late to morning visits", detail: "Late to several 08:00 visits this month. Talk about travel time between visits.", openedById: tom.id, openedAt: daysAgo(6), dueOn: at(today, 3, "00:00") },
+      { agencyId: agency.id, carerId: carers[5]!.id, kind: "ABSENCE", title: "Missed visit without notice", openedById: tom.id, openedAt: daysAgo(9) },
+      { agencyId: agency.id, carerId: carers[2]!.id, kind: "SPOT_CHECK", title: "Observed visit at Oakwood House", status: "CLOSED", openedById: ada.id, openedAt: daysAgo(20), closedAt: daysAgo(19), outcome: "All good" },
+    ],
+  });
+  await prisma.carerComment.createMany({
+    data: [
+      { agencyId: agency.id, carerId: carers[0]!.id, authorId: tom.id, body: "Happy to pick up extra evenings; ask first for Mrs C.", createdAt: daysAgo(3) },
+      { agencyId: agency.id, carerId: carers[3]!.id, authorId: ada.id, body: "Spoke about the mornings. Trying a later first call for two weeks.", createdAt: daysAgo(4) },
+      { agencyId: agency.id, carerId: carers[2]!.id, authorId: tom.id, body: "Oakwood House asked for the same carer again on nights.", createdAt: daysAgo(1) },
+    ],
+  });
+
   await prisma.signal.createMany({ data: signals.map((s) => ({ ...s, agencyId: agency.id })) });
   console.log(`Seeded ${agency.name}: ${carers.length} carers, ${packages.length} packages, ${signals.length} signals.`);
 }
