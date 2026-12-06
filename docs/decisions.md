@@ -672,3 +672,17 @@ turned on, which keeps the database awake.
   **discharge coordination**: getting people out of hospital into the right
   Package quickly. Nothing of that is built yet; see the open question in
   `status.md`.
+
+### D61 — Notepads on the Watchboard (6 Dec 2026)
+- As the founder asked, coordinators can write **notes** and share them with
+  **everyone in the office**, with **chosen coordinators**, or keep them
+  **private**. Notes are yellow panes. The Watchboard shows the most recent
+  in a **slider** (scroll, or the arrows) with **Open all notes**, which goes to
+  **Watchboard → Notepads** (`/watchboard/notepads`): every note in a grid,
+  filtered All / Mine / Shared with me.
+- Only the author edits a note; the author or an admin deletes it. Notes are
+  shared only with office people (admins and coordinators) in the same
+  organisation, never carers. Every change is in the audit log ("Notepads").
+- Notes are office notes ("ring the council back", "Mark can't do Fridays"),
+  never care records: the form says so, and titles and notes are kept short
+  (80 and 1,000 characters). See `scope.md`.

@@ -17,6 +17,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Teams (Packages) | `/workforce/teams`, `/workforce/teams/[id]` | **Done** — logistics only, team with Rapport, key persons, praise links, pairing feedback |
 | Shifts | `/shifts/rotas`, `/open`, `/manage`, `/requests`; `lib/shifts.ts` | **Done** — generate weeks from rotas, explained suggestions, Compliance gate, clash checks |
 | Watchboard | `/watchboard` | **Done** — today's visits, late/missed, open, requests, praise, Layer cards |
+| Notepads | `/watchboard/notepads`, `lib/notes.ts`, `components/notes.tsx` | **Done** (D61) — yellow notes in a grid, shared with everyone, chosen coordinators or private; a slider of recent notes on the Watchboard |
 | Qualifiers | `/watchboard/qualifiers` (Watchboard only, D30), `lib/qualifiers.ts` | **Done** — Competence, Compliance, Shift Readiness, Rapport v0 (D17) |
 | Links | `/account/links`, `/l/[token]`, `lib/links.ts` | **Done** — praise, shift request (agency answers), carer invite (needs Aultrum ID) |
 | Carer API v1 | `app/api/carer/v1/*`, `lib/carer/*` | **Done** — matches the shared contract; Flowstate is an Aultrum app connector (D20) |
@@ -93,6 +94,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D61: Notepads — coordinators' shared notes (grid page and Watchboard slider) |
 | 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Seed can replace only the demo organisation (`RESET_DEMO=1`) and refuses to wipe production; *Reset demo* workflow |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D60: Packages as one list (type is a feature, changeable) plus a By category view |
 | 5 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D59: Packages category — a page per type, Residents (care homes) and Patients (hospices), logistics only |

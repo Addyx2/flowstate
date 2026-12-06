@@ -14,6 +14,7 @@ data standard and an Assured Supplier List — Flowstate is not one.
 | Praise (praise links, Peak) | No | About the carer. Seen only by the carer praised and coordinators (D20). Families are asked not to include health details; Rapport uses only who, where and that praise was given |
 | Peak (recognition, rewards) | No | Anything that pays out money early would be a financial-regulation question instead |
 | Teammates profile, Aultrum ID | No | Staff data. Carers can download their own data |
+| Notepads (coordinators' notes, D61) | **Careful** | Office logistics only ("ring the council", "cover Friday"). How someone receiving care is = care record; the form says so |
 | Teams messages, handover notes (v1.5) | **Careful** | "Running late", "cover needed" = fine. How someone is (meds, falls, mood) = care record |
 | Package | **Depends on content** | Logistics (address, visit times, carers, access instructions) = outside. Care plan, needs, conditions = inside |
 | Residents (care homes), Patients (hospices) | No, while fields stay logistics | Name or initials, room/bed, unit/ward, dates in and out, language, their contacts (D59). Adding anything about health, needs or medication crosses the line |

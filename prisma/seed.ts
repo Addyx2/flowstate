@@ -265,6 +265,24 @@ async function main() {
     await prisma.shift.create({ data: { agencyId: agency.id, packageId: hospice.id, carerId: open ? null : carers[c]!.id, jobRoleId: senior.id, startAt, endAt, status: open ? "OPEN" : "BOOKED" } });
   }
 
+  // Notepads (D61): office notes between coordinators. Never care details.
+  const ada = await prisma.user.findUniqueOrThrow({ where: { email: "admin@flowstate.demo" } });
+  const tom = await prisma.user.findUniqueOrThrow({ where: { email: "coordinator@flowstate.demo" } });
+  const notes = [
+    { author: ada, title: "Council call back", body: "Ring the council brokerage team before 3pm about Mrs C.'s new evening call time.", everyone: true, hoursAgo: 2 },
+    { author: tom, title: "Friday cover", body: "Mark can't do Friday evenings this month. Ask Joy or Liam first.", everyone: true, hoursAgo: 5 },
+    { author: ada, title: "Oakwood rota", body: "Oakwood House want the same two seniors on nights where we can. Check before generating next week.", everyone: false, share: tom, hoursAgo: 26 },
+    { author: tom, title: null, body: "Bank holiday rates go out with Thursday's payroll export.", everyone: true, hoursAgo: 50 },
+    { author: ada, title: "Training day", body: "Moving and handling refresher on the 14th, 10:00 to 13:00. Keep those carers off the morning rota.", everyone: true, hoursAgo: 75 },
+    { author: tom, title: "Supply agencies", body: "Our second supply agency can take weekend nights again from next week.", everyone: true, hoursAgo: 98 },
+  ];
+  for (const n of notes) {
+    const when = new Date(now.getTime() - n.hoursAgo * 3_600_000);
+    await prisma.note.create({
+      data: { agencyId: agency.id, authorId: n.author.id, title: n.title, body: n.body, everyone: n.everyone, createdAt: when, updatedAt: when, shares: n.share ? { create: [{ userId: n.share.id }] } : undefined },
+    });
+  }
+
   await prisma.signal.createMany({ data: signals.map((s) => ({ ...s, agencyId: agency.id })) });
   console.log(`Seeded ${agency.name}: ${carers.length} carers, ${packages.length} packages, ${signals.length} signals.`);
 }

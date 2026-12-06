@@ -12,6 +12,7 @@ export const AUDIT_AREAS = [
   { key: "links", label: "Links and praise", prefixes: ["link", "praise", "signal"] },
   { key: "imports", label: "Imports", prefixes: ["import"] },
   { key: "assist", label: "Assist", prefixes: ["assist"] },
+  { key: "notes", label: "Notepads", prefixes: ["note"] },
   { key: "associate", label: "Associate", prefixes: ["routine", "directive"] },
   { key: "pushbots", label: "Pushbots", prefixes: ["pushbot"] },
   { key: "elements", label: "Elements", prefixes: ["element"] },

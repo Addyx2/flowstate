@@ -30,8 +30,9 @@ beside the page (D27).
 
 | Route | Purpose |
 |---|---|
-| `/watchboard` | The important parts of every feature in one view, including the **Qualifiers as sliding cards** (`spec/persona.md`) |
+| `/watchboard` | The important parts of every feature in one view, including the **Qualifiers as sliding cards** (`spec/persona.md`) and a slider of recent notes (D61) |
 | `/watchboard/qualifiers` | The Qualifiers in full: every Layer's flags and why (D30). Not in the Persona list |
+| `/watchboard/notepads` | **Notepads** (D61): coordinators' notes in a grid, shared with everyone, chosen people or private. The Watchboard shows recent ones in a slider with "Open all notes" |
 
 ### Flowstate
 

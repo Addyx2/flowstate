@@ -27,6 +27,11 @@
   --color-bad-soft: #f6e6e2;
   --color-bar: #3e4651;
   --color-bar-soft: #d9d5cd;
+  /* Notepads (D61): yellow note panes. */
+  --color-note: #fcf1a6;
+  --color-note-edge: #efd96a;
+  --color-note-ink: #3f3510;
+  --color-note-muted: #7a6a24;
 
   --color-side: #121110;
   --color-side-hover: #1d1c1a;

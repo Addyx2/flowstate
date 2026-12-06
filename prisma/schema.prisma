@@ -125,6 +125,7 @@ model Agency {
   elements         ElementInstall[]
   elementEvents    ElementEvent[]
   invoices         Invoice[]
+  notes            Note[]
   supplyAgencies   SupplyAgency[]
   supplyRequests   SupplyRequest[]
   supplierInvoices SupplierInvoice[]
@@ -156,6 +157,8 @@ model User {
   assistChats AssistConversation[]
   routines    Routine[]
   directives  Directive[]
+  notes       Note[]
+  sharedNotes NoteShare[]
 }
 
 /// A job role the agency staffs, and the training it needs (Competence layer).
@@ -877,4 +880,34 @@ model Referral {
   createdAt       DateTime  @default(now())
 
   @@index([agencyId, status])
+}
+
+/// A coordinator's note on the Watchboard's Notepads (D61): written by one
+/// coordinator, shared with everyone in the office or with chosen people.
+/// Office notes only, never care records (docs/scope.md).
+model Note {
+  id        String      @id @default(cuid())
+  agencyId  String
+  agency    Agency      @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title     String?     @db.VarChar(80)
+  body      String      @db.VarChar(1000)
+  /// Shared with everyone in the office; otherwise only the author and `shares`.
+  everyone  Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  shares    NoteShare[]
+
+  @@index([agencyId, updatedAt])
+}
+
+model NoteShare {
+  noteId String
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, userId])
+  @@index([userId])
 }

@@ -9,6 +9,8 @@ import { fmtRange, fmtTime, fullName, hoursBetween, startOfWeek } from "@/lib/fo
 import { computeLayers } from "@/lib/qualifiers";
 import { elementsOn } from "@/lib/elements-flag";
 import { AskAssistButton } from "@/components/assist/AssistPanel";
+import { NoteSlider } from "@/components/notes";
+import { notesFor } from "@/lib/notes";
 
 export const metadata = { title: "Watchboard" };
 export const dynamic = "force-dynamic";
@@ -27,6 +29,7 @@ export default async function WatchboardPage() {
   const monday = startOfWeek(now);
   const from28 = new Date(today.getTime() - 27 * DAY);
   const from56 = new Date(today.getTime() - 55 * DAY);
+  const recentNotes = await notesFor(user, "all", 8);
 
   const firedWatches = await prisma.directive.count({ where: { userId: user.id, kind: "WATCH", status: "TRIGGERED", seenAt: null } });
   const elementWaiting = await prisma.elementEvent.groupBy({ by: ["urgent"], where: { agencyId: user.agencyId, needsAttention: true, resolvedAt: null }, _count: true });
@@ -159,6 +162,8 @@ export default async function WatchboardPage() {
           />
         </Card>
       </div>
+
+      <NoteSlider notes={recentNotes} viewerId={user.id} />
 
       <section className="mt-8">
         <div className="mb-3 flex items-baseline justify-between">
