@@ -5,7 +5,7 @@ import { listChats } from "@/lib/assist-chats";
 import { requireOffice } from "@/lib/auth";
 import { careToday } from "@/lib/care-today";
 import { prisma } from "@/lib/db";
-import { roundsFor } from "@/lib/rounds";
+import { historyFor } from "@/lib/rounds";
 
 import { PersonaHome } from "./PersonaHome";
 
@@ -69,11 +69,12 @@ export default async function PersonaPage() {
     prisma.assistConversation.count({
       where: { userId: user.id, mode: "ASSIST" },
     }),
-    roundsFor(user, now),
+    historyFor(user, {
+      since: new Date(now.getTime() - 7 * 86_400_000),
+      take: 500,
+    }),
   ]);
-  const needYou = rounds.filter(
-    (r) => r.state === "fired" || r.state === "overdue",
-  ).length;
+  const doneThisWeek = rounds.length;
   const h = hourNow();
   const first = user.name.split(" ")[0];
   const greeting = `${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}, ${first}`;
@@ -86,7 +87,7 @@ export default async function PersonaPage() {
         greeting={greeting}
         items={care.items}
         after={
-          <div className="mx-auto mt-6 grid max-w-3xl gap-6 text-[14px] sm:grid-cols-2">
+          <div className="mx-auto mt-6 grid max-w-3xl gap-6 text-[14px] sm:grid-cols-2 lg:hidden">
             <div>
               <p className="mb-2 text-[12px] text-faint">
                 Recent with Associate
@@ -128,7 +129,7 @@ export default async function PersonaPage() {
                   className="text-accent hover:underline"
                 >
                   Rounds
-                  {needYou ? ` · ${needYou} need you` : ""} →
+                  {doneThisWeek ? ` · ${doneThisWeek} this week` : ""} →
                 </Link>
               </li>
               <li>

@@ -7,6 +7,8 @@
 //
 // Watches are directives that say "let me know when…". They're checked on the
 // same schedule with plain rules, not AI: each says exactly why it fired.
+import { hideObjectIds } from "./object-kinds";
+import { logRound } from "./rounds";
 import type { AssistClient } from "./assist";
 import { sendMessage } from "./assist-chats";
 import { recordAudit } from "./audit";
@@ -66,6 +68,7 @@ export async function runRoutine(
     const chat = await sendMessage(owner, null, routine.prompt, client, {
       readOnly: true,
       title: runTitle(routine.name, startedAt),
+      mode: "ASSOCIATE",
     });
     chatId = chat.id;
     report = chat.turns.at(-1)?.text ?? "";
@@ -92,8 +95,22 @@ export async function runRoutine(
     },
   });
 
+  await logRound(owner, {
+    kind: "ROUTINE",
+    title: routine.name,
+    detail: ok
+      ? hideObjectIds(report.trim())
+      : (error ?? "Associate didn't produce a report."),
+    ok,
+    objectKind: routine.objectKind,
+    objectId: routine.objectId,
+    objectLabel: routine.objectLabel,
+    chatId,
+    at: startedAt,
+  });
+
   if (ok && routine.emailResult && owner.email) {
-    const link = await absoluteUrl(`/persona/assist/c/${chatId}`);
+    const link = await absoluteUrl(`/persona/c/${chatId}`);
     await sendEmail({
       to: owner.email,
       subject: `Flowstate Associate: ${routine.name}`,
@@ -312,6 +329,37 @@ export async function checkWatches(now = new Date()): Promise<string[]> {
     });
     if (!count) continue;
     fired.push(w.id);
+    const [wp, wc] = await Promise.all([
+      w.packageId
+        ? prisma.package.findUnique({
+            where: { id: w.packageId },
+            select: { id: true, name: true },
+          })
+        : null,
+      w.carerId
+        ? prisma.carer.findUnique({
+            where: { id: w.carerId },
+            select: { id: true, firstName: true, lastName: true },
+          })
+        : null,
+    ]);
+    await logRound(w.user, {
+      kind: "WATCH",
+      title: w.text
+        .replace(/^Let me know when /, "")
+        .replace(/^./, (m) => m.toUpperCase()),
+      detail: note,
+      ...(wp
+        ? { objectKind: "package", objectId: wp.id, objectLabel: wp.name }
+        : wc
+          ? {
+              objectKind: "carer",
+              objectId: wc.id,
+              objectLabel: `${wc.firstName} ${wc.lastName}`,
+            }
+          : {}),
+      at: now,
+    });
     // Always shown in Flowstate (the Watchboard); the organisation chooses the other channels (D70).
     const link = await absoluteUrl("/persona/associate");
     if (w.user.agency.notifyEmail && w.user.email) {

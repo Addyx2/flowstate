@@ -1,16 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { csvCell, normalizeHeader, parseCsv, parseDate, parseMoney, parseTimeToMinutes, pick, rowToRecord } from "./csv";
+import {
+  csvCell,
+  normalizeHeader,
+  parseCsv,
+  parseDate,
+  parseMoney,
+  parseTimeToMinutes,
+  pick,
+  rowToRecord,
+} from "./csv";
 
 test("parseCsv reads a simple file", () => {
   const { headers, rows } = parseCsv("a,b\n1,2\n3,4");
   assert.deepEqual(headers, ["a", "b"]);
-  assert.deepEqual(rows, [["1", "2"], ["3", "4"]]);
+  assert.deepEqual(rows, [
+    ["1", "2"],
+    ["3", "4"],
+  ]);
 });
 
 test("parseCsv handles quoted fields with commas, quotes and newlines", () => {
-  const { headers, rows } = parseCsv('name,note\n"Doe, Jane","said ""no"""\n"multi\nline",x');
+  const { headers, rows } = parseCsv(
+    'name,note\n"Doe, Jane","said ""no"""\n"multi\nline",x',
+  );
   assert.deepEqual(headers, ["name", "note"]);
   assert.equal(rows[0][0], "Doe, Jane");
   assert.equal(rows[0][1], 'said "no"');
@@ -53,7 +67,11 @@ test("rowToRecord maps each column by its normalised header", () => {
 });
 
 test("pick finds a value under any alias, in priority order", () => {
-  const record = { firstname: "Ada", givenname: "Augusta", lastname: "Lovelace" };
+  const record = {
+    firstname: "Ada",
+    givenname: "Augusta",
+    lastname: "Lovelace",
+  };
   assert.equal(pick(record, ["firstName", "givenName"]), "Ada");
   assert.equal(pick(record, ["givenName", "firstName"]), "Augusta");
   assert.equal(pick(record, ["missing"]), "");
@@ -97,7 +115,7 @@ test("parseTimeToMinutes reads clock times and rejects out-of-range", () => {
 test("csvCell quotes and neutralises formulas", () => {
   assert.equal(csvCell("plain"), "plain");
   assert.equal(csvCell('a,"b"'), '"a,""b"""');
-  assert.equal(csvCell("=HYPERLINK(\"x\")"), "\"'=HYPERLINK(\"\"x\"\")\"");
+  assert.equal(csvCell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
   assert.equal(csvCell("@cmd"), "'@cmd");
   assert.equal(csvCell(-5), "-5");
   assert.equal(csvCell(null), "");

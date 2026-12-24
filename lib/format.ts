@@ -1,11 +1,31 @@
 const TZ = "Europe/London";
 
-export const fmtDay = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: TZ });
-export const fmtDate = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
-export const fmtTime = (d: Date) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
-export const fmtRange = (a: Date, b: Date) => `${fmtDay(a)} ${fmtTime(a)}–${fmtTime(b)}`;
-export const hoursBetween = (a: Date, b: Date) => Math.max(0, (b.getTime() - a.getTime()) / 3_600_000);
-export const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`.trim();
+export const fmtDay = (d: Date) =>
+  d.toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: TZ,
+  });
+export const fmtDate = (d: Date) =>
+  d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: TZ,
+  });
+export const fmtTime = (d: Date) =>
+  d.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: TZ,
+  });
+export const fmtRange = (a: Date, b: Date) =>
+  `${fmtDay(a)} ${fmtTime(a)}–${fmtTime(b)}`;
+export const hoursBetween = (a: Date, b: Date) =>
+  Math.max(0, (b.getTime() - a.getTime()) / 3_600_000);
+export const fullName = (p: { firstName: string; lastName: string }) =>
+  `${p.firstName} ${p.lastName}`.trim();
 
 export function ago(d: Date, now = new Date()): string {
   const days = Math.floor((now.getTime() - d.getTime()) / 86_400_000);

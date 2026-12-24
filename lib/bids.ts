@@ -22,7 +22,8 @@ export const SLOTS = {
   BED: { label: "Bed", from: 19, to: 22 },
 } as const;
 export type Slot = keyof typeof SLOTS;
-export const isSlot = (v: unknown): v is Slot => typeof v === "string" && Object.hasOwn(SLOTS, v);
+export const isSlot = (v: unknown): v is Slot =>
+  typeof v === "string" && Object.hasOwn(SLOTS, v);
 
 export interface CarerFacts {
   id: string;
@@ -61,10 +62,17 @@ export interface SlotResult {
 export type Verdict = "attainable" | "partly" | "not yet";
 
 /** Whether there's a free gap of `minutes` between `from` and `to`, given busy times. */
-export function hasGap(busy: { startAt: Date; endAt: Date }[], from: Date, to: Date, minutes: number): boolean {
+export function hasGap(
+  busy: { startAt: Date; endAt: Date }[],
+  from: Date,
+  to: Date,
+  minutes: number,
+): boolean {
   const need = minutes * 60_000;
   let cursor = from.getTime();
-  const inside = busy.filter((b) => b.endAt > from && b.startAt < to).sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+  const inside = busy
+    .filter((b) => b.endAt > from && b.startAt < to)
+    .sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
   for (const b of inside) {
     if (b.startAt.getTime() - cursor >= need) return true;
     cursor = Math.max(cursor, b.endAt.getTime());
@@ -73,7 +81,10 @@ export function hasGap(busy: { startAt: Date; endAt: Date }[], from: Date, to: D
 }
 
 /** Each slot's carers, and the overall verdict. Pure. */
-export function attainability(needs: ReferralNeeds, carers: CarerFacts[]): { slots: SlotResult[]; verdict: Verdict; located: boolean } {
+export function attainability(
+  needs: ReferralNeeds,
+  carers: CarerFacts[],
+): { slots: SlotResult[]; verdict: Verdict; located: boolean } {
   const located = needs.lat !== null && needs.lng !== null;
   const slots = needs.slots.map((slot): SlotResult => {
     const w = SLOTS[slot];
@@ -87,36 +98,75 @@ export function attainability(needs: ReferralNeeds, carers: CarerFacts[]): { slo
       }
       const miles = located ? milesBetween(c, needs) : null;
       if (miles === null) {
-        excluded.push({ name: c.name, reason: located ? "their location isn't known" : "the referral's area isn't known" });
+        excluded.push({
+          name: c.name,
+          reason: located
+            ? "their location isn't known"
+            : "the referral's area isn't known",
+        });
         continue;
       }
       if (miles > MAX_MILES) {
-        excluded.push({ name: c.name, reason: `${miles.toFixed(1)} miles away` });
+        excluded.push({
+          name: c.name,
+          reason: `${miles.toFixed(1)} miles away`,
+        });
         continue;
       }
       // Hours: this slot's visits for the week (one carer per slot), on top of what they have.
-      if (c.weekMinutes + DAYS * needs.minutesPerVisit > c.maxWeeklyHours * 60) {
-        excluded.push({ name: c.name, reason: `would go over ${c.maxWeeklyHours} hours that week` });
+      if (
+        c.weekMinutes + DAYS * needs.minutesPerVisit >
+        c.maxWeeklyHours * 60
+      ) {
+        excluded.push({
+          name: c.name,
+          reason: `would go over ${c.maxWeeklyHours} hours that week`,
+        });
         continue;
       }
-      const freeDays = needs.days.filter((d) => hasGap(c.busy, new Date(d.getTime() + w.from * 3_600_000), new Date(d.getTime() + w.to * 3_600_000), needs.minutesPerVisit)).length;
+      const freeDays = needs.days.filter((d) =>
+        hasGap(
+          c.busy,
+          new Date(d.getTime() + w.from * 3_600_000),
+          new Date(d.getTime() + w.to * 3_600_000),
+          needs.minutesPerVisit,
+        ),
+      ).length;
       const m = Math.round(miles * 10) / 10;
-      if (freeDays === needs.days.length) everyDay.push({ id: c.id, name: c.name, miles: m });
-      else if (freeDays > 0) someDays.push({ id: c.id, name: c.name, miles: m, freeDays });
-      else excluded.push({ name: c.name, reason: `already booked every ${w.label.toLowerCase()} that week` });
+      if (freeDays === needs.days.length)
+        everyDay.push({ id: c.id, name: c.name, miles: m });
+      else if (freeDays > 0)
+        someDays.push({ id: c.id, name: c.name, miles: m, freeDays });
+      else
+        excluded.push({
+          name: c.name,
+          reason: `already booked every ${w.label.toLowerCase()} that week`,
+        });
     }
     everyDay.sort((a, b) => a.miles - b.miles);
     someDays.sort((a, b) => b.freeDays - a.freeDays || a.miles - b.miles);
-    const verdict = everyDay.length >= needs.carersPerVisit ? "covered" : everyDay.length + someDays.length > 0 ? "partly" : "none";
+    const verdict =
+      everyDay.length >= needs.carersPerVisit
+        ? "covered"
+        : everyDay.length + someDays.length > 0
+          ? "partly"
+          : "none";
     return { slot, everyDay, someDays, excluded, verdict };
   });
-  const verdict: Verdict = slots.length && slots.every((s) => s.verdict === "covered") ? "attainable" : slots.some((s) => s.verdict !== "none") ? "partly" : "not yet";
+  const verdict: Verdict =
+    slots.length && slots.every((s) => s.verdict === "covered")
+      ? "attainable"
+      : slots.some((s) => s.verdict !== "none")
+        ? "partly"
+        : "not yet";
   return { slots, verdict, located };
 }
 
 /** The seven UK days from a start date. */
 export function firstWeek(startDate: Date): Date[] {
-  const ymd = startDate.toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+  const ymd = startDate.toLocaleDateString("en-CA", {
+    timeZone: "Europe/London",
+  });
   return Array.from({ length: DAYS }, (_, i) => {
     const d = new Date(`${ymd}T12:00:00Z`);
     d.setUTCDate(d.getUTCDate() + i);
@@ -125,17 +175,41 @@ export function firstWeek(startDate: Date): Date[] {
 }
 
 /** Loads the facts and checks one referral. */
-export async function assess(agencyId: string, r: { lat: number | null; lng: number | null; slots: string[]; minutesPerVisit: number; carersPerVisit: number; startDate: Date }) {
+export async function assess(
+  agencyId: string,
+  r: {
+    lat: number | null;
+    lng: number | null;
+    slots: string[];
+    minutesPerVisit: number;
+    carersPerVisit: number;
+    startDate: Date;
+  },
+) {
   const days = firstWeek(r.startDate);
   const from = days[0]!;
   const to = new Date(days[DAYS - 1]!.getTime() + 86_400_000);
-  const carers = await prisma.carer.findMany({ where: { agencyId, status: "ACTIVE" }, include: { checks: true } });
-  const shifts = await prisma.shift.findMany({ where: { agencyId, status: "BOOKED", carerId: { in: carers.map((c) => c.id) }, startAt: { lt: to }, endAt: { gt: from } }, select: { carerId: true, startAt: true, endAt: true, breakMins: true } });
+  const carers = await prisma.carer.findMany({
+    where: { agencyId, status: "ACTIVE" },
+    include: { checks: true },
+  });
+  const shifts = await prisma.shift.findMany({
+    where: {
+      agencyId,
+      status: "BOOKED",
+      carerId: { in: carers.map((c) => c.id) },
+      startAt: { lt: to },
+      endAt: { gt: from },
+    },
+    select: { carerId: true, startAt: true, endAt: true, breakMins: true },
+  });
   const facts: CarerFacts[] = carers.map((c) => {
     const mine = shifts.filter((s) => s.carerId === c.id);
     const blockers = STATUTORY.flatMap((s) => {
       const state = expiryState(bestCheck(c.checks, s.kind), r.startDate);
-      return state === "EXPIRED" || state === "MISSING" ? [`${s.label} ${state.toLowerCase()} by the start date`] : [];
+      return state === "EXPIRED" || state === "MISSING"
+        ? [`${s.label} ${state.toLowerCase()} by the start date`]
+        : [];
     });
     return {
       id: c.id,
@@ -145,8 +219,27 @@ export async function assess(agencyId: string, r: { lat: number | null; lng: num
       maxWeeklyHours: c.maxWeeklyHours,
       blockers,
       busy: mine,
-      weekMinutes: mine.reduce((n, s) => n + Math.max(0, Math.round((s.endAt.getTime() - s.startAt.getTime()) / 60_000) - s.breakMins), 0),
+      weekMinutes: mine.reduce(
+        (n, s) =>
+          n +
+          Math.max(
+            0,
+            Math.round((s.endAt.getTime() - s.startAt.getTime()) / 60_000) -
+              s.breakMins,
+          ),
+        0,
+      ),
     };
   });
-  return attainability({ lat: r.lat, lng: r.lng, slots: r.slots.filter(isSlot), minutesPerVisit: r.minutesPerVisit, carersPerVisit: r.carersPerVisit, days }, facts);
+  return attainability(
+    {
+      lat: r.lat,
+      lng: r.lng,
+      slots: r.slots.filter(isSlot),
+      minutesPerVisit: r.minutesPerVisit,
+      carersPerVisit: r.carersPerVisit,
+      days,
+    },
+    facts,
+  );
 }

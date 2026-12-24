@@ -7,10 +7,18 @@ export const AUDIT_AREAS = [
   { key: "signin", label: "Sign-in", prefixes: ["auth"] },
   { key: "organisation", label: "Organisation", prefixes: ["user", "agency"] },
   { key: "carers", label: "Carers", prefixes: ["carer", "check"] },
-  { key: "packages", label: "Packages and teams", prefixes: ["package", "team", "keyperson"] },
+  {
+    key: "packages",
+    label: "Packages and teams",
+    prefixes: ["package", "team", "keyperson"],
+  },
   { key: "shifts", label: "Shifts", prefixes: ["shift", "rota", "request"] },
   { key: "cases", label: "Cases", prefixes: ["case"] },
-  { key: "links", label: "Links and praise", prefixes: ["link", "praise", "signal"] },
+  {
+    key: "links",
+    label: "Links and praise",
+    prefixes: ["link", "praise", "signal"],
+  },
   { key: "imports", label: "Imports", prefixes: ["import"] },
   { key: "assist", label: "Assist", prefixes: ["assist"] },
   { key: "notes", label: "Notepads", prefixes: ["note"] },
@@ -31,7 +39,10 @@ export function isAuditArea(value: unknown): value is AuditArea {
 
 export function areaOf(action: string): string {
   const prefix = action.split(".")[0];
-  return AUDIT_AREAS.find((a) => (a.prefixes as readonly string[]).includes(prefix))?.label ?? prefix;
+  return (
+    AUDIT_AREAS.find((a) => (a.prefixes as readonly string[]).includes(prefix))
+      ?.label ?? prefix
+  );
 }
 
 /** Prisma filter for an area's actions. */
@@ -42,7 +53,15 @@ export function areaWhere(area: AuditArea | null) {
 }
 
 /** Changes an admin should notice when skimming: who can sign in, and how. */
-const SENSITIVE = new Set(["auth.locked", "user.role", "user.deactivate", "user.reactivate", "user.password_link", "agency.two_step", "settings.audit_export"]);
+const SENSITIVE = new Set([
+  "auth.locked",
+  "user.role",
+  "user.deactivate",
+  "user.reactivate",
+  "user.password_link",
+  "agency.two_step",
+  "settings.audit_export",
+]);
 
 export function isSensitive(action: string): boolean {
   return SENSITIVE.has(action);
@@ -60,9 +79,29 @@ export interface AuditRow {
 
 /** The trail as CSV. Cells are made safe to open in a spreadsheet (no formulas). */
 export function auditCsv(rows: AuditRow[]): string {
-  const header = ["timestamp", "who", "area", "action", "what_happened", "target_type", "target_id", "ip"];
+  const header = [
+    "timestamp",
+    "who",
+    "area",
+    "action",
+    "what_happened",
+    "target_type",
+    "target_id",
+    "ip",
+  ];
   const lines = rows.map((e) =>
-    [e.createdAt.toISOString(), e.actorEmail ?? "System", areaOf(e.action), e.action, e.summary, e.targetType, e.targetId, e.ip].map(csvCell).join(","),
+    [
+      e.createdAt.toISOString(),
+      e.actorEmail ?? "System",
+      areaOf(e.action),
+      e.action,
+      e.summary,
+      e.targetType,
+      e.targetId,
+      e.ip,
+    ]
+      .map(csvCell)
+      .join(","),
   );
   return [header.join(","), ...lines].join("\r\n") + "\r\n";
 }

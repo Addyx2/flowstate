@@ -7,12 +7,22 @@ import { CATEGORIES, INTEGRATIONS } from "./catalog";
 
 test("parseFeed keeps well-formed GOV.UK events for known nations only", () => {
   const feed = {
-    "england-and-wales": { events: [{ date: "2026-12-25", title: "Christmas Day" }, { date: "25/12/2026", title: "Bad" }, { title: "No date" }] },
+    "england-and-wales": {
+      events: [
+        { date: "2026-12-25", title: "Christmas Day" },
+        { date: "25/12/2026", title: "Bad" },
+        { title: "No date" },
+      ],
+    },
     scotland: { events: [{ date: "2026-11-30", title: "St Andrew’s Day" }] },
     atlantis: { events: [{ date: "2026-01-01", title: "Nope" }] },
   };
   assert.deepEqual(parseFeed(feed), [
-    { division: "england-and-wales", date: "2026-12-25", title: "Christmas Day" },
+    {
+      division: "england-and-wales",
+      date: "2026-12-25",
+      title: "Christmas Day",
+    },
     { division: "scotland", date: "2026-11-30", title: "St Andrew’s Day" },
   ]);
   assert.deepEqual(parseFeed(null), []);
@@ -36,12 +46,29 @@ test("the catalog never claims a connection that doesn't exist", () => {
   const categories = new Set(CATEGORIES.map((c) => c.id));
   for (const i of INTEGRATIONS) {
     assert.ok(categories.has(i.category), `${i.key} has a known category`);
-    if (i.availability === "file") assert.ok(IMPORT_KINDS.some((k) => k.kind === i.importKind), `${i.key} names a real import`);
+    if (i.availability === "file")
+      assert.ok(
+        IMPORT_KINDS.some((k) => k.kind === i.importKind),
+        `${i.key} names a real import`,
+      );
   }
   // Care-records systems are by file until a real API connection is built.
-  assert.ok(INTEGRATIONS.filter((i) => i.category === "care-records").every((i) => i.availability !== "live"));
+  assert.ok(
+    INTEGRATIONS.filter((i) => i.category === "care-records").every(
+      (i) => i.availability !== "live",
+    ),
+  );
   assert.deepEqual(
-    INTEGRATIONS.filter((i) => i.availability === "live").map((i) => i.key).sort(),
-    ["aultrum-id", "bank-holidays", "carer-app", "gateway", "peak", "postcodes"],
+    INTEGRATIONS.filter((i) => i.availability === "live")
+      .map((i) => i.key)
+      .sort(),
+    [
+      "aultrum-id",
+      "bank-holidays",
+      "carer-app",
+      "gateway",
+      "peak",
+      "postcodes",
+    ],
   );
 });

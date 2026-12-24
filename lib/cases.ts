@@ -17,7 +17,14 @@ import { fmtRange, fullName } from "./format";
  * provider can change; they never claim to meet a regulation.
  */
 
-export { caseRef, CATEGORY, SEVERITY, STAGE, STAGES, STEPS } from "./case-kinds";
+export {
+  caseRef,
+  CATEGORY,
+  SEVERITY,
+  STAGE,
+  STAGES,
+  STEPS,
+} from "./case-kinds";
 import { caseRef, CATEGORY, SEVERITY, STAGE, STEPS } from "./case-kinds";
 
 type Actor = { id: string; agencyId: string; email: string };
@@ -35,7 +42,6 @@ export interface NewCase {
   careRecordRef?: string | null;
   dueOn?: Date | null;
 }
-
 
 /** Opens a Case with its starting steps. Links are checked against the organisation. */
 export async function openCase(actor: Actor, input: NewCase) {

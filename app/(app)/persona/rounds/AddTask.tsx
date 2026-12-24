@@ -14,7 +14,7 @@ export function AddTask() {
   const [objects, setObjects] = useState<ObjectRef[]>([]);
   const o = objects.at(-1);
   return (
-    <ActionForm action={addTask} submit="Add to Rounds">
+    <ActionForm action={addTask} submit="Add task">
       <input
         name="title"
         required

@@ -137,13 +137,14 @@ export function Workspace({
       }
     : null;
   return (
-    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="order-2 lg:order-1">
+    <div className="grid gap-6">
+      {/* On laptops the Persona side panel lists the chats (D74). */}
+      <aside className="order-2 lg:hidden">
         <ChatList chats={chats} current={current?.id ?? null} where={where} />
       </aside>
 
       <section
-        className="order-1 flex min-h-[60vh] min-w-0 flex-col lg:order-2"
+        className="order-1 flex min-h-[60vh] min-w-0 flex-col"
         aria-label={current?.title ?? "New chat"}
       >
         {current ? (
@@ -210,7 +211,12 @@ export function Workspace({
         </div>
         <div className="sticky bottom-0 mt-6 bg-canvas py-3">
           {mode === "ASSOCIATE" ? (
-            <AssociateComposer onSend={chat.send} busy={chat.busy} compact />
+            <AssociateComposer
+              onSend={chat.send}
+              busy={chat.busy}
+              placeholder="Ask Associate, or pick what to work on…"
+              compact
+            />
           ) : (
             <Composer onSend={chat.send} busy={chat.busy} />
           )}

@@ -43,17 +43,27 @@ export const PACKAGE_TYPES: PackageType[] = [
     slug: "care-homes",
     label: "Care home",
     plural: "Care homes",
-    intro: "Homes you staff: their units and their Residents, the team and the shifts.",
+    intro:
+      "Homes you staff: their units and their Residents, the team and the shifts.",
     nameHint: "e.g. Oakwood House",
     homeVisit: false,
-    members: { singular: "Resident", plural: "Residents", room: "Room", unit: "Unit or floor", started: "Moved in", ended: "Moved out", endedState: "Moved out" },
+    members: {
+      singular: "Resident",
+      plural: "Residents",
+      room: "Room",
+      unit: "Unit or floor",
+      started: "Moved in",
+      ended: "Moved out",
+      endedState: "Moved out",
+    },
   },
   {
     kind: "CARE_RECEIVER",
     slug: "domiciliary",
     label: "Domiciliary",
     plural: "Domiciliary",
-    intro: "Care at home: one Package for each person you visit, with their visit times and team.",
+    intro:
+      "Care at home: one Package for each person you visit, with their visit times and team.",
     nameHint: "e.g. Mrs A.",
     homeVisit: true,
     members: null,
@@ -63,10 +73,19 @@ export const PACKAGE_TYPES: PackageType[] = [
     slug: "hospices",
     label: "Hospice",
     plural: "Hospices",
-    intro: "Hospices you staff: their wards and their Patients, the team and the shifts.",
+    intro:
+      "Hospices you staff: their wards and their Patients, the team and the shifts.",
     nameHint: "e.g. St Anne's Hospice",
     homeVisit: false,
-    members: { singular: "Patient", plural: "Patients", room: "Room or bed", unit: "Ward", started: "Admitted", ended: "Discharged", endedState: "Discharged" },
+    members: {
+      singular: "Patient",
+      plural: "Patients",
+      room: "Room or bed",
+      unit: "Ward",
+      started: "Admitted",
+      ended: "Discharged",
+      endedState: "Discharged",
+    },
   },
   {
     kind: "COMPANIONSHIP",
@@ -83,7 +102,8 @@ export const PACKAGE_TYPES: PackageType[] = [
     slug: "supported-living",
     label: "Supported living",
     plural: "Supported living",
-    intro: "Supported living: a person in their own tenancy, with the visits and team around them.",
+    intro:
+      "Supported living: a person in their own tenancy, with the visits and team around them.",
     nameHint: "e.g. Ms C.",
     homeVisit: true,
     members: null,
@@ -93,7 +113,8 @@ export const PACKAGE_TYPES: PackageType[] = [
     slug: "live-in",
     label: "Live-in",
     plural: "Live-in",
-    intro: "Live-in care: a carer living with the person, with rotations and handovers.",
+    intro:
+      "Live-in care: a carer living with the person, with rotations and handovers.",
     nameHint: "e.g. Mrs D.",
     homeVisit: true,
     members: null,
@@ -103,20 +124,42 @@ export const PACKAGE_TYPES: PackageType[] = [
 const BY_KIND = new Map(PACKAGE_TYPES.map((t) => [t.kind, t]));
 const BY_SLUG = new Map(PACKAGE_TYPES.map((t) => [t.slug, t]));
 
-export const packageType = (kind: PackageKind): PackageType => BY_KIND.get(kind)!;
-export const packageTypeBySlug = (slug: string): PackageType | null => BY_SLUG.get(slug) ?? null;
+export const packageType = (kind: PackageKind): PackageType =>
+  BY_KIND.get(kind)!;
+export const packageTypeBySlug = (slug: string): PackageType | null =>
+  BY_SLUG.get(slug) ?? null;
 export const packageLabel = (kind: PackageKind) => packageType(kind).label;
 export const packageHref = (p: { id: string }) => `/packages/${p.id}`;
 
 /** Types where carers visit someone's own home. */
-export const HOME_VISIT_KINDS: PackageKind[] = PACKAGE_TYPES.filter((t) => t.homeVisit).map((t) => t.kind);
+export const HOME_VISIT_KINDS: PackageKind[] = PACKAGE_TYPES.filter(
+  (t) => t.homeVisit,
+).map((t) => t.kind);
 /** Types that are a setting (a care home, a hospice). */
-export const SETTING_KINDS: PackageKind[] = PACKAGE_TYPES.filter((t) => !t.homeVisit).map((t) => t.kind);
-export const PACKAGE_KINDS = PACKAGE_TYPES.map((t) => t.kind) as [PackageKind, ...PackageKind[]];
+export const SETTING_KINDS: PackageKind[] = PACKAGE_TYPES.filter(
+  (t) => !t.homeVisit,
+).map((t) => t.kind);
+export const PACKAGE_KINDS = PACKAGE_TYPES.map((t) => t.kind) as [
+  PackageKind,
+  ...PackageKind[],
+];
 
 /** The only fields a resident or patient has. Short, so they can't hold a care note. */
-export const MEMBER_FIELDS = ["name", "room", "unit", "language", "preferredCarerGender", "startedOn", "endedOn"] as const;
-export const MEMBER_LIMITS = { name: 40, room: 20, unit: 40, language: 30 } as const;
+export const MEMBER_FIELDS = [
+  "name",
+  "room",
+  "unit",
+  "language",
+  "preferredCarerGender",
+  "startedOn",
+  "endedOn",
+] as const;
+export const MEMBER_LIMITS = {
+  name: 40,
+  room: 20,
+  unit: 40,
+  language: 30,
+} as const;
 
 /** The two ways to look at Packages (D60): one list, or grouped by type. */
 export const PACKAGE_VIEWS = [

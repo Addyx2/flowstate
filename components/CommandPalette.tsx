@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
 import { searchAction, type SearchResult } from "@/app/(app)/search/actions";
 import { openAssist } from "@/components/assist/AssistPanel";
@@ -23,7 +30,11 @@ export function openCommandPalette() {
   window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
 }
 
-const GROUP_LABEL: Record<SearchResult["kind"], string> = { Carer: "Carers", Package: "Packages", "Key person": "Key persons" };
+const GROUP_LABEL: Record<SearchResult["kind"], string> = {
+  Carer: "Carers",
+  Package: "Packages",
+  "Key person": "Key persons",
+};
 
 /** ⌘K / Ctrl K: jump to any page, find a carer or Package, or ask Assist. */
 export function CommandPalette({ role }: { role: string }) {
@@ -38,7 +49,9 @@ export function CommandPalette({ role }: { role: string }) {
   const returnFocus = useRef<HTMLElement | null>(null);
 
   const staticEntries = useMemo<Entry[]>(() => {
-    const actions = QUICK_ACTIONS.filter((a) => !a.adminOnly || role === "ADMIN").map((a) => ({
+    const actions = QUICK_ACTIONS.filter(
+      (a) => !a.adminOnly || role === "ADMIN",
+    ).map((a) => ({
       key: `action:${a.label}`,
       group: "Actions",
       label: a.label,
@@ -57,9 +70,30 @@ export function CommandPalette({ role }: { role: string }) {
 
   const entries = useMemo<Entry[]>(() => {
     const q = query.trim().toLowerCase();
-    const matched = q ? staticEntries.filter((e) => q.split(/\s+/).every((word) => e.haystack.includes(word))) : staticEntries;
-    const records = results.map((r) => ({ key: `${r.kind}:${r.id}`, group: GROUP_LABEL[r.kind], label: r.title, hint: r.subtitle, href: r.href, haystack: "" }));
-    const ask: Entry[] = q ? [{ key: "assist", group: "Assist", label: `Ask Assist: “${query.trim()}”`, href: "", haystack: "" }] : [];
+    const matched = q
+      ? staticEntries.filter((e) =>
+          q.split(/\s+/).every((word) => e.haystack.includes(word)),
+        )
+      : staticEntries;
+    const records = results.map((r) => ({
+      key: `${r.kind}:${r.id}`,
+      group: GROUP_LABEL[r.kind],
+      label: r.title,
+      hint: r.subtitle,
+      href: r.href,
+      haystack: "",
+    }));
+    const ask: Entry[] = q
+      ? [
+          {
+            key: "assist",
+            group: "Assist",
+            label: `Ask Assist: “${query.trim()}”`,
+            href: "",
+            haystack: "",
+          },
+        ]
+      : [];
     return [...records, ...matched, ...ask];
   }, [query, results, staticEntries]);
 
@@ -75,7 +109,8 @@ export function CommandPalette({ role }: { role: string }) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setOpen((v) => {
-          if (!v) returnFocus.current = document.activeElement as HTMLElement | null;
+          if (!v)
+            returnFocus.current = document.activeElement as HTMLElement | null;
           return !v;
         });
       }
@@ -128,7 +163,9 @@ export function CommandPalette({ role }: { role: string }) {
   useEffect(() => setSelected(0), [query, results]);
 
   useEffect(() => {
-    listRef.current?.querySelector<HTMLElement>(`[data-index="${selected}"]`)?.scrollIntoView({ block: "nearest" });
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-index="${selected}"]`)
+      ?.scrollIntoView({ block: "nearest" });
   }, [selected]);
 
   const go = (entry: Entry | undefined) => {
@@ -143,11 +180,33 @@ export function CommandPalette({ role }: { role: string }) {
 
   let lastGroup = "";
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]" role="presentation">
-      <div className="fixed inset-0 bg-ink/30" onClick={close} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-label="Search and go" className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-card shadow-2xl">
+    <div
+      className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]"
+      role="presentation"
+    >
+      <div
+        className="fixed inset-0 bg-ink/30"
+        onClick={close}
+        aria-hidden="true"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search and go"
+        className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-card shadow-2xl"
+      >
         <div className="flex items-center gap-3 border-b border-line px-4">
-          <svg viewBox="0 0 24 24" className={cn("h-4 w-4 shrink-0 text-faint", searching && "animate-pulse")} fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            className={cn(
+              "h-4 w-4 shrink-0 text-faint",
+              searching && "animate-pulse",
+            )}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            aria-hidden="true"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
           </svg>
@@ -174,21 +233,36 @@ export function CommandPalette({ role }: { role: string }) {
             role="combobox"
             aria-expanded="true"
             aria-controls="command-list"
-            aria-activedescendant={entries[selected] ? `cmd-${selected}` : undefined}
+            aria-activedescendant={
+              entries[selected] ? `cmd-${selected}` : undefined
+            }
           />
-          <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[10px] text-faint sm:block">Esc</kbd>
+          <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[10px] text-faint sm:block">
+            Esc
+          </kbd>
         </div>
 
-        <ul ref={listRef} id="command-list" role="listbox" className="max-h-[55vh] overflow-y-auto p-2">
+        <ul
+          ref={listRef}
+          id="command-list"
+          role="listbox"
+          className="max-h-[55vh] overflow-y-auto p-2"
+        >
           {entries.length === 0 ? (
-            <li className="px-3 py-8 text-center text-sm text-muted">{searching ? "Searching…" : `Nothing matches “${query}”`}</li>
+            <li className="px-3 py-8 text-center text-sm text-muted">
+              {searching ? "Searching…" : `Nothing matches “${query}”`}
+            </li>
           ) : (
             entries.map((entry, index) => {
               const header = entry.group !== lastGroup ? entry.group : null;
               lastGroup = entry.group;
               return (
                 <li key={entry.key} role="none">
-                  {header ? <p className="px-3 pb-1 pt-2 text-[12px] text-faint">{header}</p> : null}
+                  {header ? (
+                    <p className="px-3 pb-1 pt-2 text-[12px] text-faint">
+                      {header}
+                    </p>
+                  ) : null}
                   <button
                     type="button"
                     id={`cmd-${index}`}
@@ -197,13 +271,22 @@ export function CommandPalette({ role }: { role: string }) {
                     aria-selected={index === selected}
                     onMouseMove={() => setSelected(index)}
                     onClick={() => go(entry)}
-                    className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm", index === selected ? "bg-subtle text-ink" : "text-ink/85")}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm",
+                      index === selected ? "bg-subtle text-ink" : "text-ink/85",
+                    )}
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{entry.label}</span>
-                      {entry.hint ? <span className="block truncate text-xs text-muted">{entry.hint}</span> : null}
+                      {entry.hint ? (
+                        <span className="block truncate text-xs text-muted">
+                          {entry.hint}
+                        </span>
+                      ) : null}
                     </span>
-                    {index === selected ? <span className="text-[11px] text-faint">↵</span> : null}
+                    {index === selected ? (
+                      <span className="text-[11px] text-faint">↵</span>
+                    ) : null}
                   </button>
                 </li>
               );

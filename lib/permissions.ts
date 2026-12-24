@@ -19,5 +19,7 @@ export const ADMIN_ONLY_PREFIXES = ["/office", "/account"] as const;
 export function canAccess(role: string, href: string): boolean {
   if (!isOfficeRole(role)) return false;
   if (role === "ADMIN") return true;
-  return !ADMIN_ONLY_PREFIXES.some((p) => href === p || href.startsWith(`${p}/`));
+  return !ADMIN_ONLY_PREFIXES.some(
+    (p) => href === p || href.startsWith(`${p}/`),
+  );
 }

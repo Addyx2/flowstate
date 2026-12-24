@@ -33,68 +33,132 @@ export function isElementModule(v: unknown): v is ElementModule {
   return v === "gateway" || v === "peak";
 }
 
-const live = process.env.NODE_ENV === "production" && process.env.AULTRUM_LOCAL !== "1";
-export const elementsUrl = () => (process.env.ELEMENTS_URL ?? (live ? "https://canvas.aultrum.co.uk" : "http://localhost:3200")).replace(/\/+$/, "");
+const live =
+  process.env.NODE_ENV === "production" && process.env.AULTRUM_LOCAL !== "1";
+export const elementsUrl = () =>
+  (
+    process.env.ELEMENTS_URL ??
+    (live ? "https://canvas.aultrum.co.uk" : "http://localhost:3200")
+  ).replace(/\/+$/, "");
 /** How the console knows Flowstate: the host its key is published on. */
-export const elementsClientId = () => new URL(process.env.APP_URL ?? defaultOrigin()).host;
+export const elementsClientId = () =>
+  new URL(process.env.APP_URL ?? defaultOrigin()).host;
 
 export class ElementsError extends Error {}
 
-async function call(path: string, init: { method?: string; body?: unknown } = {}): Promise<Record<string, unknown>> {
-  const token = await signedAssertion(elementsClientId(), new URL(elementsUrl()).origin);
+async function call(
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+): Promise<Record<string, unknown>> {
+  const token = await signedAssertion(
+    elementsClientId(),
+    new URL(elementsUrl()).origin,
+  );
   let res: Response;
   try {
     res = await fetch(`${elementsUrl()}${path}`, {
       method: init.method ?? (init.body ? "POST" : "GET"),
-      headers: { Authorization: `Bearer ${token}`, ...(init.body ? { "Content-Type": "application/json" } : {}) },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+      },
       body: init.body ? JSON.stringify(init.body) : undefined,
       signal: AbortSignal.timeout(8_000),
       cache: "no-store",
     });
   } catch {
-    throw new ElementsError("Elements can't be reached right now. Try again in a minute.");
+    throw new ElementsError(
+      "Elements can't be reached right now. Try again in a minute.",
+    );
   }
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (res.status === 401) throw new ElementsError("Flowstate isn't connected to Elements yet. In the Elements console, open Systems and connect Flowstate by its key.");
-  if (!res.ok) throw new ElementsError(typeof json.error === "string" ? json.error : `Elements answered ${res.status}`);
+  if (res.status === 401)
+    throw new ElementsError(
+      "Flowstate isn't connected to Elements yet. In the Elements console, open Systems and connect Flowstate by its key.",
+    );
+  if (!res.ok)
+    throw new ElementsError(
+      typeof json.error === "string"
+        ? json.error
+        : `Elements answered ${res.status}`,
+    );
   return json;
 }
 
 /** Switches an Element on for an organisation; returns the console's installation id. */
-export async function installElement(agency: { id: string; name: string }, module: ElementModule): Promise<string> {
-  const json = await call("/api/v1/installations", { body: { module, tenantId: agency.id, tenantName: agency.name } });
-  if (typeof json.id !== "string") throw new ElementsError("Elements didn't return an installation");
+export async function installElement(
+  agency: { id: string; name: string },
+  module: ElementModule,
+): Promise<string> {
+  const json = await call("/api/v1/installations", {
+    body: { module, tenantId: agency.id, tenantName: agency.name },
+  });
+  if (typeof json.id !== "string")
+    throw new ElementsError("Elements didn't return an installation");
   return json.id;
 }
 
 export async function uninstallElement(installationId: string): Promise<void> {
-  await call(`/api/v1/installations/${encodeURIComponent(installationId)}`, { method: "DELETE" });
+  await call(`/api/v1/installations/${encodeURIComponent(installationId)}`, {
+    method: "DELETE",
+  });
 }
 
 /** A five-minute address for showing an Element's screen inside Flowstate. */
 export async function elementScreenUrl(
   installationId: string,
-  user: { id: string; name: string; role: "manager" | "member"; personId?: string; aultrumId?: string },
+  user: {
+    id: string;
+    name: string;
+    role: "manager" | "member";
+    personId?: string;
+    aultrumId?: string;
+  },
 ): Promise<string> {
-  const json = await call("/api/v1/embed-tokens", { body: { installationId, user } });
-  if (typeof json.url !== "string") throw new ElementsError("Elements didn't return a screen");
+  const json = await call("/api/v1/embed-tokens", {
+    body: { installationId, user },
+  });
+  if (typeof json.url !== "string")
+    throw new ElementsError("Elements didn't return a screen");
   return json.url;
 }
 
 /** The organisation's installation, or null when it's off or Elements are hidden (D54). */
-export async function installationFor(agencyId: string, module: ElementModule): Promise<string | null> {
+export async function installationFor(
+  agencyId: string,
+  module: ElementModule,
+): Promise<string | null> {
   if (!elementsOn()) return null;
-  return (await prisma.elementInstall.findUnique({ where: { agencyId_module: { agencyId, module } } }))?.installationId ?? null;
+  return (
+    (
+      await prisma.elementInstall.findUnique({
+        where: { agencyId_module: { agencyId, module } },
+      })
+    )?.installationId ?? null
+  );
 }
 
 /** Tells an Element something happened. Best effort: a failure is logged, never in the way. */
-export async function sendElementEvent(agencyId: string, module: ElementModule, type: string, data: Record<string, unknown>): Promise<void> {
+export async function sendElementEvent(
+  agencyId: string,
+  module: ElementModule,
+  type: string,
+  data: Record<string, unknown>,
+): Promise<void> {
   try {
     const installationId = await installationFor(agencyId, module);
     if (!installationId) return;
-    await call(`/api/v1/installations/${encodeURIComponent(installationId)}/events`, { body: { type, data } });
+    await call(
+      `/api/v1/installations/${encodeURIComponent(installationId)}/events`,
+      { body: { type, data } },
+    );
   } catch (error) {
-    console.error("elements: event not sent", module, type, error instanceof Error ? error.message : error);
+    console.error(
+      "elements: event not sent",
+      module,
+      type,
+      error instanceof Error ? error.message : error,
+    );
   }
 }
 
@@ -114,18 +178,31 @@ function consoleKeys() {
   const uri = `${elementsUrl()}/.well-known/jwks.json`;
   let set = keys.get(uri);
   if (!set) {
-    set = createRemoteJWKSet(new URL(uri), { cacheMaxAge: 10 * 60_000, cooldownDuration: 30_000 });
+    set = createRemoteJWKSet(new URL(uri), {
+      cacheMaxAge: 10 * 60_000,
+      cooldownDuration: 30_000,
+    });
     keys.set(uri, set);
   }
   return set;
 }
 
 /** Checks a webhook came from the Elements console and wasn't changed on the way. */
-export async function verifyElementsWebhook(rawBody: string, authorization: string | null): Promise<boolean> {
+export async function verifyElementsWebhook(
+  rawBody: string,
+  authorization: string | null,
+): Promise<boolean> {
   if (!authorization?.startsWith("Bearer ")) return false;
   try {
-    const { payload } = await jwtVerify(authorization.slice(7), consoleKeys(), { issuer: new URL(elementsUrl()).origin, audience: elementsClientId(), maxTokenAge: "5m" });
-    return payload.body_sha256 === createHash("sha256").update(rawBody).digest("base64url");
+    const { payload } = await jwtVerify(authorization.slice(7), consoleKeys(), {
+      issuer: new URL(elementsUrl()).origin,
+      audience: elementsClientId(),
+      maxTokenAge: "5m",
+    });
+    return (
+      payload.body_sha256 ===
+      createHash("sha256").update(rawBody).digest("base64url")
+    );
   } catch {
     return false;
   }

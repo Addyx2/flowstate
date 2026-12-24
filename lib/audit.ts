@@ -20,17 +20,28 @@ export interface AuditInput {
 async function clientIp(): Promise<string | null> {
   try {
     const h = await headers();
-    return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip");
+    return (
+      h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip")
+    );
   } catch {
     return null;
   }
 }
 
 /** Append to the agency's audit trail. Never breaks the action being audited. */
-export async function recordAudit(actor: AuditActor | { id: null; email: string | null; agencyId: string }, input: AuditInput): Promise<void> {
+export async function recordAudit(
+  actor: AuditActor | { id: null; email: string | null; agencyId: string },
+  input: AuditInput,
+): Promise<void> {
   try {
     await prisma.auditEvent.create({
-      data: { agencyId: actor.agencyId, actorId: actor.id, actorEmail: actor.email, ...input, ip: await clientIp() },
+      data: {
+        agencyId: actor.agencyId,
+        actorId: actor.id,
+        actorEmail: actor.email,
+        ...input,
+        ip: await clientIp(),
+      },
     });
   } catch (error) {
     console.error("audit: failed to record", input.action, error);

@@ -15,7 +15,10 @@ export interface ElementsWebhook {
 const str = (v: unknown) => (typeof v === "string" ? v : undefined);
 
 /** Whether an event needs someone in the organisation, and how soon. */
-export function attention(event: Pick<ElementsWebhook, "type" | "data">): { needsAttention: boolean; urgent: boolean } {
+export function attention(event: Pick<ElementsWebhook, "type" | "data">): {
+  needsAttention: boolean;
+  urgent: boolean;
+} {
   switch (event.type) {
     case "gateway.enquiry.received":
     case "gateway.message.left":
@@ -35,8 +38,10 @@ export function attention(event: Pick<ElementsWebhook, "type" | "data">): { need
 
 /** One line saying what happened, for the Element's page and the Watchboard. */
 export function describe(type: string, data: Record<string, unknown>): string {
-  const who = str(data.name) ?? str(data.from) ?? str(data.callerName) ?? "Someone";
-  const summary = str(data.summary) ?? str(data.message) ?? str(data.need) ?? "";
+  const who =
+    str(data.name) ?? str(data.from) ?? str(data.callerName) ?? "Someone";
+  const summary =
+    str(data.summary) ?? str(data.message) ?? str(data.need) ?? "";
   switch (type) {
     case "gateway.enquiry.received":
       return `New enquiry from ${who}${summary ? `: ${summary}` : ""}`;
@@ -54,9 +59,13 @@ export function describe(type: string, data: Record<string, unknown>): string {
         const gem = str(data.reward) ?? "a Gem";
         return `${who} ${data.issued === true ? "was given" : "traded Chorals for"} the Peak Gem ${gem}. Arrange it with them.`;
       }
-      const pence = typeof data.amountPence === "number" ? data.amountPence : null;
-      const reward = str(data.reward) ?? (data.kind === "cash_out" ? "a cash-out" : "a reward");
-      const amount = pence && !reward.includes("£") ? ` (£${(pence / 100).toFixed(2)})` : "";
+      const pence =
+        typeof data.amountPence === "number" ? data.amountPence : null;
+      const reward =
+        str(data.reward) ??
+        (data.kind === "cash_out" ? "a cash-out" : "a reward");
+      const amount =
+        pence && !reward.includes("£") ? ` (£${(pence / 100).toFixed(2)})` : "";
       return `${who} was approved ${reward}${amount}. Give it by hand: Office → Payroll isn't built yet.`;
     }
     default:
@@ -64,27 +73,51 @@ export function describe(type: string, data: Record<string, unknown>): string {
   }
 }
 
-export type HandleResult = { ok: true; duplicate?: boolean } | { ok: false; status: number; error: string };
+export type HandleResult =
+  | { ok: true; duplicate?: boolean }
+  | { ok: false; status: number; error: string };
 
-export async function handleElementsWebhook(event: ElementsWebhook): Promise<HandleResult> {
+export async function handleElementsWebhook(
+  event: ElementsWebhook,
+): Promise<HandleResult> {
   const agencyId = event.installation.tenantId;
-  const install = await prisma.elementInstall.findFirst({ where: { agencyId, installationId: event.installation.id } });
-  if (!install) return { ok: false, status: 404, error: "Unknown installation" };
+  const install = await prisma.elementInstall.findFirst({
+    where: { agencyId, installationId: event.installation.id },
+  });
+  if (!install)
+    return { ok: false, status: 404, error: "Unknown installation" };
   try {
     await prisma.$transaction(async (tx) => {
-      await tx.elementEvent.create({ data: { agencyId, eventId: event.id, type: event.type, data: event.data as Prisma.InputJsonValue, ...attention(event) } });
+      await tx.elementEvent.create({
+        data: {
+          agencyId,
+          eventId: event.id,
+          type: event.type,
+          data: event.data as Prisma.InputJsonValue,
+          ...attention(event),
+        },
+      });
       // A closed conversation no longer needs a person.
       const conversationId = str(event.data.conversationId);
       if (event.type === "gateway.call.completed" && conversationId) {
         await tx.elementEvent.updateMany({
-          where: { agencyId, type: "gateway.handover.requested", resolvedAt: null, data: { path: ["conversationId"], equals: conversationId } },
+          where: {
+            agencyId,
+            type: "gateway.handover.requested",
+            resolvedAt: null,
+            data: { path: ["conversationId"], equals: conversationId },
+          },
           data: { resolvedAt: new Date(), resolvedBy: "Closed in Gateway" },
         });
       }
     });
   } catch (error) {
     // The same event delivered twice: already handled.
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return { ok: true, duplicate: true };
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    )
+      return { ok: true, duplicate: true };
     throw error;
   }
   return { ok: true };

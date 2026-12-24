@@ -57,9 +57,6 @@ export function PersonaHome({
           {greeting}
         </h1>
         <p className="mt-1 text-[17px] text-muted">How can I help you today?</p>
-        <p className="mt-3 text-[12px] uppercase tracking-[0.14em] text-faint">
-          Associate · your care partner for quality across every Package
-        </p>
       </div>
 
       <div className="mx-auto mt-6 max-w-2xl">

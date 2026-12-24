@@ -5,14 +5,26 @@ export interface EmailResult {
   delivered: boolean;
 }
 
-export async function sendEmail(input: { to: string; subject: string; text: string }): Promise<EmailResult> {
+export async function sendEmail(input: {
+  to: string;
+  subject: string;
+  text: string;
+}): Promise<EmailResult> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { delivered: false };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "Flowstate <no-reply@aultrum.co.uk>", to: input.to, subject: input.subject, text: input.text }),
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM ?? "Flowstate <no-reply@aultrum.co.uk>",
+        to: input.to,
+        subject: input.subject,
+        text: input.text,
+      }),
       signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) console.error("email: resend refused", res.status);
@@ -23,7 +35,12 @@ export async function sendEmail(input: { to: string; subject: string; text: stri
   }
 }
 
-export function passwordLinkEmail(input: { name: string; organisation: string; url: string; invitedBy: string }) {
+export function passwordLinkEmail(input: {
+  name: string;
+  organisation: string;
+  url: string;
+  invitedBy: string;
+}) {
   return {
     subject: `Set up your Flowstate password for ${input.organisation}`,
     text: [

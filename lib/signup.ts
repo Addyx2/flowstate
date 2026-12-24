@@ -19,6 +19,16 @@ export function codeMatches(input: string): boolean {
 
 /** Job roles every new organisation starts with, so Competence has something to check. */
 export const STARTER_ROLES = [
-  { name: "Care assistant", requiredTraining: ["Care Certificate", "Moving and handling"] },
-  { name: "Senior carer", requiredTraining: ["Care Certificate", "Moving and handling", "Medication awareness"] },
+  {
+    name: "Care assistant",
+    requiredTraining: ["Care Certificate", "Moving and handling"],
+  },
+  {
+    name: "Senior carer",
+    requiredTraining: [
+      "Care Certificate",
+      "Moving and handling",
+      "Medication awareness",
+    ],
+  },
 ];

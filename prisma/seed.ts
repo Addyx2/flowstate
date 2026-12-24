@@ -1058,6 +1058,87 @@ async function main() {
     ],
   });
 
+  // Rounds history (D74): what Associate has done for Ada lately.
+  const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000);
+  const pk = packages.map((x) => ({ id: x.id, name: x.name }));
+  const ck = carers.map((x) => ({
+    id: x.id,
+    name: `${x.firstName} ${x.lastName}`,
+  }));
+  const P = (
+    i: number,
+  ): { objectKind: string; objectId: string; objectLabel: string } => ({
+    objectKind: "package",
+    objectId: pk[i]!.id,
+    objectLabel: pk[i]!.name,
+  });
+  const C = (
+    i: number,
+  ): { objectKind: string; objectId: string; objectLabel: string } => ({
+    objectKind: "carer",
+    objectId: ck[i]!.id,
+    objectLabel: ck[i]!.name,
+  });
+  await prisma.roundEntry.createMany({
+    data: [
+      {
+        kind: "WATCH",
+        title: `A visit at ${packages[0]!.name} isn't checked in on time`,
+        detail: `The 08:00 visit at ${packages[0]!.name} isn't checked in yet. Consider opening an attendance case.`,
+        createdAt: hoursAgo(1),
+        ...P(0),
+      },
+      {
+        kind: "ROUTINE",
+        title: "Morning cover check",
+        detail:
+          "9 visits today. All covered except Oakwood House 08:00–20:00, still open. Two evening visits for Mr D. start within the hour of each other: worth a check.",
+        createdAt: hoursAgo(2),
+      },
+      {
+        kind: "CHANGE",
+        title: `Booked ${carers[1]!.firstName} ${carers[1]!.lastName} for ${packages[3]!.name}, Thursday 18:00–19:00`,
+        detail: "Booked. They've worked with Mr D. 14 times.",
+        createdAt: hoursAgo(20),
+        ...P(3),
+      },
+      {
+        kind: "CHANGE",
+        title: "Moved case C-0002 to Investigating",
+        detail: "Stage changed and the family call logged as an update.",
+        createdAt: hoursAgo(22),
+      },
+      {
+        kind: "TASK",
+        title: "Confirm the new key-safe code with the family",
+        createdAt: hoursAgo(26),
+        ...P(1),
+      },
+      {
+        kind: "ROUTINE",
+        title: `${packages[3]!.name} weekly review`,
+        detail:
+          "4 of 5 visits on time; one ran 12 minutes late. Same two carers all week, rapport steady. Suggest: ask Liam to arrive 10 minutes earlier on Fridays.",
+        createdAt: hoursAgo(44),
+        ...P(3),
+      },
+      {
+        kind: "WATCH",
+        title: `${carers[4]!.firstName} ${carers[4]!.lastName}'s DBS is within 30 days of expiring`,
+        detail: "Expires in 21 days.",
+        createdAt: hoursAgo(50),
+        ...C(4),
+      },
+      {
+        kind: "CHANGE",
+        title: "Sent the open Saturday shift to 4 carers by text",
+        detail: "Pushbot started. First YES is booked.",
+        createdAt: hoursAgo(52),
+        ...P(2),
+      },
+    ].map((e) => ({ ...e, agencyId: agency.id, userId: ada.id })),
+  });
+
   await prisma.signal.createMany({
     data: signals.map((s) => ({ ...s, agencyId: agency.id })),
   });

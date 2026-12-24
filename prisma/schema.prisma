@@ -137,6 +137,7 @@ model Agency {
   referrals        Referral[]
   creditUses       CreditUse[]
   incidents        Incident[]
+  roundEntries     RoundEntry[]
   roundTasks       RoundTask[]
 }
 
@@ -174,6 +175,7 @@ model User {
   incidentsOwned    Incident[]           @relation("IncidentOwner")
   incidentsReported Incident[]           @relation("IncidentReporter")
   incidentEntries   IncidentEntry[]
+  roundEntries      RoundEntry[]
   roundTasks        RoundTask[]
 }
 
@@ -1126,4 +1128,27 @@ model RoundTask {
   createdAt   DateTime  @default(now())
 
   @@index([userId, doneAt])
+}
+
+/// Rounds (D74): the history of what Associate has done for one coordinator —
+/// a change they confirmed, a routine run, a close watch that came true, a task done.
+model RoundEntry {
+  id          String   @id @default(cuid())
+  agencyId    String
+  agency      Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// CHANGE | ROUTINE | WATCH | TASK
+  kind        String
+  title       String   @db.VarChar(200)
+  detail      String?  @db.VarChar(2000)
+  ok          Boolean  @default(true)
+  objectKind  String?
+  objectId    String?
+  objectLabel String?  @db.VarChar(120)
+  chatId      String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([agencyId, createdAt])
 }

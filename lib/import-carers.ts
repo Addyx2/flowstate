@@ -20,18 +20,34 @@ export interface ImportProblem {
 
 const email = z.string().email();
 
-export function readCarers(text: string): { rows: CarerRow[]; problems: ImportProblem[] } {
+export function readCarers(text: string): {
+  rows: CarerRow[];
+  problems: ImportProblem[];
+} {
   const { headers, rows } = parseCsv(text);
   const out: CarerRow[] = [];
   const problems: ImportProblem[] = [];
-  if (!headers.length) return { rows: out, problems: [{ line: 1, message: "The list is empty" }] };
+  if (!headers.length)
+    return { rows: out, problems: [{ line: 1, message: "The list is empty" }] };
 
   const seen = new Set<string>();
   rows.forEach((row, i) => {
     const line = i + 2; // the header is line 1
     const r = rowToRecord(headers, row);
-    let firstName = pick(r, ["firstName", "first name", "first", "forename", "given name"]);
-    let lastName = pick(r, ["lastName", "last name", "last", "surname", "family name"]);
+    let firstName = pick(r, [
+      "firstName",
+      "first name",
+      "first",
+      "forename",
+      "given name",
+    ]);
+    let lastName = pick(r, [
+      "lastName",
+      "last name",
+      "last",
+      "surname",
+      "family name",
+    ]);
     const full = pick(r, ["name", "full name", "carer"]);
     if (!firstName && full) {
       const parts = full.trim().split(/\s+/);
@@ -42,7 +58,8 @@ export function readCarers(text: string): { rows: CarerRow[]; problems: ImportPr
       problems.push({ line, message: "Needs a first and last name" });
       return;
     }
-    const mail = pick(r, ["email", "email address", "e-mail"]).toLowerCase() || null;
+    const mail =
+      pick(r, ["email", "email address", "e-mail"]).toLowerCase() || null;
     if (mail && !email.safeParse(mail).success) {
       problems.push({ line, message: `"${mail}" isn't a valid email` });
       return;
@@ -57,9 +74,17 @@ export function readCarers(text: string): { rows: CarerRow[]; problems: ImportPr
       firstName: firstName.slice(0, 60),
       lastName: lastName.slice(0, 60),
       email: mail,
-      phone: pick(r, ["phone", "mobile", "mobile number", "telephone", "tel"]).slice(0, 30) || null,
-      jobTitle: pick(r, ["role", "job title", "jobTitle", "position"]).slice(0, 60) || null,
-      postcode: pick(r, ["postcode", "post code", "zip"]).toUpperCase().slice(0, 10) || null,
+      phone:
+        pick(r, ["phone", "mobile", "mobile number", "telephone", "tel"]).slice(
+          0,
+          30,
+        ) || null,
+      jobTitle:
+        pick(r, ["role", "job title", "jobTitle", "position"]).slice(0, 60) ||
+        null,
+      postcode:
+        pick(r, ["postcode", "post code", "zip"]).toUpperCase().slice(0, 10) ||
+        null,
     });
   });
   return { rows: out, problems };

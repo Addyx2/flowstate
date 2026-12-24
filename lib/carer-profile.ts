@@ -9,16 +9,45 @@ import { prisma } from "./db";
 import { fullName } from "./format";
 
 export const CASE_KINDS: { kind: CaseKind; label: string; hint: string }[] = [
-  { kind: "SUPERVISION", label: "Supervision", hint: "One-to-one supervision or appraisal" },
-  { kind: "SPOT_CHECK", label: "Spot check", hint: "An observed visit or competency check" },
-  { kind: "CONCERN", label: "Concern", hint: "A concern about the carer's practice or conduct" },
-  { kind: "COMPLAINT", label: "Complaint", hint: "A complaint about the carer" },
-  { kind: "ABSENCE", label: "Absence", hint: "Dates and type only, no medical detail" },
-  { kind: "DISCIPLINARY", label: "Disciplinary", hint: "A formal disciplinary process" },
-  { kind: "GRIEVANCE", label: "Grievance", hint: "A grievance raised by the carer" },
+  {
+    kind: "SUPERVISION",
+    label: "Supervision",
+    hint: "One-to-one supervision or appraisal",
+  },
+  {
+    kind: "SPOT_CHECK",
+    label: "Spot check",
+    hint: "An observed visit or competency check",
+  },
+  {
+    kind: "CONCERN",
+    label: "Concern",
+    hint: "A concern about the carer's practice or conduct",
+  },
+  {
+    kind: "COMPLAINT",
+    label: "Complaint",
+    hint: "A complaint about the carer",
+  },
+  {
+    kind: "ABSENCE",
+    label: "Absence",
+    hint: "Dates and type only, no medical detail",
+  },
+  {
+    kind: "DISCIPLINARY",
+    label: "Disciplinary",
+    hint: "A formal disciplinary process",
+  },
+  {
+    kind: "GRIEVANCE",
+    label: "Grievance",
+    hint: "A grievance raised by the carer",
+  },
   { kind: "OTHER", label: "Other", hint: "Anything else to follow up" },
 ];
-export const caseLabel = (k: CaseKind) => CASE_KINDS.find((c) => c.kind === k)?.label ?? k;
+export const caseLabel = (k: CaseKind) =>
+  CASE_KINDS.find((c) => c.kind === k)?.label ?? k;
 
 export class ProfileError extends Error {}
 
@@ -42,28 +71,65 @@ export const caseSchema = z.object({
     .refine((d) => d === null || !Number.isNaN(d.getTime()), "Enter a date"),
 });
 
-export const commentSchema = z.object({ body: z.string().trim().min(1, "Write a comment").max(1000, "Keep it under 1,000 characters") });
+export const commentSchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(1, "Write a comment")
+    .max(1000, "Keep it under 1,000 characters"),
+});
 
 async function ownCarer(agencyId: string, carerId: string) {
-  const carer = await prisma.carer.findFirst({ where: { id: carerId, agencyId } });
+  const carer = await prisma.carer.findFirst({
+    where: { id: carerId, agencyId },
+  });
   if (!carer) throw new ProfileError("Carer not found");
   return carer;
 }
 
-export async function openCase(actor: AuditActor, carerId: string, input: z.infer<typeof caseSchema>) {
+export async function openCase(
+  actor: AuditActor,
+  carerId: string,
+  input: z.infer<typeof caseSchema>,
+) {
   const carer = await ownCarer(actor.agencyId, carerId);
-  const c = await prisma.carerCase.create({ data: { ...input, agencyId: actor.agencyId, carerId: carer.id, openedById: actor.id } });
-  await recordAudit(actor, { action: "carer.case.open", summary: `Opened a ${caseLabel(c.kind).toLowerCase()} case for ${fullName(carer)}: ${c.title}`, targetType: "Carer", targetId: carer.id });
+  const c = await prisma.carerCase.create({
+    data: {
+      ...input,
+      agencyId: actor.agencyId,
+      carerId: carer.id,
+      openedById: actor.id,
+    },
+  });
+  await recordAudit(actor, {
+    action: "carer.case.open",
+    summary: `Opened a ${caseLabel(c.kind).toLowerCase()} case for ${fullName(carer)}: ${c.title}`,
+    targetType: "Carer",
+    targetId: carer.id,
+  });
   return c;
 }
 
-export async function closeCase(actor: AuditActor, caseId: string, outcome: string | null) {
-  const before = await prisma.carerCase.findFirst({ where: { id: caseId, agencyId: actor.agencyId }, include: { carer: true } });
+export async function closeCase(
+  actor: AuditActor,
+  caseId: string,
+  outcome: string | null,
+) {
+  const before = await prisma.carerCase.findFirst({
+    where: { id: caseId, agencyId: actor.agencyId },
+    include: { carer: true },
+  });
   if (!before) throw new ProfileError("Case not found");
   const reopen = before.status === "CLOSED";
   const c = await prisma.carerCase.update({
     where: { id: before.id },
-    data: reopen ? { status: "OPEN", closedAt: null } : { status: "CLOSED", closedAt: new Date(), outcome: outcome?.slice(0, 500) || before.outcome },
+    data: reopen
+      ? { status: "OPEN", closedAt: null }
+      : {
+          status: "CLOSED",
+          closedAt: new Date(),
+          outcome: outcome?.slice(0, 500) || before.outcome,
+        },
   });
   await recordAudit(actor, {
     action: reopen ? "carer.case.reopen" : "carer.case.close",
@@ -74,18 +140,43 @@ export async function closeCase(actor: AuditActor, caseId: string, outcome: stri
   return c;
 }
 
-export async function addComment(actor: AuditActor, carerId: string, body: string) {
+export async function addComment(
+  actor: AuditActor,
+  carerId: string,
+  body: string,
+) {
   const carer = await ownCarer(actor.agencyId, carerId);
-  const c = await prisma.carerComment.create({ data: { agencyId: actor.agencyId, carerId: carer.id, authorId: actor.id, body } });
-  await recordAudit(actor, { action: "carer.comment.add", summary: `Commented on ${fullName(carer)}'s profile`, targetType: "Carer", targetId: carer.id });
+  const c = await prisma.carerComment.create({
+    data: {
+      agencyId: actor.agencyId,
+      carerId: carer.id,
+      authorId: actor.id,
+      body,
+    },
+  });
+  await recordAudit(actor, {
+    action: "carer.comment.add",
+    summary: `Commented on ${fullName(carer)}'s profile`,
+    targetType: "Carer",
+    targetId: carer.id,
+  });
   return c;
 }
 
 /** Only the coordinator who wrote a comment can remove it. */
 export async function removeComment(actor: AuditActor, commentId: string) {
-  const c = await prisma.carerComment.findFirst({ where: { id: commentId, agencyId: actor.agencyId }, include: { carer: true } });
+  const c = await prisma.carerComment.findFirst({
+    where: { id: commentId, agencyId: actor.agencyId },
+    include: { carer: true },
+  });
   if (!c) throw new ProfileError("Comment not found");
-  if (c.authorId !== actor.id) throw new ProfileError("Only the person who wrote a comment can remove it");
+  if (c.authorId !== actor.id)
+    throw new ProfileError("Only the person who wrote a comment can remove it");
   await prisma.carerComment.delete({ where: { id: c.id } });
-  await recordAudit(actor, { action: "carer.comment.remove", summary: `Removed a comment on ${fullName(c.carer)}'s profile`, targetType: "Carer", targetId: c.carerId });
+  await recordAudit(actor, {
+    action: "carer.comment.remove",
+    summary: `Removed a comment on ${fullName(c.carer)}'s profile`,
+    targetType: "Carer",
+    targetId: c.carerId,
+  });
 }

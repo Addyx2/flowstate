@@ -12,11 +12,24 @@ import { csvCell } from "./csv";
 export type InvoiceStatus = "DRAFT" | "ISSUED" | "PAID" | "VOID";
 export const PAYMENT_DAYS = 30;
 
-export const STATUS = { DRAFT: { tone: "muted", label: "Draft" }, ISSUED: { tone: "info", label: "Issued" }, PAID: { tone: "ok", label: "Paid" }, VOID: { tone: "muted", label: "Void" } } as const;
+export const STATUS = {
+  DRAFT: { tone: "muted", label: "Draft" },
+  ISSUED: { tone: "info", label: "Issued" },
+  PAID: { tone: "ok", label: "Paid" },
+  VOID: { tone: "muted", label: "Void" },
+} as const;
 
 /** Planned minutes less the break: what a visit is billed for. */
-export function billableMinutes(v: { startAt: Date; endAt: Date; breakMins: number }): number {
-  return Math.max(0, Math.round((v.endAt.getTime() - v.startAt.getTime()) / 60_000) - Math.max(0, v.breakMins));
+export function billableMinutes(v: {
+  startAt: Date;
+  endAt: Date;
+  breakMins: number;
+}): number {
+  return Math.max(
+    0,
+    Math.round((v.endAt.getTime() - v.startAt.getTime()) / 60_000) -
+      Math.max(0, v.breakMins),
+  );
 }
 
 /** Minutes × an hourly rate in pence, rounded to the penny. */
@@ -24,14 +37,18 @@ export function amountPence(minutes: number, ratePence: number): number {
   return Math.round((minutes * ratePence) / 60);
 }
 
-export function toPence(rate: { toString(): string } | number | null | undefined): number | null {
+export function toPence(
+  rate: { toString(): string } | number | null | undefined,
+): number | null {
   if (rate === null || rate === undefined) return null;
   const n = Number(rate.toString());
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
 }
 
-export const money = (pence: number) => `£${(pence / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const hours = (minutes: number) => `${(minutes / 60).toLocaleString("en-GB", { maximumFractionDigits: 2 })}h`;
+export const money = (pence: number) =>
+  `£${(pence / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const hours = (minutes: number) =>
+  `${(minutes / 60).toLocaleString("en-GB", { maximumFractionDigits: 2 })}h`;
 
 /** A calendar month in UK time ("2026-11"): its first instant and the first instant of the next. */
 export function ukMonth(ym: string): { start: Date; end: Date } | null {
@@ -39,7 +56,10 @@ export function ukMonth(ym: string): { start: Date; end: Date } | null {
   if (!m) return null;
   const y = Number(m[1]);
   const mo = Number(m[2]);
-  return { start: ukMidnight(y, mo, 1), end: mo === 12 ? ukMidnight(y + 1, 1, 1) : ukMidnight(y, mo + 1, 1) };
+  return {
+    start: ukMidnight(y, mo, 1),
+    end: mo === 12 ? ukMidnight(y + 1, 1, 1) : ukMidnight(y, mo + 1, 1),
+  };
 }
 
 /** A "YYYY-MM-DD" date as 00:00 in London; null if it isn't a real date. */
@@ -55,34 +75,74 @@ export function ukDate(ymd: string): Date | null {
 /** 00:00 in London on a date, whether it's GMT or BST then. */
 export function ukMidnight(y: number, mo: number, d: number): Date {
   const utc = Date.UTC(y, mo - 1, d);
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hourCycle: "h23" }).format(new Date(utc)));
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(utc)),
+  );
   return new Date(utc - hour * 3_600_000);
 }
 
 /** Completed visits for a Package in a period that aren't on a live invoice. */
-export async function billableVisits(agencyId: string, packageId: string, from: Date, to: Date) {
+export async function billableVisits(
+  agencyId: string,
+  packageId: string,
+  from: Date,
+  to: Date,
+) {
   return prisma.shift.findMany({
-    where: { agencyId, packageId, status: "COMPLETED", startAt: { gte: from, lt: to }, invoiceLines: { none: { invoice: { status: { not: "VOID" } } } } },
+    where: {
+      agencyId,
+      packageId,
+      status: "COMPLETED",
+      startAt: { gte: from, lt: to },
+      invoiceLines: { none: { invoice: { status: { not: "VOID" } } } },
+    },
     orderBy: { startAt: "asc" },
   });
 }
 
-async function nextNumber(agencyId: string, periodStart: Date): Promise<string> {
-  const ym = periodStart.toLocaleDateString("en-CA", { timeZone: "Europe/London" }).slice(0, 7).replace("-", "");
+async function nextNumber(
+  agencyId: string,
+  periodStart: Date,
+): Promise<string> {
+  const ym = periodStart
+    .toLocaleDateString("en-CA", { timeZone: "Europe/London" })
+    .slice(0, 7)
+    .replace("-", "");
   const prefix = `INV-${ym}-`;
-  const last = await prisma.invoice.findFirst({ where: { agencyId, number: { startsWith: prefix } }, orderBy: { number: "desc" }, select: { number: true } });
+  const last = await prisma.invoice.findFirst({
+    where: { agencyId, number: { startsWith: prefix } },
+    orderBy: { number: "desc" },
+    select: { number: true },
+  });
   const n = last ? Number(last.number.slice(prefix.length)) + 1 : 1;
   return `${prefix}${String(n).padStart(4, "0")}`;
 }
 
 export interface GenerateResult {
-  created: { id: string; number: string; packageName: string; totalPence: number }[];
+  created: {
+    id: string;
+    number: string;
+    packageName: string;
+    totalPence: number;
+  }[];
   noRate: string[];
 }
 
 /** Draft invoices for every Package with billable visits in the period. */
-export async function generateInvoices(agencyId: string, from: Date, to: Date, userId: string | null): Promise<GenerateResult> {
-  const packages = await prisma.package.findMany({ where: { agencyId }, orderBy: { name: "asc" } });
+export async function generateInvoices(
+  agencyId: string,
+  from: Date,
+  to: Date,
+  userId: string | null,
+): Promise<GenerateResult> {
+  const packages = await prisma.package.findMany({
+    where: { agencyId },
+    orderBy: { name: "asc" },
+  });
   const result: GenerateResult = { created: [], noRate: [] };
   for (const pkg of packages) {
     const visits = await billableVisits(agencyId, pkg.id, from, to);
@@ -94,7 +154,14 @@ export async function generateInvoices(agencyId: string, from: Date, to: Date, u
     }
     const lines = visits.map((v) => {
       const minutes = billableMinutes(v);
-      return { shiftId: v.id, startAt: v.startAt, endAt: v.endAt, minutes, ratePence, amountPence: amountPence(minutes, ratePence) };
+      return {
+        shiftId: v.id,
+        startAt: v.startAt,
+        endAt: v.endAt,
+        minutes,
+        ratePence,
+        amountPence: amountPence(minutes, ratePence),
+      };
     });
     // Two people generating at once could pick the same number: try again with the next.
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -113,10 +180,16 @@ export async function generateInvoices(agencyId: string, from: Date, to: Date, u
             lines: { create: lines },
           },
         });
-        result.created.push({ id: invoice.id, number: invoice.number, packageName: pkg.name, totalPence: invoice.totalPence });
+        result.created.push({
+          id: invoice.id,
+          number: invoice.number,
+          packageName: pkg.name,
+          totalPence: invoice.totalPence,
+        });
         break;
       } catch (error) {
-        if ((error as { code?: string }).code !== "P2002" || attempt === 4) throw error;
+        if ((error as { code?: string }).code !== "P2002" || attempt === 4)
+          throw error;
       }
     }
   }
@@ -124,14 +197,58 @@ export async function generateInvoices(agencyId: string, from: Date, to: Date, u
 }
 
 /** The changes allowed from each status. */
-export const NEXT: Record<InvoiceStatus, InvoiceStatus[]> = { DRAFT: ["ISSUED"], ISSUED: ["PAID", "VOID"], PAID: [], VOID: [] };
+export const NEXT: Record<InvoiceStatus, InvoiceStatus[]> = {
+  DRAFT: ["ISSUED"],
+  ISSUED: ["PAID", "VOID"],
+  PAID: [],
+  VOID: [],
+};
 
-export function invoiceCsv(inv: { number: string; billTo: string; package: { name: string }; lines: { startAt: Date; endAt: Date; minutes: number; ratePence: number; amountPence: number }[] }): string {
-  const day = (d: Date) => d.toLocaleDateString("en-GB", { timeZone: "Europe/London" });
-  const time = (d: Date) => d.toLocaleTimeString("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" });
-  const header = ["invoice", "bill_to", "package", "date", "start", "end", "hours", "rate", "amount"];
+export function invoiceCsv(inv: {
+  number: string;
+  billTo: string;
+  package: { name: string };
+  lines: {
+    startAt: Date;
+    endAt: Date;
+    minutes: number;
+    ratePence: number;
+    amountPence: number;
+  }[];
+}): string {
+  const day = (d: Date) =>
+    d.toLocaleDateString("en-GB", { timeZone: "Europe/London" });
+  const time = (d: Date) =>
+    d.toLocaleTimeString("en-GB", {
+      timeZone: "Europe/London",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  const header = [
+    "invoice",
+    "bill_to",
+    "package",
+    "date",
+    "start",
+    "end",
+    "hours",
+    "rate",
+    "amount",
+  ];
   const rows = inv.lines.map((l) =>
-    [inv.number, inv.billTo, inv.package.name, day(l.startAt), time(l.startAt), time(l.endAt), (l.minutes / 60).toFixed(2), (l.ratePence / 100).toFixed(2), (l.amountPence / 100).toFixed(2)].map(csvCell).join(","),
+    [
+      inv.number,
+      inv.billTo,
+      inv.package.name,
+      day(l.startAt),
+      time(l.startAt),
+      time(l.endAt),
+      (l.minutes / 60).toFixed(2),
+      (l.ratePence / 100).toFixed(2),
+      (l.amountPence / 100).toFixed(2),
+    ]
+      .map(csvCell)
+      .join(","),
   );
   return [header.join(","), ...rows].join("\r\n") + "\r\n";
 }

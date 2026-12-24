@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { sectionChoices, sectionChoicesCookie, sectionOpen, startsWide } from "./sidebar";
+import {
+  sectionChoices,
+  sectionChoicesCookie,
+  sectionOpen,
+  startsWide,
+} from "./sidebar";
 
 test("the icon sidebar is the default; wide only once chosen", () => {
   assert.equal(startsWide(undefined), false);
@@ -18,6 +23,9 @@ test("categories show folded unless they hold the current page or were opened", 
 
 test("choices survive the cookie", () => {
   const choices = { Workforce: true, Office: false };
-  assert.deepEqual(sectionChoices(encodeURIComponent(sectionChoicesCookie(choices))), choices);
+  assert.deepEqual(
+    sectionChoices(encodeURIComponent(sectionChoicesCookie(choices))),
+    choices,
+  );
   assert.deepEqual(sectionChoices(undefined), {});
 });

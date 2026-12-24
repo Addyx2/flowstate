@@ -10,7 +10,13 @@ import { prisma } from "./db";
 import { fmtRange, fullName, startOfWeek } from "./format";
 import { objectLabel } from "./objects";
 import { computeLayers, pairLevel, rapportPairs } from "./qualifiers";
-import { createRoutine, createTask, createWatch, roundsFor } from "./rounds";
+import {
+  comingUp,
+  createRoutine,
+  createTask,
+  createWatch,
+  historyFor,
+} from "./rounds";
 import {
   addUpdate,
   CATEGORY,
@@ -386,18 +392,31 @@ async function readTool(
         }),
       };
     }
-    case "list_rounds":
-      return userId
-        ? (await roundsFor({ id: userId, agencyId }))
-            .filter((r) => r.state !== "done")
-            .map((r) => ({
-              type: r.type,
-              title: r.title,
-              state: r.state,
-              detail: r.detail,
-              about: r.object?.label ?? null,
-            }))
-        : [];
+    case "list_rounds": {
+      if (!userId) return {};
+      const [done, next] = await Promise.all([
+        historyFor({ id: userId }, { take: 25 }),
+        comingUp({ id: userId, agencyId }),
+      ]);
+      return {
+        done: done.map((e) => ({
+          kind: e.kind,
+          title: e.title,
+          at: e.at.toISOString(),
+          ok: e.ok,
+          about: e.object?.label ?? null,
+        })),
+        comingUp: next
+          .filter((r) => r.state !== "done")
+          .map((r) => ({
+            type: r.type,
+            title: r.title,
+            state: r.state,
+            detail: r.detail,
+            about: r.object?.label ?? null,
+          })),
+      };
+    }
     case "list_cases":
       return openCasesForAssociate(agencyId);
     case "get_case":
@@ -815,7 +834,7 @@ export interface AssistOptions {
 }
 
 export const ASSOCIATE_ROLE =
-  "You are Associate in this chat: the care-coordination manager, where Assist is the helper on the floor. Your job is that today's and the coming days' care happens properly. Start from today_overview (and list_open_shifts when cover matters), then put things in the order care needs: visits not checked in first, then late visits, then open shifts soonest first, then waiting requests, then anything blocking a carer (an expired check, missing training), then open Cases (list_cases), high severity first. For each, say what you would do and propose it with the propose_* tools so the coordinator can confirm. Keep it to a short plan, most urgent first. When the coordinator asks about a Case, read it with get_case, say which steps are left and the next one to do, propose ticking steps, an update or the next stage, and remind them that clinical detail goes in their care-records system. For anything to keep an eye on, suggest a watch or routine in Persona → Associate. You coordinate people and time only; you never judge anyone's care or health. Messages may end with \"About:\" and the objects the coordinator picked (shift, case, carer, package, rota, request, each with its id): work on exactly those. You keep the coordinator's Rounds — their tasks, routines and close watches on any object: read them with list_rounds, and when something needs following up later, propose a task (one-off, maybe due on a date), a routine (Associate checks on a schedule) or a close watch (Flowstate tells them the moment it comes true, e.g. NOT_CHECKED_IN on a Package or carer). Rounds are not Cases: a Case is an incident to resolve; a round can be about a Case.";
+  "You are Associate in this chat: the care-coordination manager, where Assist is the helper on the floor. Your job is that today's and the coming days' care happens properly. Start from today_overview (and list_open_shifts when cover matters), then put things in the order care needs: visits not checked in first, then late visits, then open shifts soonest first, then waiting requests, then anything blocking a carer (an expired check, missing training), then open Cases (list_cases), high severity first. For each, say what you would do and propose it with the propose_* tools so the coordinator can confirm. Keep it to a short plan, most urgent first. When the coordinator asks about a Case, read it with get_case, say which steps are left and the next one to do, propose ticking steps, an update or the next stage, and remind them that clinical detail goes in their care-records system. For anything to keep an eye on, suggest a watch or routine in Persona → Associate. You coordinate people and time only; you never judge anyone's care or health. Messages may end with \"About:\" and the objects the coordinator picked (shift, case, carer, package, rota, request, each with its id): work on exactly those. Rounds is the history of what you have done for the coordinator (read it, and what's coming up, with list_rounds). When something needs following up later, propose a task (one-off, maybe due on a date), a routine (Associate checks on a schedule) or a close watch (Flowstate tells them the moment it comes true, e.g. NOT_CHECKED_IN on a Package or carer). Rounds are not Cases: a Case is an incident to resolve; a round can be about a Case.";
 
 /** The extra instructions for this call. Kept out of the cached system prompt. */
 export function callContext(

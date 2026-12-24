@@ -14,6 +14,7 @@ import {
 import { recordAudit } from "@/lib/audit";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { logRound, objectOfInput } from "@/lib/rounds";
 
 /** The coordinator confirms or declines a change Assist proposed. */
 export async function decideProposal(
@@ -48,6 +49,14 @@ export async function decideProposal(
     },
   });
   if (result.ok) {
+    const input = action.input as Record<string, unknown>;
+    await logRound(user, {
+      kind: "CHANGE",
+      title: action.summary,
+      detail: result.message,
+      chatId: action.conversationId,
+      ...(await objectOfInput(user.agencyId, input)),
+    });
     await recordAudit(user, {
       action: `assist.${action.tool.replace("propose_", "")}`,
       summary: `Assist: ${result.message}`,
@@ -59,6 +68,7 @@ export async function decideProposal(
       "/shifts/open",
       "/shifts/manage",
       "/shifts/requests",
+      "/persona/rounds",
     ])
       revalidatePath(p);
   }

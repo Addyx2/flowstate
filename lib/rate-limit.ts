@@ -9,8 +9,15 @@ import { prisma } from "./db";
  * window. One atomic statement: concurrent calls can't both slip through.
  * Fails open (allows) if the database can't be reached.
  */
-export async function allow(key: string, limit: number, windowSecs: number, now = new Date()): Promise<boolean> {
-  const windowStart = new Date(Math.floor(now.getTime() / (windowSecs * 1000)) * windowSecs * 1000);
+export async function allow(
+  key: string,
+  limit: number,
+  windowSecs: number,
+  now = new Date(),
+): Promise<boolean> {
+  const windowStart = new Date(
+    Math.floor(now.getTime() / (windowSecs * 1000)) * windowSecs * 1000,
+  );
   try {
     const rows = await prisma.$queryRaw<{ count: number }[]>`
       INSERT INTO "RateLimit" ("key", "windowStart", "count") VALUES (${key}, ${windowStart}, 1)
@@ -29,7 +36,11 @@ export async function allow(key: string, limit: number, windowSecs: number, now 
 export async function callerIp(): Promise<string> {
   try {
     const h = await headers();
-    return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+    return (
+      h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      h.get("x-real-ip") ||
+      "unknown"
+    );
   } catch {
     return "unknown";
   }

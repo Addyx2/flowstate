@@ -121,7 +121,10 @@ export function parseMoney(value: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-const UK_DATE_FORMATS: { regex: RegExp; build: (m: RegExpMatchArray) => Date }[] = [
+const UK_DATE_FORMATS: {
+  regex: RegExp;
+  build: (m: RegExpMatchArray) => Date;
+}[] = [
   {
     // DD/MM/YYYY — UK default, and not interchangeable with MM/DD.
     regex: /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/,
@@ -155,8 +158,12 @@ export function parseDate(value: string): Date | null {
       if (Number.isNaN(date.getTime())) return null;
       // Reject dates JavaScript would roll over, like 31/02 becoming 3 March.
       const iso = /^\d{4}-/.test(raw);
-      const [day, month] = iso ? [Number(match[3]), Number(match[2])] : [Number(match[1]), Number(match[2])];
-      return date.getDate() === day && date.getMonth() === month - 1 ? date : null;
+      const [day, month] = iso
+        ? [Number(match[3]), Number(match[2])]
+        : [Number(match[1]), Number(match[2])];
+      return date.getDate() === day && date.getMonth() === month - 1
+        ? date
+        : null;
     }
   }
   return null;

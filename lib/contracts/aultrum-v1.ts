@@ -26,7 +26,11 @@ export const shiftCard = z.object({
   night: z.boolean(),
   weekend: z.boolean(),
   sleepIn: z.boolean(),
-  pay: z.object({ rate: z.number().nullable(), total: z.number().nullable(), hours: z.number() }),
+  pay: z.object({
+    rate: z.number().nullable(),
+    total: z.number().nullable(),
+    hours: z.number(),
+  }),
 });
 
 export const heroShift = shiftCard.extend({
@@ -56,7 +60,13 @@ export const homeScreen = z.object({
   org: z.string(),
   current: heroShift.nullable(),
   offers: z.array(z.object({ id: z.string(), shift: shiftCard })),
-  toSign: z.array(shiftCard.extend({ timesheetId: z.string(), needs: z.enum(["yours", "theirs"]), homeSignsInWorkspace: z.boolean() })),
+  toSign: z.array(
+    shiftCard.extend({
+      timesheetId: z.string(),
+      needs: z.enum(["yours", "theirs"]),
+      homeSignsInWorkspace: z.boolean(),
+    }),
+  ),
   upcoming: z.array(shiftCard),
   payCutoff: iso,
   payDay: iso,
@@ -64,7 +74,12 @@ export const homeScreen = z.object({
 
 export const poolScreen = z.object({
   org: z.string(),
-  shifts: z.array(shiftCard.extend({ request: z.enum(["PENDING", "ACCEPTED", "REJECTED"]).nullable(), unavailable: z.boolean() })),
+  shifts: z.array(
+    shiftCard.extend({
+      request: z.enum(["PENDING", "ACCEPTED", "REJECTED"]).nullable(),
+      unavailable: z.boolean(),
+    }),
+  ),
 });
 
 export const calendarScreen = z.object({
@@ -74,7 +89,15 @@ export const calendarScreen = z.object({
   shifts: z.array(shiftCard),
   requests: z.array(shiftCard),
   blockedDays: z.array(day),
-  rules: z.array(z.object({ id: z.string(), startsOn: day, endsOn: day, weekday: z.number().int().nullable(), reason: z.string().nullable() })),
+  rules: z.array(
+    z.object({
+      id: z.string(),
+      startsOn: day,
+      endsOn: day,
+      weekday: z.number().int().nullable(),
+      reason: z.string().nullable(),
+    }),
+  ),
 });
 
 export const checkState = z.enum(["OK", "DUE_SOON", "EXPIRED", "MISSING"]);
@@ -95,7 +118,12 @@ export const passportScreen = z.object({
 
 export const peakScreen = z.union([
   z.object({ org: z.string(), on: z.literal(false) }),
-  z.object({ org: z.string(), on: z.literal(true), url: z.string().optional(), problem: z.string().optional() }),
+  z.object({
+    org: z.string(),
+    on: z.literal(true),
+    url: z.string().optional(),
+    problem: z.string().optional(),
+  }),
 ]);
 
 export const timesheetsScreen = z.object({
@@ -121,7 +149,12 @@ export const timesheetsScreen = z.object({
 });
 
 /** Every action's answer, from either API. `go` is a page in the calling app to open next. */
-export const actionResult = z.object({ ok: z.boolean().optional(), message: z.string().optional(), error: z.string().optional(), go: z.string().optional() });
+export const actionResult = z.object({
+  ok: z.boolean().optional(),
+  message: z.string().optional(),
+  error: z.string().optional(),
+  go: z.string().optional(),
+});
 
 // Supply API v1
 
@@ -192,5 +225,15 @@ export const supplyTimesheets = z.object({
 });
 
 /** Paths and the shape each GET answers with. */
-export const carerScreens = { home: homeScreen, pool: poolScreen, calendar: calendarScreen, passport: passportScreen, peak: peakScreen, timesheets: timesheetsScreen };
-export const supplyReads = { overview: supplyOverview, timesheets: supplyTimesheets };
+export const carerScreens = {
+  home: homeScreen,
+  pool: poolScreen,
+  calendar: calendarScreen,
+  passport: passportScreen,
+  peak: peakScreen,
+  timesheets: timesheetsScreen,
+};
+export const supplyReads = {
+  overview: supplyOverview,
+  timesheets: supplyTimesheets,
+};

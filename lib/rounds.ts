@@ -12,10 +12,11 @@ import { rapportLevel } from "./qualifiers";
 import { describeSchedule, nextRun, parseTime, type Cadence } from "./schedule";
 
 /**
- * Rounds (D73): everything Associate is doing for one person — tasks,
- * routines and close watches, each maybe on an object (a carer, Package,
- * shift, Case, rota or request). Cases stay incidents (D72); a round can be
- * about a Case.
+ * Rounds (D74): the history of what Associate has done for one coordinator —
+ * changes they confirmed, routine runs, close watches that came true, tasks
+ * done — each maybe on an object (a carer, Package, shift, Case, rota or
+ * request). What's still to come (open tasks, routines, active watches) is
+ * "coming up" (D73). Cases stay incidents (D72); a round can be about a Case.
  */
 
 type Actor = { id: string; agencyId: string; email: string };
@@ -260,7 +261,7 @@ export async function createWatch(
   };
 }
 
-export interface Round {
+export interface Upcoming {
   id: string;
   type: "task" | "routine" | "watch";
   title: string;
@@ -270,15 +271,20 @@ export interface Round {
   when: Date | null;
 }
 
-const dueFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+const dueFmt = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
 const ukDay = (d: Date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(d);
 
-/** Everything on one person's Rounds, most pressing first. */
-export async function roundsFor(
+/** What's still to come on one person's Rounds, most pressing first. */
+export async function comingUp(
   user: { id: string; agencyId: string },
   now = new Date(),
-): Promise<Round[]> {
+): Promise<Upcoming[]> {
   const [tasks, routines, watches] = await Promise.all([
     prisma.roundTask.findMany({
       where: {
@@ -316,8 +322,8 @@ export async function roundsFor(
   const obj = (kind: string | null, id: string | null, label: string | null) =>
     kind && id && label ? { kind, label, href: objectHref(kind, id) } : null;
 
-  const rounds: Round[] = [
-    ...tasks.map((t): Round => {
+  const rounds: Upcoming[] = [
+    ...tasks.map((t): Upcoming => {
       const day = t.dueOn ? t.dueOn.toISOString().slice(0, 10) : null;
       return {
         id: t.id,
@@ -337,7 +343,7 @@ export async function roundsFor(
         when: t.dueOn,
       };
     }),
-    ...watches.map((w): Round => {
+    ...watches.map((w): Upcoming => {
       const p = pkgs.find((x) => x.id === w.packageId);
       const c = carers.find((x) => x.id === w.carerId);
       return {
@@ -360,7 +366,7 @@ export async function roundsFor(
       };
     }),
     ...routines.map(
-      (r): Round => ({
+      (r): Upcoming => ({
         id: r.id,
         type: "routine",
         title: r.name,
@@ -371,7 +377,7 @@ export async function roundsFor(
       }),
     ),
   ];
-  const order: Record<Round["state"], number> = {
+  const order: Record<Upcoming["state"], number> = {
     fired: 0,
     overdue: 1,
     due: 2,
@@ -384,4 +390,135 @@ export async function roundsFor(
       order[a.state] - order[b.state] ||
       (a.when?.getTime() ?? Infinity) - (b.when?.getTime() ?? Infinity),
   );
+}
+
+// ── History ────────────────────────────────────────────────────────────────
+
+export type RoundKind = "CHANGE" | "ROUTINE" | "WATCH" | "TASK";
+export const ROUND_KINDS: Record<RoundKind, string> = {
+  CHANGE: "Change made",
+  ROUTINE: "Routine run",
+  WATCH: "Close watch came true",
+  TASK: "Task done",
+};
+
+/** Write one round to the history. Never throws: history mustn't break the work. */
+export async function logRound(
+  user: { id: string; agencyId: string },
+  e: {
+    kind: RoundKind;
+    title: string;
+    detail?: string | null;
+    ok?: boolean;
+    objectKind?: string | null;
+    objectId?: string | null;
+    objectLabel?: string | null;
+    chatId?: string | null;
+    at?: Date;
+  },
+) {
+  try {
+    await prisma.roundEntry.create({
+      data: {
+        agencyId: user.agencyId,
+        userId: user.id,
+        kind: e.kind,
+        title: e.title.slice(0, 200),
+        detail: e.detail?.slice(0, 2000) ?? null,
+        ok: e.ok ?? true,
+        objectKind: e.objectKind && e.objectId ? e.objectKind : null,
+        objectId: e.objectKind && e.objectId ? e.objectId : null,
+        objectLabel:
+          e.objectKind && e.objectId
+            ? (e.objectLabel?.slice(0, 120) ?? null)
+            : null,
+        chatId: e.chatId ?? null,
+        ...(e.at ? { createdAt: e.at } : {}),
+      },
+    });
+  } catch (err) {
+    console.error("rounds: couldn't log", err);
+  }
+}
+
+/** The object a confirmed proposal was about, from its input. */
+export async function objectOfInput(
+  agencyId: string,
+  input: Record<string, unknown>,
+) {
+  const pairs: [string, unknown][] = [
+    [String(input.objectKind ?? ""), input.objectId],
+    ["case", input.caseId],
+    ["shift", input.shiftId],
+    ["package", input.packageId],
+    ["carer", input.carerId],
+    ["rota", input.rotaId],
+    ["request", input.requestId],
+  ];
+  for (const [kind, id] of pairs) {
+    if (!kind || typeof id !== "string" || !id) continue;
+    const label = await objectLabel(agencyId, kind, id).catch(() => null);
+    if (label) return { objectKind: kind, objectId: id, objectLabel: label };
+  }
+  return {};
+}
+
+export interface HistoryEntry {
+  id: string;
+  kind: RoundKind;
+  title: string;
+  detail: string | null;
+  ok: boolean;
+  object: { kind: string; label: string; href: string | null } | null;
+  chatHref: string | null;
+  at: Date;
+}
+
+/** One person's Rounds history, newest first. */
+export async function historyFor(
+  user: { id: string },
+  opts: { kind?: RoundKind; take?: number; since?: Date } = {},
+): Promise<HistoryEntry[]> {
+  const rows = await prisma.roundEntry.findMany({
+    where: {
+      userId: user.id,
+      ...(opts.kind ? { kind: opts.kind } : {}),
+      ...(opts.since ? { createdAt: { gte: opts.since } } : {}),
+    },
+    orderBy: { createdAt: "desc" },
+    take: opts.take ?? 100,
+  });
+  const chats = rows.some((r) => r.chatId)
+    ? await prisma.assistConversation.findMany({
+        where: {
+          id: { in: rows.flatMap((r) => (r.chatId ? [r.chatId] : [])) },
+          userId: user.id,
+        },
+        select: { id: true, mode: true },
+      })
+    : [];
+  return rows.map((r) => {
+    const chat = chats.find((c) => c.id === r.chatId);
+    return {
+      id: r.id,
+      kind: (r.kind in ROUND_KINDS ? r.kind : "CHANGE") as RoundKind,
+      title: r.title,
+      detail: r.detail,
+      ok: r.ok,
+      object:
+        r.objectKind && r.objectId && r.objectLabel
+          ? {
+              kind: r.objectKind,
+              label: r.objectLabel,
+              href: objectHref(r.objectKind, r.objectId),
+            }
+          : null,
+      chatHref: chat
+        ? chat.mode === "ASSOCIATE"
+          ? `/persona/c/${chat.id}`
+          : `/persona/assist/c/${chat.id}`
+        : null,
+      at: r.createdAt,
+    };
+  });
 }

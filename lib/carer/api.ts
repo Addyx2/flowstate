@@ -15,13 +15,24 @@ export async function carerClaims(request: Request) {
   return auth.startsWith("Bearer ") ? verifyCarerToken(auth.slice(7)) : null;
 }
 
-export async function carerFromRequest(request: Request): Promise<CarerRef | null> {
+export async function carerFromRequest(
+  request: Request,
+): Promise<CarerRef | null> {
   const claims = await carerClaims(request);
   if (!claims) return null;
-  const carer = await prisma.carer.findFirst({ where: { aultrumSub: claims.sub, agencyId: claims.org, status: { not: "INACTIVE" } }, select: { id: true, agencyId: true } });
+  const carer = await prisma.carer.findFirst({
+    where: {
+      aultrumSub: claims.sub,
+      agencyId: claims.org,
+      status: { not: "INACTIVE" },
+    },
+    select: { id: true, agencyId: true },
+  });
   return carer ? { agencyId: carer.agencyId, carerId: carer.id } : null;
 }
 
 const noStore = { "Cache-Control": "no-store" };
-export const json = (body: unknown, status = 200) => Response.json(body, { status, headers: noStore });
-export const unauthorised = () => json({ error: "Not signed in to this organisation" }, 401);
+export const json = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: noStore });
+export const unauthorised = () =>
+  json({ error: "Not signed in to this organisation" }, 401);

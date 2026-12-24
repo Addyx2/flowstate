@@ -29,4 +29,8 @@ export const sectionChoicesCookie = (choices: SectionChoices) =>
     .join(",");
 
 /** Whether a category shows its pages: the person's choice, else open only if it holds the current page. */
-export const sectionOpen = (choices: SectionChoices, title: string, holdsActive: boolean) => choices[title] ?? holdsActive;
+export const sectionOpen = (
+  choices: SectionChoices,
+  title: string,
+  holdsActive: boolean,
+) => choices[title] ?? holdsActive;

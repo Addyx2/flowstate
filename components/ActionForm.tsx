@@ -30,7 +30,11 @@ export function ActionForm({
       {children}
       {state.error ? <p className="text-sm text-bad">{state.error}</p> : null}
       {state.ok ? <p className="text-sm text-ok">{state.ok}</p> : null}
-      <button type="submit" disabled={pending} className={quiet ? ghostButtonClass : buttonClass}>
+      <button
+        type="submit"
+        disabled={pending}
+        className={quiet ? ghostButtonClass : buttonClass}
+      >
         {pending ? "Saving…" : submit}
       </button>
     </form>

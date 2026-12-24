@@ -15,22 +15,32 @@ const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7;
 function getSecret(): string {
   const secret = process.env.AUTH_SECRET;
   if (!secret || secret.length < 16) {
-    if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET must be set to a strong value in production");
+    if (process.env.NODE_ENV === "production")
+      throw new Error(
+        "AUTH_SECRET must be set to a strong value in production",
+      );
     return "dev-insecure-secret-change-me-1234567890";
   }
   return secret;
 }
 
-const sign = (payload: string) => createHmac("sha256", getSecret()).update(payload).digest("base64url");
+const sign = (payload: string) =>
+  createHmac("sha256", getSecret()).update(payload).digest("base64url");
 
 // `${userId}.${sessionVersion}.${expires}.${signature}`. Bumping
 // User.sessionVersion revokes every session for that user.
-export function createSessionToken(userId: string, sessionVersion = 0, ttlMs = SESSION_TTL_MS): string {
+export function createSessionToken(
+  userId: string,
+  sessionVersion = 0,
+  ttlMs = SESSION_TTL_MS,
+): string {
   const payload = `${userId}.${sessionVersion}.${Date.now() + ttlMs}`;
   return `${payload}.${sign(payload)}`;
 }
 
-export function verifySessionToken(token: string | undefined | null): { userId: string; version: number } | null {
+export function verifySessionToken(
+  token: string | undefined | null,
+): { userId: string; version: number } | null {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 4) return null;
@@ -40,32 +50,53 @@ export function verifySessionToken(token: string | undefined | null): { userId: 
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   const expires = Number(expiresRaw);
   const version = Number(versionRaw);
-  if (!Number.isFinite(expires) || expires < Date.now() || !Number.isInteger(version)) return null;
+  if (
+    !Number.isFinite(expires) ||
+    expires < Date.now() ||
+    !Number.isInteger(version)
+  )
+    return null;
   return { userId, version };
 }
 
-export async function setSessionCookie(user: { id: string; sessionVersion: number }) {
-  (await cookies()).set(SESSION_COOKIE, createSessionToken(user.id, user.sessionVersion), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_TTL_MS / 1000,
-  });
+export async function setSessionCookie(user: {
+  id: string;
+  sessionVersion: number;
+}) {
+  (await cookies()).set(
+    SESSION_COOKIE,
+    createSessionToken(user.id, user.sessionVersion),
+    {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: SESSION_TTL_MS / 1000,
+    },
+  );
 }
 
 export const hashPassword = (password: string) => bcrypt.hash(password, 10);
-export const verifyPassword = (password: string, hash: string | null) => (hash ? bcrypt.compare(password, hash) : Promise.resolve(false));
+export const verifyPassword = (password: string, hash: string | null) =>
+  hash ? bcrypt.compare(password, hash) : Promise.resolve(false);
 
 export const getSessionUser = cache(async () => {
-  const session = verifySessionToken((await cookies()).get(SESSION_COOKIE)?.value);
+  const session = verifySessionToken(
+    (await cookies()).get(SESSION_COOKIE)?.value,
+  );
   if (!session) return null;
-  const user = await prisma.user.findUnique({ where: { id: session.userId }, include: { agency: true } });
-  if (!user || user.deactivatedAt || user.sessionVersion !== session.version) return null;
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    include: { agency: true },
+  });
+  if (!user || user.deactivatedAt || user.sessionVersion !== session.version)
+    return null;
   return user;
 });
 
-export type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
+export type SessionUser = NonNullable<
+  Awaited<ReturnType<typeof getSessionUser>>
+>;
 
 export async function requireUser() {
   const user = await getSessionUser();

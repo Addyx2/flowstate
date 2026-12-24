@@ -30,19 +30,36 @@ export function LinkMaker({
   return (
     <form action={formAction} className={cn("space-y-2", className)}>
       {children}
-      <button type="submit" disabled={pending} className={quiet ? "text-[12px] text-accent hover:underline disabled:opacity-50" : children ? buttonClass : ghostButtonClass}>
+      <button
+        type="submit"
+        disabled={pending}
+        className={
+          quiet
+            ? "text-[12px] text-accent hover:underline disabled:opacity-50"
+            : children
+              ? buttonClass
+              : ghostButtonClass
+        }
+      >
         {pending ? "Making…" : submit}
       </button>
       {state.error ? <p className="text-sm text-bad">{state.error}</p> : null}
       {state.url ? (
         <div className="flex flex-wrap items-center gap-2 border border-accent/30 bg-accent-soft p-2">
-          <code className="min-w-0 flex-1 break-all text-xs text-ink">{state.url}</code>
-          {state.ok ? <span className="text-[13px] text-muted">{state.ok}</span> : null}
+          <code className="min-w-0 flex-1 break-all text-xs text-ink">
+            {state.url}
+          </code>
+          {state.ok ? (
+            <span className="text-[13px] text-muted">{state.ok}</span>
+          ) : null}
           <button
             type="button"
             className="label-title text-[13px] text-accent"
             onClick={() => {
-              navigator.clipboard?.writeText(state.url!).then(() => setCopied(true), () => setCopied(false));
+              navigator.clipboard?.writeText(state.url!).then(
+                () => setCopied(true),
+                () => setCopied(false),
+              );
             }}
           >
             {copied ? "Copied" : "Copy"}

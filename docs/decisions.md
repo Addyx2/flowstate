@@ -896,3 +896,27 @@ turned on, which keeps the database awake.
   and Associate. "Routines and watches" in the menu becomes **Rounds**; the old
   page stays for rules and the full forms.
 
+### D74 — Rounds is the history of Associate's work; Persona gets its own side panel (24 Dec 2026)
+Supersedes D73 where they differ. As the founder set out:
+- **Rounds is history:** what Associate has done for a coordinator, day by
+  day. That covers changes they confirmed, routines it ran, close watches that
+  came true, and tasks done. Each entry is linked to its object and its
+  conversation. It's written by `logRound` (`lib/rounds.ts`) when a proposal
+  is confirmed, a routine runs, a watch fires or a task is ticked, and stored
+  as `RoundEntry`. It never breaks the work it records.
+- Open tasks, routines and active watches are **coming up**: a side card on
+  Rounds, managed in Routines and watches. Tasks, routines, watches and the
+  object picker from D73 stay.
+- **Persona has its own side panel**, laid out like Claude's projects and
+  chats. Clicking Persona in the app's rail opens `/persona` with a panel
+  holding:
+  - New chat with Associate;
+  - Rounds, Routines and watches, and Pushbots;
+  - recent Rounds, where projects sit in Claude;
+  - Recents (Associate chats, with Show more);
+  - **Recent Assists**, folded until clicked.
+  On phones the same links stay in the page.
+- **"Your care partner, helping keep quality high across all your Packages"
+  is marketing copy for the website,** not a line inside the product.
+- Routine runs are now saved as Associate chats, and their email links there.
+
