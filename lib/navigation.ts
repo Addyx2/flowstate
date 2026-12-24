@@ -118,6 +118,15 @@ const ALL_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "Cases",
+    group: "flowstate",
+    icon: "M9 4h6l1 2h3v14H5V6h3zM9 11h6M9 15h4",
+    href: "/cases",
+    built: true,
+    purpose:
+      "Incidents to follow through, from a missed visit to a medication error: reported, investigated, acted on and resolved, with Associate to help.",
+  },
+  {
     title: "Supply",
     group: "flowstate",
     icon: "M3 7h13v10H3zM16 10h3l2 3v4h-5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",

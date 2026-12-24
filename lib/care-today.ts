@@ -1,5 +1,6 @@
 import { prisma } from "./db";
 import { fmtRange, fullName } from "./format";
+import { CATEGORY, caseRef, STAGE } from "./cases";
 import { computeLayers } from "./qualifiers";
 
 const DAY = 86_400_000;
@@ -56,6 +57,19 @@ export async function careToday(agencyId: string, now = new Date()) {
     prisma.shiftRequest.count({ where: { agencyId, status: "PENDING" } }),
     computeLayers(agencyId, now),
   ]);
+  // Cases that need someone: just reported, or high severity and still open.
+  const cases = await prisma.incident.findMany({
+    where: {
+      agencyId,
+      OR: [
+        { stage: "REPORTED" },
+        { severity: "HIGH", stage: { not: "RESOLVED" } },
+      ],
+    },
+    include: { package: { select: { name: true } } },
+    orderBy: [{ severity: "desc" }, { occurredAt: "asc" }],
+    take: 5,
+  });
 
   const missed = visits.filter(
     (s) =>
@@ -89,7 +103,7 @@ export async function careToday(agencyId: string, now = new Date()) {
       title: `Not checked in · ${s.package.name}`,
       detail: `${fmtRange(s.startAt, s.endAt)} · ${s.carer ? fullName(s.carer) : "no carer"}`,
       href: `/shifts/${s.id}`,
-      ask: `The ${fmtRange(s.startAt, s.endAt)} visit for ${s.package.name} isn't checked in. What should I do?`,
+      ask: `The ${fmtRange(s.startAt, s.endAt)} visit for ${s.package.name} (shiftId ${s.id}) isn't checked in. What should I do, and should I open an attendance case?`,
     })),
     ...late.map((s) => ({
       key: `late-${s.id}`,
@@ -119,6 +133,14 @@ export async function careToday(agencyId: string, now = new Date()) {
         ask: `Find cover for the ${n > 1 ? `${n} open shifts` : "open shift"} at ${s.package.name}, ${fmtRange(s.startAt, s.endAt)}.`,
       };
     }),
+    ...cases.map((c) => ({
+      key: `case-${c.id}`,
+      tone: (c.severity === "HIGH" ? "bad" : "warn") as "bad" | "warn",
+      title: `${caseRef(c.number)} · ${c.title}`,
+      detail: `${CATEGORY[c.category].label} case · ${STAGE[c.stage].label.toLowerCase()}${c.package ? ` · ${c.package.name}` : ""}`,
+      href: `/cases/${c.id}`,
+      ask: `What should I do next on case ${caseRef(c.number)} (caseId ${c.id})?`,
+    })),
     ...blocks.slice(0, 5).map((f) => ({
       key: `block-${f.id}`,
       tone: "bad" as const,

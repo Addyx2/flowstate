@@ -136,6 +136,7 @@ model Agency {
   supplierInvoices SupplierInvoice[]
   referrals        Referral[]
   creditUses       CreditUse[]
+  incidents        Incident[]
 }
 
 model User {
@@ -161,14 +162,17 @@ model User {
   passwordTokenExpAt DateTime?
   createdAt          DateTime  @default(now())
 
-  carer            Carer?
-  assistChats      AssistConversation[]
-  routines         Routine[]
-  directives       Directive[]
-  notes            Note[]
-  sharedNotes      NoteShare[]
-  carerCasesOpened CarerCase[]
-  carerComments    CarerComment[]
+  carer             Carer?
+  assistChats       AssistConversation[]
+  routines          Routine[]
+  directives        Directive[]
+  notes             Note[]
+  sharedNotes       NoteShare[]
+  carerCasesOpened  CarerCase[]
+  carerComments     CarerComment[]
+  incidentsOwned    Incident[]           @relation("IncidentOwner")
+  incidentsReported Incident[]           @relation("IncidentReporter")
+  incidentEntries   IncidentEntry[]
 }
 
 /// A job role the agency staffs, and the training it needs (Competence layer).
@@ -222,6 +226,7 @@ model Carer {
   offers    ShiftOffer[]
   cases     CarerCase[]
   comments  CarerComment[]
+  incidents Incident[]
 
   @@index([agencyId])
 }
@@ -272,6 +277,7 @@ model Package {
   links      Link[]
   invoices   Invoice[]
   members    PackageMember[]
+  incidents  Incident[]
 
   @@index([agencyId])
 }
@@ -365,6 +371,7 @@ model Shift {
   offers         ShiftOffer[]
   invoiceLines   InvoiceLine[]
   supplyRequests SupplyRequest[]
+  incidents      Incident[]
 
   @@index([agencyId, startAt])
   @@index([carerId, startAt])
@@ -1004,4 +1011,94 @@ model CreditUse {
   createdAt DateTime @default(now())
 
   @@index([agencyId, createdAt])
+}
+
+enum IncidentCategory {
+  ATTENDANCE
+  MEDICATION
+  SAFEGUARDING
+  ACCIDENT
+  COMPLAINT
+  CONDUCT
+  ACCESS
+  OTHER
+}
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum IncidentStage {
+  REPORTED
+  INVESTIGATING
+  ACTION
+  RESOLVED
+}
+
+/// A Case (D72): an incident to coordinate from report to resolution — a
+/// missed visit, a medication error, a complaint. Flowstate holds who, when,
+/// which visit, the steps and the outcome. Clinical and medication detail
+/// stays in the provider's care-records system; a Case holds only its reference.
+model Incident {
+  id            String           @id @default(cuid())
+  agencyId      String
+  agency        Agency           @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  number        Int
+  category      IncidentCategory
+  severity      IncidentSeverity @default(MEDIUM)
+  stage         IncidentStage    @default(REPORTED)
+  title         String           @db.VarChar(120)
+  summary       String?          @db.VarChar(2000)
+  occurredAt    DateTime
+  packageId     String?
+  package       Package?         @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  carerId       String?
+  carer         Carer?           @relation(fields: [carerId], references: [id], onDelete: SetNull)
+  shiftId       String?
+  shift         Shift?           @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  ownerId       String?
+  owner         User?            @relation("IncidentOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  reportedById  String?
+  reportedBy    User?            @relation("IncidentReporter", fields: [reportedById], references: [id], onDelete: SetNull)
+  /// Where the details live in the provider's care-records system.
+  careRecordRef String?          @db.VarChar(120)
+  dueOn         DateTime?        @db.Date
+  outcome       String?          @db.VarChar(1000)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  resolvedAt    DateTime?
+
+  steps   IncidentStep[]
+  entries IncidentEntry[]
+
+  @@unique([agencyId, number])
+  @@index([agencyId, stage])
+}
+
+model IncidentStep {
+  id         String    @id @default(cuid())
+  incidentId String
+  incident   Incident  @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  order      Int
+  text       String    @db.VarChar(200)
+  doneAt     DateTime?
+  doneById   String?
+
+  @@index([incidentId, order])
+}
+
+/// The Case's timeline: updates people write, and what changed.
+model IncidentEntry {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  kind       String   @default("NOTE") // NOTE | STAGE | STEP | OPENED
+  body       String   @db.VarChar(1000)
+  createdAt  DateTime @default(now())
+
+  @@index([incidentId, createdAt])
 }

@@ -848,3 +848,25 @@ turned on, which keeps the database awake.
   (Assist is no longer a menu item; Associate's old page is "Routines and
   watches").
 
+### D72 — Cases: incidents coordinated from report to resolution, with Associate (24 Dec 2026)
+- As the founder asked: **Flowstate / Cases** (`/cases`) follows an incident
+  through four stages — **Reported, Investigating, Action, Resolved** (resolving
+  needs an outcome). Kinds: attendance, medication, safeguarding, accident or
+  near miss, complaint, staff conduct, access or property, other. Each has a
+  severity, an owner, a due date, links to the visit, Package and carer, a
+  checklist of **steps** and a **timeline**.
+- **Scope line (docs/scope.md):** a Case holds who, when, which visit, the
+  steps and the outcome — **never clinical or medication detail**. A
+  medication case records *that* something happened and how it was followed
+  up; the details live in the provider's care-records system and the Case
+  keeps only its **reference**. Forms and Associate say so.
+- Starting steps are prompts the provider can add to; they never claim to meet
+  a regulation ("your registered manager decides whether a notification is
+  needed"). Safety steps say ring 999 or NHS 111.
+- **Associate** reads Cases (`list_cases`, `get_case`) and proposes opening one,
+  ticking a step, adding an update or moving the stage — each waits for the
+  coordinator to confirm. Each Case page has "Work it through with Associate";
+  Persona's Care today lists Cases just reported or high severity; a shift page
+  has "Report a case". Audit prefix `case.*`.
+- Stored as `Incident` (`CarerCase` is the HR case on a carer's profile, D62).
+
