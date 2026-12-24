@@ -145,14 +145,13 @@ export default async function PushbotsPage() {
       ) : null}
 
       <p className="mb-6 text-[13px] text-muted">
-        Each text sent or received uses credits from your organisation&apos;s
-        Allowance.{" "}
+        Each text sent or received uses your organisation&apos;s Persona Credits.{" "}
         {user.role === "ADMIN" ? (
           <Link className={linkClass} href="/account/credits">
             See credits and today&apos;s limits
           </Link>
         ) : (
-          "An admin can see them under Account → Credits."
+          "An admin can see them under Account → Plan and credits."
         )}
       </p>
 

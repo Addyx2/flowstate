@@ -45,9 +45,9 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Hidden for the pilot** (D54: `NEXT_PUBLIC_ELEMENTS_ON=1` shows them). **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; Flowstate connected in Canvas (3 Dec 2026) |
 | Peak (in Canvas) | `lib/elements-sync.ts`, `lib/carer/screens.ts`, `spec/peak.md` | **Built** (D44–D50) — Chorals (never expire, move with the carer), Passionboard, recognition, praise, Milestones, Gems, Cashbacks with a provider-neutral card-linking connection; the Peak CV (D51); Flowstate sends visits, pick-ups, checks, praise; carer app's Peak screen. Flowstate connected and trusted in Canvas (3 Dec 2026) |
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
-| Credits and usage limits | `/account/credits`, `lib/credits.ts` | **Done** (D65) — Pushbot texts and Assist spend Aultrum ID Allowance credits; daily limits; needs Aultrum ID's `claude/flowstate-allowance` branch merged and deployed to be charged |
+| Plan, Persona Credits and usage limits | `/account/credits`, `lib/billing.ts`, `lib/credits.ts` | **Done** (D65, D77) — Pushbot texts and Assist spend Aultrum ID Allowance credits; daily limits; needs Aultrum ID's `claude/flowstate-allowance` branch merged and deployed to be charged |
 | Preferred carer gender | `lib/gender.ts`, Package page, carer profile | **Done** (D64) — Packages and residents/patients prefer a female or male carer; suggestions and readiness respect it |
-| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 102 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
+| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 119 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
 
 ## Deployed
 
@@ -105,6 +105,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D77: Plan and credits page (plans, active carers, Increased Allowance, Persona Credits top-ups); daily carer report to Aultrum ID. Needs Aultrum ID's `claude/flowstate-allowance` branch live, then Stripe |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D76: Persona simplified — one ask box with Add, "Needs you today" in the first screen, Persona panel on phones, full-page chats, tickable tasks on Rounds, clearer Routines and watches; unsent messages are kept |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D75: Payers and contracts — payers, rate cards, contracts with commissioned hours and split funding; invoices per contract per cycle (weekly, four-weekly, monthly); Package funding card; unfunded visits in Care today and Associate; demo reset now clears invoices first |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D74: Rounds becomes the history of Associate's work (RoundEntry); Persona side panel like Claude (Rounds, Recents, folded Recent Assists); care-partner line moved to marketing |

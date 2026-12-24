@@ -262,9 +262,9 @@ const ALL_SECTIONS: NavSection[] = [
       },
       {
         href: "/account/credits",
-        label: "Credits",
+        label: "Plan and credits",
         purpose:
-          "Your organisation's credits for Pushbot texts and Assist, and today's usage limits.",
+          "Your organisation's plan, the carers it covers, Persona Credits and today's usage limits.",
         built: true,
       },
       {
@@ -408,9 +408,9 @@ export const QUICK_ACTIONS: {
       "associate routine schedule briefing directive rule watch let me know",
   },
   {
-    label: "Credits and usage",
+    label: "Plan, Persona Credits and usage",
     href: "/account/credits",
-    keywords: "allowance balance top up billing usage limits texts assist",
+    keywords: "allowance balance top up billing plan price carers credits usage limits texts assist",
     adminOnly: true,
   },
   {

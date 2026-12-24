@@ -218,7 +218,15 @@ export interface AllowanceView {
     pence: number;
     credits: number;
     line: string;
+    /** Active carers the plan covers; none for a plan agreed by hand. */
+    carers?: number;
+    /** Agreed with Aultrum rather than bought here. */
+    contact?: boolean;
   }[];
+  packs?: { key: string; credits: number; pence: number }[];
+  /** A month's price for each active carer beyond the plan. */
+  extraCarerPence?: number;
+  contactUrl?: string;
 }
 
 /** The organisation's Allowance as Aultrum ID sees it. Null when it can't be reached. */

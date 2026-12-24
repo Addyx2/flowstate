@@ -974,3 +974,28 @@ D73 and D74 where they differ:
 - The Assist button is hidden inside Persona; ⌘J still works.
 - Setup problems are explained without technical names; the cause goes to
   the server log.
+
+### D77 — Plans cover active carers; Persona Credits are issued and bought (24 Dec 2026)
+- As the founder chose: two priced plans and **Enterprise** (agreed by hand).
+  Each covers a number of **active carers** and adds **Persona Credits** every
+  month; more credits are bought as they're used. Carers beyond the plan are a
+  monthly price each, billed as an **Increased Allowance**. The amounts live in
+  Aultrum ID's private price list, never in this repository (it's public).
+- **An active carer** worked at least one visit in the calendar month (London
+  time): checked in, or the visit was completed. Carers on the books who
+  didn't work aren't counted.
+- Flowstate counts them and reports this month and last to Aultrum ID once a
+  day (`lib/billing.ts`, from the 15-minute scheduler). Aultrum ID adds a
+  finished month's extra carers to the next renewal invoice, once, starting
+  with the first full month on the plan.
+- **Persona Credits** is Flowstate's name for its credits in the Allowance
+  (D65): same balance, same prices per action. Flowstate needs a Flowstate
+  plan; the Pushbots plan for Pleasant no longer covers it (supersedes that
+  part of D65's price list; billing was never live).
+- Account → Credits becomes **Plan and credits** (same address): the plan,
+  carers covered and the Increased Allowance so far, buying a plan or credits
+  through Stripe Checkout, and today's limits.
+- A plan isn't needed to use the rest of Flowstate: without one, only what
+  spends credits stops, and only once billing is live.
+- Pricing is shown on the Flowstate page of the website: Aultrum is the
+  company, Flowstate the platform.
