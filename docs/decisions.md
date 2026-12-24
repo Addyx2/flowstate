@@ -830,3 +830,21 @@ turned on, which keeps the database awake.
   only people who added their own mobile in Persona → Associate.
 - Watch text says Rapport as a level ("now steady"), not a number (D66).
 
+### D71 — Persona: Associate is the manager, Assist the floor worker (24 Dec 2026)
+- As the founder chose: **Assist** is the helper floating beside every page
+  (⌘J), a copilot for the product. **Associate** is active care coordination,
+  the manager: it looks across today's visits, cover and checks, puts them in
+  the order care needs (not checked in, late, open shifts soonest, waiting
+  requests, blocked carers) and proposes a plan the coordinator confirms.
+- **Persona's home (`/persona`) is Associate**, asked like a chat: "How can I
+  help you today?", then **Care today** — visits done, under way, not checked
+  in, late, open in the next 48 hours — and the things that need someone, each
+  with "Ask Associate". Below: recent plans, **Recent Assists**
+  (`/persona/assist`, Assist's saved chats), Routines and watches, Pushbots.
+- The floating panel has an **Assist ↔ Associate switch**. Associate chats open
+  full-page at `/persona/c/[id]`; a chat keeps the mode it started in.
+- Same tools, same confirm-every-change rule, same model; Associate only adds
+  its role to the call. Supersedes the Persona menu order in D19 and D34
+  (Assist is no longer a menu item; Associate's old page is "Routines and
+  watches").
+

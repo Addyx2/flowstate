@@ -22,7 +22,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Qualifiers | A tab on every Object (D66): carer, Package, shift pages; `lib/qualifiers.ts`, `components/QualifiersTab.tsx` | **Done** — Competence, Compliance, Shift Readiness, Rapport v0 (D17); readiness and Rapport shown as levels with icons |
 | Links | `/account/links`, `/l/[token]`, `lib/links.ts` | **Done** — praise, shift request (agency answers), carer invite (needs Aultrum ID) |
 | Carer API v1 | `app/api/carer/v1/*`, `lib/carer/*` | **Done** — matches the shared contract; Flowstate is an Aultrum app connector (D20) |
-| Assist | `/persona/assist`, `lib/assist.ts`, `lib/assist-chats.ts`, `app/api/assist` | **Done** — needs `ANTHROPIC_API_KEY`; proposals wait for confirmation; saved chats (D33) |
+| Assist | floating panel (⌘J), Recent Assists at `/persona/assist`, `lib/assist.ts`, `lib/assist-chats.ts`, `app/api/assist` | **Done** — needs `ANTHROPIC_API_KEY`; proposals wait for confirmation; saved chats (D33); the panel switches to Associate (D71) |
 | Phone layout | `components/AppSidebar.tsx`, `app/manifest.ts` | **Done** (D28) — top bar and menu drawer below laptop width; add to home screen |
 | Sidebar | `components/AppSidebar.tsx`, `lib/sidebar.ts` | **Done** (D55) — icons only by default with fly-outs; Expand at the top (or ⌘\) lists categories folded, click to show pages (D57) |
 | Search and Assist panel | `components/CommandPalette.tsx`, `components/assist/*`, `app/(app)/search` | **Done** (D27) — ⌘K search and go, ⌘J Assist beside any page |
@@ -30,7 +30,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Audit log | `/account/settings/audit`, `lib/audit-format.ts` | **Done** (D31) — filter by area, pages, CSV export |
 | Integrations | `/account/integrations`, `lib/integrations/*` | **Done** (D26) — catalog (live / by file / planned), bank holidays from GOV.UK |
 | Import | `/account/import`, `lib/import.ts`, `lib/import-run.ts` | **Done** (D24) — carers, Packages, visits from CSV; preview first; care columns stripped |
-| Associate | `/persona/associate`, `lib/associate.ts`, `lib/schedule.ts`, `app/api/cron/associate` | **Done** (D34) — routines, rules and watches; needs `CRON_SECRET` + the GitHub workflow's secrets to run on schedule |
+| Associate | `/persona` (home: ask + Care today, D71), `/persona/c/[id]`, `lib/care-today.ts`, Routines and watches at `/persona/associate`, `lib/associate.ts`, `lib/schedule.ts`, `app/api/cron/associate` | **Done** (D34) — routines, rules and watches; needs `CRON_SECRET` + the GitHub workflow's secrets to run on schedule |
 | Pushbots | `/persona/pushbots`, `lib/pushbots.ts`, `lib/sms.ts`, `app/api/webhooks/pushbot/[id]` | **Started** (D36) — fill a shift by text in waves; needs Twilio (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`) and a number to really send |
 | Office → Invoice (to councils and clients) | `/office/invoices`, `lib/invoices.ts` | **Done** (D38) — drafts per Package per month from completed visits; issue, paid, void; print/PDF and CSV |
 | Supply → Request, Manage | `/supply/*`, `lib/supply.ts` | **Done** (D39) — Preferred Supply List; ask agencies by link; confirm a worker (agency confirms their checks); hours after the visit |
@@ -102,6 +102,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D71: Persona reworked — `/persona` is Associate ("How can I help you today?" + Care today), Assist is the float with an Associate switch, Recent Assists linked |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D69–D70: one Twilio account for all; links forwardable; `/roadmap` and `/honor` removed; alert channels per organisation and a mobile for alert texts |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D68: Qualifiers tab rebuilt as one quiet card — summary, shift dots, fix/check points with an action, Rapport row |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D66: Objects and Qualifiers — Qualifiers tab on every carer, Package and shift page; readiness and Rapport levels with icons. D67: Assist on Sonnet 5.6, routines on Haiku 5.5, with caching |

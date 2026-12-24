@@ -4,18 +4,18 @@ import { requireOffice } from "@/lib/auth";
 
 import { Workspace } from "./Workspace";
 
-export const metadata = { title: "Assist" };
+export const metadata = { title: "Recent Assists" };
 export const dynamic = "force-dynamic";
 
 export default async function AssistPage() {
   const user = await requireOffice();
-  const chats = await listChats(user);
+  const chats = await listChats(user, new Date(), { mode: "ASSIST" });
   return (
     <Page>
       <PageHeader
-        eyebrow="PERSONA // ASSIST"
-        title="Assist"
-        intro="Ask about your agency, or tell Assist what to do. It looks things up straight away; anything that changes a rota waits for you to confirm. Your chats are saved, and only you can see them."
+        eyebrow="PERSONA // RECENT ASSISTS"
+        title="Recent Assists"
+        intro="Your chats with Assist, the helper that floats beside every page (⌘J). Carry one on here. Anything that changes a rota waits for you to confirm; only you can see your chats."
       />
       <Workspace chats={chats} initial={null} />
     </Page>

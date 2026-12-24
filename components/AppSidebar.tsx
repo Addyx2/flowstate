@@ -65,7 +65,7 @@ function SidebarBody({
   toggleSection: (title: string, openNow: boolean) => void;
 }) {
   const pathname = usePathname();
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => navActive(pathname, href);
 
   // Open on the list the current page belongs to; otherwise the last one used.
   const [group, setGroup] = useState<NavGroup>(() => groupForPath(pathname) ?? "flowstate");
@@ -229,7 +229,7 @@ function RailLabel({ children }: { children: React.ReactNode }) {
 
 function RailBody({ user, onExpand }: { user: SidebarUser; onExpand: () => void }) {
   const pathname = usePathname();
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => navActive(pathname, href);
   const visible = (s: NavSection) => !s.adminOnly || user.role === "ADMIN";
   const [fly, setFly] = useState<{ title: string; top: number } | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -361,6 +361,12 @@ const SEARCH_ICON = "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5";
  * The sidebar on laptops and up; on phones and tablets a top bar with search
  * and a menu that opens the same lists in a drawer.
  */
+/** Persona's home holds its own chats; its other pages are their own items. */
+function navActive(pathname: string, href: string) {
+  if (href === "/persona") return pathname === href || pathname.startsWith("/persona/c/");
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function AppSidebar({ user, initialWide, initialSections }: { user: SidebarUser; initialWide: boolean; initialSections: SectionChoices }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);

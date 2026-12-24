@@ -4,26 +4,63 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { executeAction } from "@/lib/assist";
-import { chatView, deleteChat, pinChat, renameChat, type ChatView } from "@/lib/assist-chats";
+import {
+  chatView,
+  deleteChat,
+  pinChat,
+  renameChat,
+  type ChatView,
+} from "@/lib/assist-chats";
 import { recordAudit } from "@/lib/audit";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 /** The coordinator confirms or declines a change Assist proposed. */
-export async function decideProposal(id: string, approve: boolean): Promise<{ ok: boolean; message: string }> {
+export async function decideProposal(
+  id: string,
+  approve: boolean,
+): Promise<{ ok: boolean; message: string }> {
   const user = await requireOffice();
   // Only the person Assist proposed it to, only once.
-  const action = await prisma.assistAction.findFirst({ where: { id, agencyId: user.agencyId, userId: user.id, status: "PROPOSED" } });
-  if (!action) return { ok: false, message: "That proposal has already been handled." };
+  const action = await prisma.assistAction.findFirst({
+    where: { id, agencyId: user.agencyId, userId: user.id, status: "PROPOSED" },
+  });
+  if (!action)
+    return { ok: false, message: "That proposal has already been handled." };
   if (!approve) {
-    await prisma.assistAction.update({ where: { id }, data: { status: "DECLINED" } });
+    await prisma.assistAction.update({
+      where: { id },
+      data: { status: "DECLINED" },
+    });
     return { ok: true, message: "Declined. Nothing changed." };
   }
-  const result = await executeAction(user.agencyId, user.id, action.tool, action.input as Record<string, unknown>);
-  await prisma.assistAction.update({ where: { id }, data: { status: result.ok ? "DONE" : "FAILED", result: result.ok ? result.message : result.error } });
+  const result = await executeAction(
+    user.agencyId,
+    user.id,
+    action.tool,
+    action.input as Record<string, unknown>,
+  );
+  await prisma.assistAction.update({
+    where: { id },
+    data: {
+      status: result.ok ? "DONE" : "FAILED",
+      result: result.ok ? result.message : result.error,
+    },
+  });
   if (result.ok) {
-    await recordAudit(user, { action: `assist.${action.tool.replace("propose_", "")}`, summary: `Assist: ${result.message}`, targetType: "AssistAction", targetId: id });
-    for (const p of ["/watchboard", "/shifts/open", "/shifts/manage", "/shifts/requests"]) revalidatePath(p);
+    await recordAudit(user, {
+      action: `assist.${action.tool.replace("propose_", "")}`,
+      summary: `Assist: ${result.message}`,
+      targetType: "AssistAction",
+      targetId: id,
+    });
+    for (const p of [
+      "/watchboard",
+      "/shifts/open",
+      "/shifts/manage",
+      "/shifts/requests",
+    ])
+      revalidatePath(p);
   }
   return { ok: result.ok, message: result.ok ? result.message : result.error };
 }
@@ -36,13 +73,21 @@ export async function loadChat(id: string): Promise<ChatView | null> {
 
 export async function renameChatAction(formData: FormData): Promise<void> {
   const user = await requireOffice();
-  await renameChat(user, String(formData.get("id") ?? ""), String(formData.get("title") ?? ""));
+  await renameChat(
+    user,
+    String(formData.get("id") ?? ""),
+    String(formData.get("title") ?? ""),
+  );
   revalidatePath("/persona/assist", "layout");
 }
 
 export async function pinChatAction(formData: FormData): Promise<void> {
   const user = await requireOffice();
-  await pinChat(user, String(formData.get("id") ?? ""), formData.get("pinned") === "yes");
+  await pinChat(
+    user,
+    String(formData.get("id") ?? ""),
+    formData.get("pinned") === "yes",
+  );
   revalidatePath("/persona/assist", "layout");
 }
 

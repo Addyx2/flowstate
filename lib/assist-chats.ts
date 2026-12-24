@@ -8,7 +8,11 @@ import { chargeAssist } from "./credits";
 
 /** The person's own rules (Associate directives), which Assist follows in their chats. */
 export async function userRules(userId: string): Promise<string[]> {
-  const rules = await prisma.directive.findMany({ where: { userId, kind: "RULE" }, orderBy: { createdAt: "asc" }, take: 10 });
+  const rules = await prisma.directive.findMany({
+    where: { userId, kind: "RULE" },
+    orderBy: { createdAt: "asc" },
+    take: 10,
+  });
   return rules.map((r) => r.text);
 }
 
@@ -24,16 +28,31 @@ interface StoredTurn {
 
 export type ProposalState = "pending" | "done" | "declined" | "failed";
 
+export type ChatMode = "ASSIST" | "ASSOCIATE";
+export const chatMode = (m: string | null | undefined): ChatMode =>
+  m === "ASSOCIATE" ? "ASSOCIATE" : "ASSIST";
+
 export interface ChatView {
   id: string;
   title: string;
+  mode: ChatMode;
   pinned: boolean;
-  turns: { role: "user" | "assistant"; text: string; proposals?: { id: string; summary: string; state: ProposalState; note?: string }[] }[];
+  turns: {
+    role: "user" | "assistant";
+    text: string;
+    proposals?: {
+      id: string;
+      summary: string;
+      state: ProposalState;
+      note?: string;
+    }[];
+  }[];
 }
 
 export interface ChatSummary {
   id: string;
   title: string;
+  mode: string;
   pinned: boolean;
   updatedAt: Date;
 }
@@ -43,36 +62,73 @@ type Owner = { id: string; agencyId: string };
 export class ChatNotFound extends Error {}
 
 function stored(turns: unknown): StoredTurn[] {
-  return Array.isArray(turns) ? (turns as StoredTurn[]).filter((t) => (t?.role === "user" || t?.role === "assistant") && typeof t.text === "string") : [];
+  return Array.isArray(turns)
+    ? (turns as StoredTurn[]).filter(
+        (t) =>
+          (t?.role === "user" || t?.role === "assistant") &&
+          typeof t.text === "string",
+      )
+    : [];
 }
 
 export function titleFrom(text: string): string {
   const line = text.replace(/\s+/g, " ").trim();
-  return line.length > 60 ? `${line.slice(0, 57).trimEnd()}…` : line || "New chat";
+  return line.length > 60
+    ? `${line.slice(0, 57).trimEnd()}…`
+    : line || "New chat";
 }
 
 /** The person's chats, pinned first then most recent. Chats unused for KEEP_DAYS are deleted first. */
-export async function listChats(user: Owner, now = new Date()): Promise<ChatSummary[]> {
-  await prisma.assistConversation.deleteMany({ where: { userId: user.id, updatedAt: { lt: new Date(now.getTime() - KEEP_DAYS * 86_400_000) } } });
+export async function listChats(
+  user: Owner,
+  now = new Date(),
+  opts: { mode?: ChatMode; take?: number } = {},
+): Promise<ChatSummary[]> {
+  await prisma.assistConversation.deleteMany({
+    where: {
+      userId: user.id,
+      updatedAt: { lt: new Date(now.getTime() - KEEP_DAYS * 86_400_000) },
+    },
+  });
   return prisma.assistConversation.findMany({
-    where: { userId: user.id, agencyId: user.agencyId },
+    where: {
+      userId: user.id,
+      agencyId: user.agencyId,
+      ...(opts.mode ? { mode: opts.mode } : {}),
+    },
     orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }],
-    select: { id: true, title: true, pinned: true, updatedAt: true },
-    take: 100,
+    select: {
+      id: true,
+      title: true,
+      mode: true,
+      pinned: true,
+      updatedAt: true,
+    },
+    take: opts.take ?? 100,
   });
 }
 
 /** One chat, with each proposal's current state. Null if it isn't this person's. */
-export async function chatView(user: Owner, id: string): Promise<ChatView | null> {
-  const chat = await prisma.assistConversation.findFirst({ where: { id, userId: user.id, agencyId: user.agencyId } });
+export async function chatView(
+  user: Owner,
+  id: string,
+): Promise<ChatView | null> {
+  const chat = await prisma.assistConversation.findFirst({
+    where: { id, userId: user.id, agencyId: user.agencyId },
+  });
   if (!chat) return null;
   const turns = stored(chat.turns);
   const ids = turns.flatMap((t) => t.proposals ?? []);
-  const actions = ids.length ? await prisma.assistAction.findMany({ where: { id: { in: ids }, userId: user.id } }) : [];
+  const actions = ids.length
+    ? await prisma.assistAction.findMany({
+        where: { id: { in: ids }, userId: user.id },
+      })
+    : [];
   const byId = new Map(actions.map((a) => [a.id, a]));
   return {
     id: chat.id,
     title: chat.title,
+    mode: chatMode(chat.mode),
     pinned: chat.pinned,
     turns: turns.map((t) => ({
       role: t.role,
@@ -82,9 +138,26 @@ export async function chatView(user: Owner, id: string): Promise<ChatView | null
             proposals: t.proposals.flatMap((pid) => {
               const a = byId.get(pid);
               if (!a) return [];
-              const state: ProposalState = a.status === "DONE" ? "done" : a.status === "DECLINED" ? "declined" : a.status === "FAILED" ? "failed" : "pending";
-              const note = state === "declined" ? "Declined. Nothing changed." : (a.result ?? undefined);
-              return [{ id: a.id, summary: a.summary, state, ...(note ? { note } : {}) }];
+              const state: ProposalState =
+                a.status === "DONE"
+                  ? "done"
+                  : a.status === "DECLINED"
+                    ? "declined"
+                    : a.status === "FAILED"
+                      ? "failed"
+                      : "pending";
+              const note =
+                state === "declined"
+                  ? "Declined. Nothing changed."
+                  : (a.result ?? undefined);
+              return [
+                {
+                  id: a.id,
+                  summary: a.summary,
+                  state,
+                  ...(note ? { note } : {}),
+                },
+              ];
             }),
           }
         : {}),
@@ -101,43 +174,96 @@ export async function sendMessage(
   id: string | null,
   text: string,
   client?: AssistClient,
-  opts: { readOnly?: boolean; title?: string } = {},
+  opts: { readOnly?: boolean; title?: string; mode?: ChatMode } = {},
 ): Promise<ChatView> {
   const message = text.trim().slice(0, 4000);
-  const existing = id ? await prisma.assistConversation.findFirst({ where: { id, userId: user.id, agencyId: user.agencyId } }) : null;
+  const existing = id
+    ? await prisma.assistConversation.findFirst({
+        where: { id, userId: user.id, agencyId: user.agencyId },
+      })
+    : null;
   if (id && !existing) throw new ChatNotFound();
   const turns = stored(existing?.turns);
   // An odd count, ending with this question, so the history starts with a question too.
-  const history = [...turns.map((t) => ({ role: t.role, text: t.text })), { role: "user" as const, text: message }].slice(-(MAX_HISTORY - 1));
+  const history = [
+    ...turns.map((t) => ({ role: t.role, text: t.text })),
+    { role: "user" as const, text: message },
+  ].slice(-(MAX_HISTORY - 1));
 
   // Each answer spends from the organisation's credits, within today's limits (D65).
   await chargeAssist(user.agencyId, user.id);
-  const reply = await runAssist(user.agencyId, user.id, history, client, { readOnly: opts.readOnly, rules: await userRules(user.id) });
-  const answer: StoredTurn = { role: "assistant", text: reply.text, ...(reply.proposals.length ? { proposals: reply.proposals.map((p) => p.id) } : {}) };
-  const next: StoredTurn[] = [...turns, { role: "user", text: message } satisfies StoredTurn, answer].slice(-MAX_STORED_TURNS);
+  const reply = await runAssist(user.agencyId, user.id, history, client, {
+    readOnly: opts.readOnly,
+    rules: await userRules(user.id),
+    associate:
+      (existing ? chatMode(existing.mode) : (opts.mode ?? "ASSIST")) ===
+      "ASSOCIATE",
+  });
+  const answer: StoredTurn = {
+    role: "assistant",
+    text: reply.text,
+    ...(reply.proposals.length
+      ? { proposals: reply.proposals.map((p) => p.id) }
+      : {}),
+  };
+  const next: StoredTurn[] = [
+    ...turns,
+    { role: "user", text: message } satisfies StoredTurn,
+    answer,
+  ].slice(-MAX_STORED_TURNS);
 
   const chat = existing
-    ? await prisma.assistConversation.update({ where: { id: existing.id }, data: { turns: next as object[] } })
-    : await prisma.assistConversation.create({ data: { agencyId: user.agencyId, userId: user.id, title: opts.title ?? titleFrom(message), turns: next as object[] } });
+    ? await prisma.assistConversation.update({
+        where: { id: existing.id },
+        data: { turns: next as object[] },
+      })
+    : await prisma.assistConversation.create({
+        data: {
+          agencyId: user.agencyId,
+          userId: user.id,
+          title: opts.title ?? titleFrom(message),
+          mode: opts.mode ?? "ASSIST",
+          turns: next as object[],
+        },
+      });
   if (reply.proposals.length) {
-    await prisma.assistAction.updateMany({ where: { id: { in: reply.proposals.map((p) => p.id) }, userId: user.id }, data: { conversationId: chat.id } });
+    await prisma.assistAction.updateMany({
+      where: { id: { in: reply.proposals.map((p) => p.id) }, userId: user.id },
+      data: { conversationId: chat.id },
+    });
   }
   return (await chatView(user, chat.id))!;
 }
 
-export async function renameChat(user: Owner, id: string, title: string): Promise<boolean> {
+export async function renameChat(
+  user: Owner,
+  id: string,
+  title: string,
+): Promise<boolean> {
   const clean = title.replace(/\s+/g, " ").trim().slice(0, 80);
   if (!clean) return false;
-  const { count } = await prisma.assistConversation.updateMany({ where: { id, userId: user.id }, data: { title: clean } });
+  const { count } = await prisma.assistConversation.updateMany({
+    where: { id, userId: user.id },
+    data: { title: clean },
+  });
   return count > 0;
 }
 
-export async function pinChat(user: Owner, id: string, pinned: boolean): Promise<boolean> {
-  const { count } = await prisma.assistConversation.updateMany({ where: { id, userId: user.id }, data: { pinned } });
+export async function pinChat(
+  user: Owner,
+  id: string,
+  pinned: boolean,
+): Promise<boolean> {
+  const { count } = await prisma.assistConversation.updateMany({
+    where: { id, userId: user.id },
+    data: { pinned },
+  });
   return count > 0;
 }
 
 export async function deleteChat(user: Owner, id: string): Promise<boolean> {
-  const { count } = await prisma.assistConversation.deleteMany({ where: { id, userId: user.id } });
+  const { count } = await prisma.assistConversation.deleteMany({
+    where: { id, userId: user.id },
+  });
   return count > 0;
 }

@@ -529,6 +529,8 @@ model AssistConversation {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title     String
+  /// ASSIST (the floating copilot) or ASSOCIATE (care coordination, D71).
+  mode      String   @default("ASSIST")
   turns     Json     @default("[]")
   pinned    Boolean  @default(false)
   createdAt DateTime @default(now())

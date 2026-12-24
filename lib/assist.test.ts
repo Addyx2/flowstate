@@ -4,7 +4,7 @@ import { after, test } from "node:test";
 
 import { prisma } from "@/lib/db";
 
-import { executeAction, runAssist, toolDefinitions, type AssistClient } from "./assist";
+import { ASSOCIATE_ROLE, callContext, executeAction, runAssist, toolDefinitions, type AssistClient } from "./assist";
 
 const skip = !process.env.DATABASE_URL;
 after(() => prisma.$disconnect());
@@ -75,4 +75,10 @@ test("a refusal ends the turn politely", { skip }, async () => {
   const { client } = fakeClient([() => ({ stop_reason: "refusal", content: [] })]);
   const reply = await runAssist(user.agencyId, user.id, [{ role: "user", text: "hello" }], client);
   assert.match(reply.text, /can't help/);
+});
+
+test("Associate chats carry the coordinator role; routines and Assist don't (D71)", () => {
+  assert.ok(callContext("Thursday", { associate: true }).includes(ASSOCIATE_ROLE));
+  assert.ok(!callContext("Thursday", {}).includes(ASSOCIATE_ROLE));
+  assert.ok(!callContext("Thursday", { associate: true, readOnly: true }).includes(ASSOCIATE_ROLE));
 });

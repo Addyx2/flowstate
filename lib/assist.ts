@@ -241,11 +241,17 @@ export interface AssistOptions {
   readOnly?: boolean;
   /** The person's own rules (Associate directives). They narrow what Assist does; they never grant anything. */
   rules?: string[];
+  /** Associate: care coordination, the manager to Assist's floor worker (D71). */
+  associate?: boolean;
 }
+
+export const ASSOCIATE_ROLE =
+  "You are Associate in this chat: the care-coordination manager, where Assist is the helper on the floor. Your job is that today's and the coming days' care happens properly. Start from today_overview (and list_open_shifts when cover matters), then put things in the order care needs: visits not checked in first, then late visits, then open shifts soonest first, then waiting requests, then anything blocking a carer (an expired check, missing training). For each, say what you would do and propose it with the propose_* tools so the coordinator can confirm. Keep it to a short plan, most urgent first. For anything to keep an eye on, suggest a watch or routine in Persona → Associate. You coordinate people and time only; you never judge anyone's care or health.";
 
 /** The extra instructions for this call. Kept out of the cached system prompt. */
 export function callContext(today: string, options: AssistOptions = {}): string {
   const parts = [`Today is ${today}.`];
+  if (options.associate && !options.readOnly) parts.push(ASSOCIATE_ROLE);
   if (options.readOnly) {
     parts.push(
       "This is a scheduled routine. Nobody is there to confirm changes, so you have read tools only. Report what you find; if a change would help, say what you'd suggest and that the coordinator can ask Assist to make it.",

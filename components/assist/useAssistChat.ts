@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 
 import { decideProposal, loadChat } from "@/app/(app)/persona/assist/actions";
-import type { ChatView } from "@/lib/assist-chats";
+import type { ChatMode, ChatView } from "@/lib/assist-chats";
 
 export type Turn = ChatView["turns"][number];
 export type Proposal = NonNullable<Turn["proposals"]>[number];
@@ -32,7 +32,15 @@ export function currentChatId(): string | null {
  * One saved chat (D33). The server holds the history; this sends only the
  * next message. While Assist works, the question shows straight away.
  */
-export function useAssistChat({ initial = null, onCreated }: { initial?: ChatView | null; onCreated?: (id: string) => void } = {}) {
+export function useAssistChat({
+  initial = null,
+  onCreated,
+  mode = "ASSIST",
+}: {
+  initial?: ChatView | null;
+  onCreated?: (id: string) => void;
+  mode?: ChatMode;
+} = {}) {
   const [chat, setChat] = useState<ChatView | null>(initial);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +63,11 @@ export function useAssistChat({ initial = null, onCreated }: { initial?: ChatVie
         const res = await fetch("/api/assist", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ conversationId: chatRef.current?.id ?? null, message }),
+          body: JSON.stringify({
+            conversationId: chatRef.current?.id ?? null,
+            message,
+            mode: chatRef.current?.mode ?? mode,
+          }),
         });
         const json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json.error ?? "Assist couldn't answer");
@@ -68,7 +80,7 @@ export function useAssistChat({ initial = null, onCreated }: { initial?: ChatVie
         setPending(null);
       }
     },
-    [pending, set, onCreated],
+    [pending, set, onCreated, mode],
   );
 
   const decide = useCallback(
@@ -80,7 +92,15 @@ export function useAssistChat({ initial = null, onCreated }: { initial?: ChatVie
         ...current,
         turns: current.turns.map((t) => ({
           ...t,
-          proposals: t.proposals?.map((p) => (p.id !== id ? p : { ...p, state: !approve ? "declined" : result.ok ? "done" : "failed", note: result.message })),
+          proposals: t.proposals?.map((p) =>
+            p.id !== id
+              ? p
+              : {
+                  ...p,
+                  state: !approve ? "declined" : result.ok ? "done" : "failed",
+                  note: result.message,
+                },
+          ),
         })),
       });
     },
@@ -108,7 +128,9 @@ export function useAssistChat({ initial = null, onCreated }: { initial?: ChatVie
   }, [set]);
 
   // The question shows at once while Assist works on it.
-  const turns: Turn[] = pending ? [...(chat?.turns ?? []), { role: "user", text: pending }] : (chat?.turns ?? []);
+  const turns: Turn[] = pending
+    ? [...(chat?.turns ?? []), { role: "user", text: pending }]
+    : (chat?.turns ?? []);
 
   return { chat, turns, busy, error, send, decide, load, reset };
 }
