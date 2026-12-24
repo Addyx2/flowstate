@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { createPraiseLink } from "@/app/(app)/account/links/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { LinkMaker } from "@/components/LinkMaker";
+import { RapportMark } from "@/components/Levels";
 import { Badge, Card, Details, Field, inputClass, Label, linkClass, Page, PageHeader } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
 import { packageLabel } from "@/lib/package-types";
-import { RAPPORT_LOW, rapportPairs } from "@/lib/qualifiers";
+import { pairLevel, rapportPairs } from "@/lib/qualifiers";
 
 import { addKeyPerson, addTeamMember, recordFeedback, removeTeamMember, setPrimary } from "../../actions";
 
@@ -62,7 +63,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
                       <div className="flex items-center gap-2">
                         <span>{fullName(m.carer)}</span>
                         {m.primary ? <Badge tone="info">PRIMARY</Badge> : null}
-                        {pair ? <Badge tone={pair.rapport.score < RAPPORT_LOW ? "warn" : pair.rapport.score >= 70 ? "ok" : "muted"}>RAPPORT {pair.rapport.score}</Badge> : null}
+                        <RapportMark level={pairLevel(pair)} />
                       </div>
                       <div className="flex gap-3 text-[13px]">
                         {!m.primary ? (
@@ -97,10 +98,10 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
             ) : null}
             {outsideTeam.length ? (
               <p className="mt-3 text-xs text-muted">
-                Also visited recently: {outsideTeam.slice(0, 4).map((p) => `${p.carerName} (rapport ${p.rapport.score})`).join(", ")}
+                Also visited recently: {outsideTeam.slice(0, 4).map((p) => `${p.carerName} (${pairLevel(p).toLowerCase()})`).join(", ")}
               </p>
             ) : null}
-            <p className="mt-3 label-title text-[13px] text-faint">RAPPORT V0 — A PROMPT FOR YOU, NEVER A VERDICT</p>
+            <p className="mt-3 label-title text-[13px] text-faint">RAPPORT — A PROMPT FOR YOU, NEVER A VERDICT</p>
           </Card>
 
           <Card>

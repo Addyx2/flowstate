@@ -31,9 +31,19 @@ export function LayerCards({ layers, max = 4 }: { layers: Layer[]; max?: number 
               ))}
             </ul>
             {l.flags.length > max ? (
-              <Link href={`/watchboard/qualifiers#${l.id}`} className="mt-4 block text-[12px] text-accent hover:underline">
-                {l.flags.length - max} more on Qualifiers
-              </Link>
+              <details className="mt-3 text-[13px]">
+                <summary className="cursor-pointer text-[12px] text-accent">{l.flags.length - max} more</summary>
+                <ul className="mt-2 space-y-3">
+                  {l.flags.slice(max).map((f) => (
+                    <li key={f.id} className="border-t border-divider pt-3">
+                      <Link href={f.href} className="text-ink hover:text-accent">
+                        {f.subject}
+                      </Link>
+                      <p className="mt-0.5 text-[12px] leading-snug text-muted">{f.reason}</p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             ) : null}
           </section>
         );

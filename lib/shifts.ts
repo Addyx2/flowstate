@@ -7,7 +7,7 @@ import { prisma } from "./db";
 import { fmtRange, fullName } from "./format";
 import { genderFit, preferenceWords } from "./gender";
 import { milesBetween } from "./geo";
-import { complianceGate, rapportPairs, readinessIssues } from "./qualifiers";
+import { complianceGate, pairLevel, rapportPairs, readinessIssues, type RapportLevel } from "./qualifiers";
 import { reportCheckIn, reportShiftCompleted, reportShiftPickedUp } from "./elements-sync";
 import { releaseShift } from "./supply";
 
@@ -184,6 +184,8 @@ export interface Suggestion {
   score: number;
   reasons: string[];
   blockers: string[];
+  /** Rapport with this Package, as a level (D66). */
+  rapport: RapportLevel;
 }
 
 /** Rank carers for an open shift: team and Rapport first, then distance; blockers shown, never hidden. */
@@ -211,11 +213,9 @@ export async function suggestCarers(agencyId: string, shiftId: string, now = new
       score += 30;
       reasons.push("on this Package's team");
     }
+    const pair = pairs.find((p) => p.carerId === c.id);
     const r = rapport.get(c.id);
-    if (r) {
-      score += r.score / 3;
-      reasons.push(`rapport ${r.score}`);
-    }
+    if (r && pair && pair.stats.visits > 0) score += r.score / 3;
     const miles = milesBetween(c, shift.package);
     if (miles !== null) {
       score -= miles * 1.5;
@@ -250,7 +250,7 @@ export async function suggestCarers(agencyId: string, shiftId: string, now = new
         reasons.push(i.reason);
       }
     }
-    out.push({ carerId: c.id, name: fullName(c), score: Math.round(score), reasons, blockers });
+    out.push({ carerId: c.id, name: fullName(c), score: Math.round(score), reasons, blockers, rapport: pairLevel(pair) });
   }
   return out.sort((a, b) => (a.blockers.length ? 1 : 0) - (b.blockers.length ? 1 : 0) || b.score - a.score);
 }

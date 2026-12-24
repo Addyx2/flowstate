@@ -1,11 +1,13 @@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
+import { RapportMark, ReadinessMark } from "@/components/Levels";
 import { Badge, Details, Field, inputClass, linkClass, Page, PageHeader, Table, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtDay, fmtTime, fullName, startOfWeek } from "@/lib/format";
 import { agencyBankHolidays, ukDayKey } from "@/lib/integrations/bank-holidays";
+import { bookedShiftScores } from "@/lib/qualifiers";
 
 import { cancelAction, createShiftAction, unassignAction } from "../actions";
 
@@ -33,6 +35,8 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
     prisma.jobRole.findMany({ where: { agencyId: user.agencyId } }),
     agencyBankHolidays(user.agencyId),
   ]);
+  const booked = shifts.filter((s) => s.status === "BOOKED").map((s) => s.id);
+  const scores = new Map((booked.length ? await bookedShiftScores(user.agencyId, { shiftIds: booked }) : []).map((x) => [x.shift.id, x]));
   const q = (week: number) => `?${new URLSearchParams({ week: String(week), ...(sp.package ? { package: sp.package } : {}), ...(sp.carer ? { carer: sp.carer } : {}) })}`;
   const filterName = sp.package ? packages.find((p) => p.id === sp.package)?.name : sp.carer ? fullName(carers.find((c) => c.id === sp.carer) ?? { firstName: "", lastName: "" }) : null;
 
@@ -111,15 +115,18 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
         </Details>
       </div>
 
-      <Table head={["When", "Package", "Carer", "Status", "Visit", ""]} empty="No shifts this week.">
+      <Table head={["When", "Package", "Carer", "Status", "Readiness", "Rapport", "Visit", ""]} empty="No shifts this week.">
         {shifts.map((s) => {
           const lateMins = s.checkInAt ? Math.round((s.checkInAt.getTime() - s.startAt.getTime()) / 60_000) : null;
           const missed = !s.checkInAt && s.status === "BOOKED" && s.startAt.getTime() + 15 * 60_000 < Date.now();
           const holiday = holidays.days.get(ukDayKey(s.startAt));
+          const q8 = scores.get(s.id);
           return (
             <tr key={s.id}>
               <Td className="whitespace-nowrap">
-                {fmtDay(s.startAt)}
+                <Link href={`/shifts/${s.id}`} className="hover:text-accent">
+                  {fmtDay(s.startAt)}
+                </Link>
                 <span className="block text-xs text-muted">
                   {fmtTime(s.startAt)}–{fmtTime(s.endAt)}
                 </span>
@@ -153,6 +160,16 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
                 <Badge tone={STATUS_TONE[s.status]} raw>{STATUS_LABEL[s.status]}</Badge>
                 {s.cancelledBy ? <span className="block text-xs text-muted">by {s.cancelledBy.toLowerCase()}</span> : null}
               </Td>
+              <Td>
+                {q8 ? (
+                  <Link href={`/shifts/${s.id}?tab=qualifiers`} title={q8.reasons.join(" · ") || "Nothing to watch"}>
+                    <ReadinessMark level={q8.level} />
+                  </Link>
+                ) : (
+                  <span className="text-faint">—</span>
+                )}
+              </Td>
+              <Td>{q8 ? <RapportMark level={q8.rapport} /> : <span className="text-faint">—</span>}</Td>
               <Td>
                 {missed ? <Badge tone="bad">NOT CHECKED IN</Badge> : lateMins === null ? <span className="text-faint">—</span> : lateMins > 10 ? <Badge tone="warn">{lateMins} MIN LATE</Badge> : <Badge tone="ok">ON TIME</Badge>}
               </Td>

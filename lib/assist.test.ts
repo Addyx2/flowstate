@@ -53,7 +53,7 @@ test("Assist looks up, proposes, and changes nothing until confirmed", { skip },
   const reply = await runAssist(user.agencyId, user.id, [{ role: "user", text: "Fill the next open shift" }], client);
   assert.equal(reply.proposals.length, 1);
   assert.match(reply.proposals[0]!.summary, /^Book .+ on /);
-  assert.equal(seen[0]!.model, "claude-opus-5-5");
+  assert.equal(seen[0]!.model, "claude-sonnet-5-6");
   // The bad call came back as an error result, not a proposal.
   const third = seen[2]!.messages.at(-1)!.content as { is_error?: boolean }[];
   assert.equal(third[1]!.is_error, true);

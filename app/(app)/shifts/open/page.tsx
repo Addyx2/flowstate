@@ -1,5 +1,8 @@
+import Link from "next/link";
+
 import { createShiftRequestLink } from "@/app/(app)/account/links/actions";
 import { ActionForm } from "@/components/ActionForm";
+import { RapportMark } from "@/components/Levels";
 import { LinkMaker } from "@/components/LinkMaker";
 import { Badge, Card, Details, Empty, inputClass, Page, PageHeader } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
@@ -33,7 +36,9 @@ export default async function OpenPage() {
             <Card key={s.id}>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="font-serif text-[21px]">{s.package.name}</span>
+                  <Link href={`/shifts/${s.id}`} className="font-serif text-[21px] hover:text-accent">
+                    {s.package.name}
+                  </Link>
                   <span className="ml-3 text-sm text-muted">{fmtRange(s.startAt, s.endAt)}</span>
                   {s.jobRole ? <span className="ml-3 text-xs text-muted">{s.jobRole.name}</span> : null}
                 </div>
@@ -43,7 +48,10 @@ export default async function OpenPage() {
                 {ready.slice(0, 3).map((x) => (
                   <li key={x.carerId} className="flex flex-wrap items-center justify-between gap-2 border-t border-divider pt-2">
                     <div className="min-w-0">
-                      <span>{x.name}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        {x.name}
+                        <RapportMark level={x.rapport} />
+                      </span>
                       <span className="block text-xs text-muted">{x.reasons.join(" · ") || "available"}</span>
                     </div>
                     <ActionForm action={bookAction} submit="Book">

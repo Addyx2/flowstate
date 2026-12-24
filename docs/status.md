@@ -19,7 +19,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Shifts | `/shifts/rotas`, `/open`, `/manage`, `/requests`; `lib/shifts.ts` | **Done** — generate weeks from rotas, explained suggestions, Compliance gate, clash checks |
 | Watchboard | `/watchboard` | **Done** — today's visits, late/missed, open, requests, praise, Layer cards |
 | Notepads | `/watchboard/notepads`, `lib/notes.ts`, `components/notes.tsx` | **Done** (D61) — yellow notes in a grid, shared with everyone, chosen coordinators or private; a slider of recent notes on the Watchboard |
-| Qualifiers | `/watchboard/qualifiers` (Watchboard only, D30), `lib/qualifiers.ts` | **Done** — Competence, Compliance, Shift Readiness, Rapport v0 (D17) |
+| Qualifiers | A tab on every Object (D66): carer, Package, shift pages; `lib/qualifiers.ts`, `components/QualifiersTab.tsx` | **Done** — Competence, Compliance, Shift Readiness, Rapport v0 (D17); readiness and Rapport shown as levels with icons |
 | Links | `/account/links`, `/l/[token]`, `lib/links.ts` | **Done** — praise, shift request (agency answers), carer invite (needs Aultrum ID) |
 | Carer API v1 | `app/api/carer/v1/*`, `lib/carer/*` | **Done** — matches the shared contract; Flowstate is an Aultrum app connector (D20) |
 | Assist | `/persona/assist`, `lib/assist.ts`, `lib/assist-chats.ts`, `app/api/assist` | **Done** — needs `ANTHROPIC_API_KEY`; proposals wait for confirmation; saved chats (D33) |
@@ -102,6 +102,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D66: Objects and Qualifiers — Qualifiers tab on every carer, Package and shift page; readiness and Rapport levels with icons. D67: Assist on Sonnet 5.6, routines on Haiku 5.5, with caching |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D64: preferred carer gender; D65: Pushbot texts and Assist spend Allowance credits with daily limits, Account → Credits |
 | 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D63: readiness shown as green / orange / red lights with icons, no score |
 | 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D62: Directory is carers and coordinators; carer profile with cases, comments, training and next shifts with a readiness score |

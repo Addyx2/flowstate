@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Qualifiers live under the Watchboard now (D30).
+// Qualifiers are a tab on every Object now (D66), not a page of their own.
 export default function OldQualifiers() {
-  redirect("/watchboard/qualifiers");
+  redirect("/watchboard#qualifiers");
 }

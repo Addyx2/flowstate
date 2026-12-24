@@ -105,7 +105,8 @@ test("watches fire on plain rules, once", { skip }, async () => {
   const pair = await prisma.teamMember.findFirstOrThrow({ where: { packageId: pkg.id } });
   const score = (await rapportScore(u.agencyId, pair.carerId, pkg.id, now))!.rapport.score;
   const up = { id: "x", agencyId: u.agencyId, watchType: "RAPPORT_UP", carerId: pair.carerId, packageId: pkg.id, value: score - 12 };
-  assert.match((await evaluateWatch(up, now))!, new RegExp(`is now ${score} \\(was ${score - 12}\\)`));
+  assert.match((await evaluateWatch(up, now))!, /has gone up: (still|now) [a-z ]+/);
+  assert.doesNotMatch((await evaluateWatch(up, now))!, /\d+ \(was/, "levels, never numbers");
   assert.equal(await evaluateWatch({ ...up, value: score - 5 }, now), null, "a small move doesn't count");
   assert.equal(await evaluateWatch({ ...up, watchType: "RAPPORT_DOWN", value: score + 12 }, now) !== null, true);
 

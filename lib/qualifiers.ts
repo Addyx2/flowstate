@@ -2,7 +2,7 @@
 // Every flag says why. Qualifiers judge the work — carers, shifts, Packages'
 // logistics and pairings — never the person receiving care.
 
-import type { SignalKind } from "@prisma/client";
+import type { Prisma, SignalKind } from "@prisma/client";
 
 import { bestCheck, expiryState, STATUTORY } from "./checks";
 import { prisma } from "./db";
@@ -21,6 +21,11 @@ export interface Flag {
   href: string;
   reason: string;
   action: string;
+  /** The Objects it concerns (D66), so each Object's Qualifiers tab can show it. */
+  carerId?: string;
+  packageId?: string;
+  packageIds?: string[];
+  shiftIds?: string[];
 }
 
 export interface Layer {
@@ -294,7 +299,10 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
           id: `comp-${c.id}-${s.kind}`,
           severity: "block",
           subject: fullName(c),
-          href: `/shifts/manage?carer=${c.id}`,
+          href: qualifiersHref({ kind: "carer", id: c.id }),
+          carerId: c.id,
+          shiftIds: booked.map((b) => b.id),
+          packageIds: [...new Set(booked.map((b) => b.packageId))],
           reason: `${s.label} ${state === "EXPIRED" ? "expired" : "missing"} — booked ${fmtRange(first.startAt, first.endAt)} at ${first.package.name}${booked.length > 1 ? ` and ${booked.length - 1} more` : ""}`,
           action: "Rebook those shifts or record the check",
         });
@@ -303,7 +311,8 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
           id: `comp-${c.id}-${s.kind}`,
           severity: "warn",
           subject: fullName(c),
-          href: "/workforce/onboarding/checks",
+          href: qualifiersHref({ kind: "carer", id: c.id }),
+          carerId: c.id,
           reason: `${s.label} ${state === "DUE_SOON" ? `expires ${check!.expiresAt!.toLocaleDateString("en-GB")}` : state.toLowerCase()}`,
           action: "Record the renewed check",
         });
@@ -335,7 +344,10 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
       id: `cmp-${key}`,
       severity: "warn",
       subject: fullName(g.carer),
-      href: `/shifts/manage?carer=${g.carer.id}`,
+      href: qualifiersHref({ kind: "carer", id: g.carer.id }),
+      carerId: g.carer.id,
+      shiftIds: g.shifts.map((x) => x.id),
+      packageIds: [...new Set(g.shifts.map((x) => x.packageId))],
       reason: `Booked as ${g.role.toLowerCase()} without ${g.gaps.join(", ")} — next ${fmtRange(first.startAt, first.endAt)} at ${first.package.name}${g.shifts.length > 1 ? `, ${g.shifts.length - 1} more` : ""}`,
       action: "Rebook, or record the training",
     });
@@ -350,7 +362,18 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
       carer.maxWeeklyHours,
     );
     for (const i of issues) {
-      readiness.push({ id: `rdy-${i.shiftId}-${i.reason.slice(0, 12)}`, severity: "warn", subject: fullName(carer), href: `/shifts/manage?carer=${carerId}`, reason: i.reason, action: "Rebalance the rota" });
+      const shift = list.find((x) => x.id === i.shiftId);
+      readiness.push({
+        id: `rdy-${i.shiftId}-${i.reason.slice(0, 12)}`,
+        severity: "warn",
+        subject: fullName(carer),
+        href: qualifiersHref({ kind: "shift", id: i.shiftId }),
+        carerId,
+        shiftIds: [i.shiftId],
+        packageIds: shift ? [shift.packageId] : [],
+        reason: i.reason,
+        action: "Rebalance the rota",
+      });
     }
   }
 
@@ -361,8 +384,10 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
         id: `rap-${p.carerId}-${p.packageId}`,
         severity: "warn",
         subject: `${p.carerName} · ${p.packageName}`,
-        href: `/workforce/teams/${p.packageId}`,
-        reason: `Rapport ${p.rapport.score}: ${p.rapport.reasons.filter((r) => r.startsWith("−")).slice(0, 2).join("; ") || p.rapport.reasons[0]}`,
+        href: qualifiersHref({ kind: "package", id: p.packageId }),
+        carerId: p.carerId,
+        packageId: p.packageId,
+        reason: `Rapport lacking: ${p.rapport.reasons.filter((r) => r.startsWith("−")).slice(0, 2).join("; ") || p.rapport.reasons[0]}`,
         action: "Talk to the carer, or adjust the team",
       });
     }
@@ -380,7 +405,8 @@ export async function computeLayers(agencyId: string, now = new Date()): Promise
         id: `cont-${packageId}`,
         severity: "warn",
         subject: e.name,
-        href: `/workforce/teams/${packageId}`,
+        href: qualifiersHref({ kind: "package", id: packageId }),
+        packageId,
         reason: `${e.carers.size} different carers in the last two weeks`,
         action: "Give the Package a steady team",
       });
@@ -406,12 +432,13 @@ export async function complianceGate(agencyId: string, carerId: string, now = ne
   return null;
 }
 
-// ── Readiness score for each coming shift (D62) ─────────────────────────
-// One number per booked shift, from all four Layers, with its reasons, so a
+// ── Readiness for each coming shift (D62, D63, D66) ─────────────────────
+// One level per booked shift, from all four Layers, with its reasons, so a
 // coordinator can see trouble before the day. Rules, not a model: every
-// point taken off says why.
+// point taken off says why. Screens show the level in words, never a number.
 
-export type ReadinessBand = "Ready" | "Check" | "At risk" | "Blocked";
+export type ReadinessLevel = "Excellent" | "Good" | "Fair" | "Poor" | "Blocked";
+export const READINESS_LEVELS: ReadinessLevel[] = ["Excellent", "Good", "Fair", "Poor", "Blocked"];
 
 export interface ShiftScoreInput {
   /** Compliance: statutory checks missing or expired by the shift's start (blocks). */
@@ -431,20 +458,24 @@ export interface ShiftScoreInput {
 }
 
 export interface ShiftScore {
-  /** Used only to choose the band; screens show the light, never the number (D63). */
+  /** Used only to choose the level; screens never show the number (D63). */
   score: number;
-  band: ReadinessBand;
+  level: ReadinessLevel;
   /** What to watch, worst first. */
   reasons: string[];
   /** What's going well (e.g. good rapport). */
   good: string[];
 }
 
-/** The traffic light shown for a band (D63): green, orange or red. */
-export const READINESS_LIGHT: Record<ReadinessBand, "green" | "orange" | "red"> = { Ready: "green", Check: "orange", "At risk": "red", Blocked: "red" };
+/** The traffic light behind each level (D63): green, orange or red. */
+export const READINESS_LIGHT: Record<ReadinessLevel, "green" | "orange" | "red"> = { Excellent: "green", Good: "green", Fair: "orange", Poor: "red", Blocked: "red" };
+
+export function readinessLevel(score: number): Exclude<ReadinessLevel, "Blocked"> {
+  return score >= 95 ? "Excellent" : score >= 80 ? "Good" : score >= 55 ? "Fair" : "Poor";
+}
 
 export function scoreShift(i: ShiftScoreInput): ShiftScore {
-  if (i.blockers.length) return { score: 0, band: "Blocked", reasons: i.blockers, good: [] };
+  if (i.blockers.length) return { score: 0, level: "Blocked", reasons: i.blockers, good: [] };
   let score = 100;
   const reasons: string[] = [];
   const good: string[] = [];
@@ -457,59 +488,133 @@ export function scoreShift(i: ShiftScoreInput): ShiftScore {
   for (const r of i.readiness) take(20, r);
   if (i.rapport === null) {
     if (!i.onTeam) take(10, "first time at this Package");
-  } else if (i.rapport < RAPPORT_LOW) take(15, "low rapport here");
-  else if (i.rapport >= 70) good.push("good rapport here");
+  } else if (i.rapport < RAPPORT_LOW) take(15, "rapport here is lacking");
+  else if (i.rapport >= 60) good.push(`${rapportLevel(i.rapport).toLowerCase()} rapport here`);
   if (i.lateRate !== null && i.lateRate > 0.2) take(10, `late to ${Math.round(i.lateRate * 100)}% of recent visits`);
   if (i.gender?.fit === "mismatch") take(25, `this person ${preferenceWords(i.gender.preference)}`);
   else if (i.gender?.fit === "unknown") take(10, `gender not recorded; this person ${preferenceWords(i.gender.preference)}`);
   score = Math.max(0, Math.min(100, score));
-  return { score, band: score >= 80 ? "Ready" : score >= 55 ? "Check" : "At risk", reasons, good };
+  return { score, level: readinessLevel(score), reasons, good };
 }
 
-/** A carer's booked shifts over the next `days`, each with its readiness score. */
-export async function carerShiftScores(agencyId: string, carerId: string, now = new Date(), days = LOOKAHEAD_DAYS) {
+// ── Rapport levels (D66): words and an icon, never the number ───────────
+
+export type RapportLevel = "Best pals" | "Strong" | "Steady" | "Lacking" | "New";
+export const RAPPORT_LEVELS: RapportLevel[] = ["Best pals", "Strong", "Steady", "Lacking", "New"];
+
+/** A score's level; "New" when they've not visited together yet. */
+export function rapportLevel(score: number | null | undefined, visits = 1): RapportLevel {
+  if (score === null || score === undefined || visits === 0) return "New";
+  return score >= 80 ? "Best pals" : score >= 60 ? "Strong" : score >= RAPPORT_LOW ? "Steady" : "Lacking";
+}
+
+export const pairLevel = (p: Pick<Pair, "rapport" | "stats"> | null | undefined): RapportLevel => (p ? rapportLevel(p.rapport.score, p.stats.visits) : "New");
+
+// ── Scoring booked shifts, for any Object (D66) ─────────────────────────
+
+export interface ScoredShift extends ShiftScore {
+  shift: Prisma.ShiftGetPayload<{ include: { package: true; jobRole: true; carer: true } }>;
+  rapport: RapportLevel;
+  rapportReasons: string[];
+}
+
+/**
+ * Readiness and Rapport for booked shifts: by carer, Package or shift ids.
+ * Without shift ids, only shifts in the next `days` are scored.
+ */
+export async function bookedShiftScores(
+  agencyId: string,
+  filter: { carerId?: string; packageId?: string; shiftIds?: string[] },
+  now = new Date(),
+  days = LOOKAHEAD_DAYS,
+): Promise<ScoredShift[]> {
   const until = new Date(now.getTime() + days * 86_400_000);
-  const [carer, shifts, roles, pairs, punctuality, timeOff] = await Promise.all([
-    prisma.carer.findFirst({ where: { id: carerId, agencyId }, include: { checks: true } }),
-    prisma.shift.findMany({
-      where: { agencyId, carerId, status: "BOOKED", endAt: { gte: now }, startAt: { lte: until } },
-      include: { package: true, jobRole: true },
-      orderBy: { startAt: "asc" },
-    }),
+  const shifts = await prisma.shift.findMany({
+    where: {
+      agencyId,
+      status: "BOOKED",
+      carerId: filter.carerId ?? { not: null },
+      packageId: filter.packageId,
+      ...(filter.shiftIds ? { id: { in: filter.shiftIds } } : { endAt: { gte: now }, startAt: { lte: until } }),
+    },
+    include: { package: true, jobRole: true, carer: true },
+    orderBy: { startAt: "asc" },
+  });
+  if (!shifts.length) return [];
+  const carerIds = [...new Set(shifts.map((s) => s.carerId!))];
+  const from = new Date(shifts[0]!.startAt.getTime() - 7 * 86_400_000);
+  const to = new Date(Math.max(...shifts.map((s) => s.endAt.getTime())) + 7 * 86_400_000);
+  const [carers, context, roles, pairs, punctuality, timeOff] = await Promise.all([
+    prisma.carer.findMany({ where: { agencyId, id: { in: carerIds } }, include: { checks: true } }),
+    prisma.shift.findMany({ where: { agencyId, status: "BOOKED", carerId: { in: carerIds }, startAt: { lte: to }, endAt: { gte: from } }, include: { package: true } }),
     prisma.jobRole.findMany({ where: { agencyId } }),
-    rapportPairs(agencyId, now, { carerId }),
-    prisma.signal.groupBy({ by: ["kind"], where: { agencyId, carerId, kind: { in: ["ON_TIME", "LATE"] }, at: { gte: new Date(now.getTime() - 28 * 86_400_000) } }, _count: true }),
-    prisma.shiftRequest.findMany({ where: { agencyId, carerId, kind: "TIME_OFF", status: "APPROVED", endAt: { gte: now }, startAt: { lte: until } } }),
+    rapportPairs(agencyId, now, filter.carerId ? { carerId: filter.carerId } : filter.packageId ? { packageId: filter.packageId } : {}),
+    prisma.signal.groupBy({ by: ["carerId", "kind"], where: { agencyId, carerId: { in: carerIds }, kind: { in: ["ON_TIME", "LATE"] }, at: { gte: new Date(now.getTime() - 28 * 86_400_000) } }, _count: true }),
+    prisma.shiftRequest.findMany({ where: { agencyId, carerId: { in: carerIds }, kind: "TIME_OFF", status: "APPROVED", endAt: { gte: from }, startAt: { lte: to } } }),
   ]);
-  if (!carer) return [];
-  const late = punctuality.find((p) => p.kind === "LATE")?._count ?? 0;
-  const visits = late + (punctuality.find((p) => p.kind === "ON_TIME")?._count ?? 0);
-  const lateRate = visits >= 5 ? late / visits : null;
-  const rapport = new Map(pairs.map((p) => [p.packageId, p]));
+  const carerById = new Map(carers.map((c) => [c.id, c]));
   const roleById = new Map(roles.map((r) => [r.id, r]));
-  const issues = readinessIssues(
-    shifts.map((s) => ({ id: s.id, startAt: s.startAt, endAt: s.endAt, lat: s.package.lat, lng: s.package.lng, label: `${fmtRange(s.startAt, s.endAt)} at ${s.package.name}` })),
-    carer.maxWeeklyHours,
-  );
-  return shifts.map((s) => {
-    const blockers = STATUTORY.filter((k) => ["MISSING", "EXPIRED"].includes(expiryState(bestCheck(carer.checks, k.kind), s.startAt))).map(
-      (k) => `${k.label} ${expiryState(bestCheck(carer.checks, k.kind), s.startAt) === "MISSING" ? "missing" : "expired by then"}`,
+  const pairBy = new Map(pairs.map((p) => [`${p.carerId}:${p.packageId}`, p]));
+  const issues = new Map<string, string[]>();
+  for (const carer of carers) {
+    const mine = context.filter((s) => s.carerId === carer.id);
+    const found = readinessIssues(
+      mine.map((s) => ({ id: s.id, startAt: s.startAt, endAt: s.endAt, lat: s.package.lat, lng: s.package.lng, label: `${fmtRange(s.startAt, s.endAt)} at ${s.package.name}` })),
+      carer.maxWeeklyHours,
     );
+    for (const i of found) issues.set(i.shiftId, [...(issues.get(i.shiftId) ?? []), i.reason]);
+  }
+  const lateRateOf = (carerId: string) => {
+    const count = (k: string) => punctuality.find((p) => p.carerId === carerId && p.kind === k)?._count ?? 0;
+    const visits = count("LATE") + count("ON_TIME");
+    return visits >= 5 ? count("LATE") / visits : null;
+  };
+
+  const out: ScoredShift[] = [];
+  for (const s of shifts) {
+    const carer = carerById.get(s.carerId!);
+    if (!carer) continue;
+    const state = (kind: (typeof STATUTORY)[number]["kind"]) => expiryState(bestCheck(carer.checks, kind), s.startAt);
+    const blockers = STATUTORY.filter((k) => ["MISSING", "EXPIRED"].includes(state(k.kind))).map((k) => `${k.label} ${state(k.kind) === "MISSING" ? "missing" : "expired by then"}`);
     const role = s.jobRoleId ? roleById.get(s.jobRoleId) : null;
     const trainingGaps = (role?.requiredTraining ?? []).filter((t) => ["MISSING", "EXPIRED"].includes(expiryState(bestCheck(carer.checks, "TRAINING", t), s.startAt)));
-    const pair = rapport.get(s.packageId);
-    return {
+    const pair = pairBy.get(`${carer.id}:${s.packageId}`);
+    out.push({
       shift: s,
+      rapport: pairLevel(pair),
+      rapportReasons: pair?.rapport.reasons ?? [],
       ...scoreShift({
         blockers,
         trainingGaps,
-        readiness: issues.filter((i) => i.shiftId === s.id).map((i) => i.reason),
+        readiness: issues.get(s.id) ?? [],
         rapport: pair && pair.stats.visits > 0 ? pair.rapport.score : null,
         onTeam: pair?.onTeam ?? false,
-        lateRate,
-        timeOff: timeOff.some((t) => t.startAt! < s.endAt && t.endAt! > s.startAt),
+        lateRate: lateRateOf(carer.id),
+        timeOff: timeOff.some((t) => t.carerId === carer.id && t.startAt! < s.endAt && t.endAt! > s.startAt),
         gender: s.package.preferredCarerGender ? { fit: genderFit(s.package.preferredCarerGender, carer.gender), preference: s.package.preferredCarerGender } : null,
       }),
-    };
-  });
+    });
+  }
+  return out;
+}
+
+/** A carer's booked shifts over the next `days`, each with its readiness. */
+export const carerShiftScores = (agencyId: string, carerId: string, now = new Date(), days = LOOKAHEAD_DAYS) => bookedShiftScores(agencyId, { carerId }, now, days);
+
+// ── Qualifiers for one Object (D66) ─────────────────────────────────────
+
+export type QualifierObject = { kind: "carer"; id: string } | { kind: "package"; id: string } | { kind: "shift"; id: string };
+
+/** The four Layers, narrowed to what concerns one Object. */
+export async function objectLayers(agencyId: string, object: QualifierObject, now = new Date()): Promise<Layer[]> {
+  const layers = await computeLayers(agencyId, now);
+  const mine = (f: Flag) =>
+    object.kind === "carer" ? f.carerId === object.id : object.kind === "package" ? f.packageId === object.id || !!f.packageIds?.includes(object.id) : !!f.shiftIds?.includes(object.id);
+  return layers.map((l) => ({ ...l, flags: l.flags.filter(mine) }));
+}
+
+/** Where an Object's Qualifiers tab lives. */
+export function qualifiersHref(object: QualifierObject): string {
+  const base = object.kind === "carer" ? `/workforce/directory/${object.id}` : object.kind === "package" ? `/packages/${object.id}` : `/shifts/${object.id}`;
+  return `${base}?tab=qualifiers`;
 }

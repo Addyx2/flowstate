@@ -160,7 +160,6 @@ export function groupForPath(path: string): NavGroup | null {
 export const QUICK_ACTIONS: { label: string; href: string; keywords: string; adminOnly?: boolean }[] = [
   { label: "Fill open shifts", href: "/shifts/open", keywords: "cover book assign unfilled" },
   { label: "Notepads: write or read notes", href: "/watchboard/notepads", keywords: "note notes notepad sticky share coordinators office memo" },
-  { label: "Qualifiers in full", href: "/watchboard/qualifiers", keywords: "layers competence compliance readiness rapport flags" },
   { label: "Add a shift", href: "/shifts/manage", keywords: "new create visit" },
   { label: "Add a resident or patient", href: "/packages", keywords: "care home hospice residents patients room ward package" },
   { label: "Generate a week from rotas", href: "/shifts/rotas", keywords: "rota pattern schedule week" },

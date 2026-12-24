@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 
 import { addCheck, setCarerGender, setCarerStatus } from "@/app/(app)/workforce/actions";
 import { ActionForm } from "@/components/ActionForm";
+import { RapportMark, ReadinessMark } from "@/components/Levels";
+import { flaggedCount, ObjectTabs, QualifiersTab } from "@/components/QualifiersTab";
 import { Badge, Card, cn, Details, Field, inputClass, Label, linkClass, Page, PageHeader } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { CASE_KINDS, caseLabel } from "@/lib/carer-profile";
@@ -11,29 +13,12 @@ import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
 import { CARER_GENDERS } from "@/lib/gender";
 import { packageHref, packageLabel } from "@/lib/package-types";
-import { carerShiftScores, rapportPairs, READINESS_LIGHT, type ReadinessBand } from "@/lib/qualifiers";
+import { carerShiftScores, pairLevel, rapportPairs, READINESS_LIGHT, type ReadinessLevel } from "@/lib/qualifiers";
 
 import { addCommentAction, closeCaseAction, openCaseAction, removeCommentAction } from "./actions";
 
 export const metadata = { title: "Carer profile" };
 
-// Readiness is a traffic light with an icon (D63), never a number.
-const LIGHT = {
-  green: { text: "text-ok", bg: "bg-ok-soft", icon: "M20 6 9 17l-5-5" },
-  orange: { text: "text-warn", bg: "bg-warn-soft", icon: "M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" },
-  red: { text: "text-bad", bg: "bg-bad-soft", icon: "M18 6 6 18M6 6l12 12" },
-} as const;
-
-function Light({ band, size = "md" }: { band: ReadinessBand; size?: "md" | "sm" }) {
-  const l = LIGHT[READINESS_LIGHT[band]];
-  return (
-    <span className={cn("inline-flex shrink-0 items-center justify-center rounded-full", l.bg, l.text, size === "md" ? "h-9 w-9" : "h-5 w-5")} title={band} aria-label={band}>
-      <svg viewBox="0 0 24 24" className={size === "md" ? "h-[18px] w-[18px]" : "h-3 w-3"} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d={l.icon} />
-      </svg>
-    </span>
-  );
-}
 const STATUS_TONE = { ACTIVE: "ok", ONBOARDING: "info", INACTIVE: "muted" } as const;
 const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" });
 
@@ -49,9 +34,10 @@ function Section({ title, aside, children }: { title: string; aside?: React.Reac
   );
 }
 
-export default async function CarerProfilePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CarerProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const user = await requireOffice();
   const { id } = await params;
+  const { tab } = await searchParams;
   const carer = await prisma.carer.findFirst({
     where: { id, agencyId: user.agencyId },
     include: {
@@ -63,6 +49,33 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
     },
   });
   if (!carer) notFound();
+
+  const object = { kind: "carer", id: carer.id } as const;
+  const header = (
+    <PageHeader
+      eyebrow="WORKFORCE // DIRECTORY // CARER"
+      title={fullName(carer)}
+      intro={[carer.jobTitle, carer.postcode, carer.aultrumSub ? "On the Aultrum carer app" : null].filter(Boolean).join(" · ")}
+      actions={
+        <>
+          <Badge tone={STATUS_TONE[carer.status]}>{carer.status}</Badge>
+          <Link href={`/shifts/manage?carer=${carer.id}`} className={linkClass}>
+            All shifts →
+          </Link>
+        </>
+      }
+    />
+  );
+  const flagged = await flaggedCount(user.agencyId, object);
+  if (tab === "qualifiers") {
+    return (
+      <Page>
+        {header}
+        <ObjectTabs object={object} active="qualifiers" flagged={flagged} />
+        <QualifiersTab agencyId={user.agencyId} object={object} />
+      </Page>
+    );
+  }
 
   const now = new Date();
   const [scores, pairs, roles, punctuality, requests, hours] = await Promise.all([
@@ -77,11 +90,11 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
   const visits = count("ON_TIME") + count("LATE");
   const onTime = visits ? Math.round((count("ON_TIME") / visits) * 100) : null;
   const hoursDone = Math.round(hours.reduce((h, s) => h + (s.endAt.getTime() - s.startAt.getTime()) / 3_600_000, 0));
-  const rapportBy = new Map(pairs.map((p) => [p.packageId, p.rapport.score]));
+  const rapportBy = new Map(pairs.map((p) => [p.packageId, pairLevel(p)]));
   const checks = complianceRows([carer], roles, new Map(scores[0] ? [[carer.id, scores[0].shift.startAt]] : []), now);
   const openCases = carer.cases.filter((c) => c.status === "OPEN");
   const lights = { green: 0, orange: 0, red: 0 };
-  for (const s of scores) lights[READINESS_LIGHT[s.band]]++;
+  for (const s of scores) lights[READINESS_LIGHT[s.level]]++;
   // Reasons on every coming shift are said once, above the list.
   const everywhere = scores.length > 1 ? scores[0]!.reasons.filter((r) => scores.every((x) => x.reasons.includes(r))) : [];
 
@@ -94,27 +107,16 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
 
   return (
     <Page>
-      <PageHeader
-        eyebrow="WORKFORCE // DIRECTORY // CARER"
-        title={fullName(carer)}
-        intro={[carer.jobTitle, carer.postcode, carer.aultrumSub ? "On the Aultrum carer app" : null].filter(Boolean).join(" · ")}
-        actions={
-          <>
-            <Badge tone={STATUS_TONE[carer.status]}>{carer.status}</Badge>
-            <Link href={`/shifts/manage?carer=${carer.id}`} className={linkClass}>
-              All shifts →
-            </Link>
-          </>
-        }
-      />
+      {header}
+      <ObjectTabs object={object} active="overview" flagged={flagged} />
 
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="rounded-xl border border-line bg-card px-4 py-3">
           {scores.length ? (
             <p className="flex items-center gap-3 text-[15px]">
               {(["green", "orange", "red"] as const).map((k) => (
-                <span key={k} className={cn("flex items-center gap-1.5", lights[k] ? LIGHT[k].text : "text-faint")}>
-                  <Light band={k === "green" ? "Ready" : k === "orange" ? "Check" : "At risk"} size="sm" />
+                <span key={k} className={cn("flex items-center gap-1.5", lights[k] ? "text-ink" : "text-faint opacity-60")}>
+                  <ReadinessMark level={(k === "green" ? "Good" : k === "orange" ? "Fair" : "Poor") as ReadinessLevel} text={false} />
                   {lights[k]}
                 </span>
               ))}
@@ -137,9 +139,9 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
               <p className="mb-2 rounded-lg bg-warn-soft px-3 py-2 text-[13px] text-warn">On every shift: {everywhere.join(" · ")}. Fixing it improves every shift.</p>
             ) : null}
             <ul className="divide-y divide-divider">
-              {scores.map(({ shift: s, band, reasons, good }) => (
+              {scores.map(({ shift: s, level, reasons, good, rapport }) => (
                 <li key={s.id} className="flex items-start gap-4 py-3">
-                  <Light band={band} />
+                  <ReadinessMark level={level} size="md" text={false} />
                   <div className="min-w-0 flex-1 text-[14px]">
                     <p>
                       {fmtRange(s.startAt, s.endAt)} ·{" "}
@@ -149,7 +151,9 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
                       {s.jobRole ? <span className="text-muted"> · {s.jobRole.name}</span> : null}
                     </p>
                     <p className="mt-0.5 text-[13px] text-muted">
-                      <span className={LIGHT[READINESS_LIGHT[band]].text}>{band}</span>
+                      <ReadinessMark level={level} />
+                      {" · "}
+                      <RapportMark level={rapport} />
                       {" · "}
                       {[...reasons.filter((r) => !everywhere.includes(r)), ...good].join(" · ") || (everywhere.length ? "nothing else to watch" : "nothing to watch")}
                     </p>
@@ -175,7 +179,7 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
                       </Badge>
                     ) : null}
                   </span>
-                  <span className="text-[13px] text-muted">{rapportBy.has(t.packageId) ? `Rapport ${rapportBy.get(t.packageId)}` : "No rapport yet"}</span>
+                  <RapportMark level={rapportBy.get(t.packageId) ?? "New"} />
                 </li>
               ))}
             </ul>

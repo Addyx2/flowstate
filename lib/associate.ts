@@ -16,7 +16,7 @@ import { prisma } from "./db";
 import { sendEmail } from "./email";
 import { fmtRange, fullName } from "./format";
 import { isOfficeRole } from "./permissions";
-import { rapportPairs } from "./qualifiers";
+import { rapportLevel, rapportPairs } from "./qualifiers";
 import { nextRun, type Cadence } from "./schedule";
 import { absoluteUrl } from "./url";
 
@@ -140,7 +140,9 @@ export async function evaluateWatch(w: WatchRow, now = new Date()): Promise<stri
     const moved = pair.rapport.score - w.value;
     const fired = w.watchType === "RAPPORT_UP" ? moved >= RAPPORT_STEP : moved <= -RAPPORT_STEP;
     if (!fired) return null;
-    return `Rapport between ${pair.carerName} and ${pair.packageName} is now ${pair.rapport.score} (was ${Math.round(w.value)}). ${pair.rapport.reasons.slice(0, 3).join("; ")}.`;
+    const now_ = rapportLevel(pair.rapport.score);
+    const was = rapportLevel(w.value);
+    return `Rapport between ${pair.carerName} and ${pair.packageName} has gone ${moved > 0 ? "up" : "down"}: ${now_ === was ? `still ${now_.toLowerCase()}` : `now ${now_.toLowerCase()}, was ${was.toLowerCase()}`}. ${pair.rapport.reasons.slice(0, 3).join("; ")}.`;
   }
   if (w.watchType === "OPEN_SOON") {
     const hours = w.value ?? 24;

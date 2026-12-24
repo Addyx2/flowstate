@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { HBars, Hairlines, Legend, PairedBars, Stat } from "@/components/charts";
 import { LayerCards } from "@/components/LayerCards";
-import { Badge, buttonClass, Card, ghostButtonClass, Page } from "@/components/ui";
+import { Badge, buttonClass, Card, Page } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtRange, fmtTime, fullName, hoursBetween, startOfWeek } from "@/lib/format";
@@ -92,9 +92,6 @@ export default async function WatchboardPage() {
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-serif text-[36px] leading-tight tracking-[-0.01em] md:text-[42px]">{user.agency.name}&rsquo;s Watchboard</h1>
         <div className="flex gap-2">
-          <Link href="/watchboard/qualifiers" className={ghostButtonClass}>
-            All qualifiers
-          </Link>
           <AskAssistButton className={buttonClass} />
         </div>
       </header>
@@ -119,7 +116,7 @@ export default async function WatchboardPage() {
         </Link>
       ) : null}
 
-      <Link href="/watchboard/qualifiers" className="mb-6 flex items-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-[14px] text-ink hover:border-faint">
+      <Link href="#qualifiers" className="mb-6 flex items-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-[14px] text-ink hover:border-faint">
         <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ink font-serif text-[13px] text-white">F</span>
         {flags ? (
           <span>
@@ -165,12 +162,10 @@ export default async function WatchboardPage() {
 
       <NoteSlider notes={recentNotes} viewerId={user.id} />
 
-      <section className="mt-8">
+      <section id="qualifiers" className="mt-8 scroll-mt-6">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="text-[17px] font-medium">Qualifiers</h2>
-          <Link href="/watchboard/qualifiers" className="text-[13px] text-accent hover:underline">
-            See every flag
-          </Link>
+          <span className="text-[13px] text-muted">Every carer, Package and shift has its own Qualifiers tab</span>
         </div>
         <LayerCards layers={layers} />
       </section>

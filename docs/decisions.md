@@ -759,3 +759,38 @@ turned on, which keeps the database awake.
   charged. Every use is kept in `CreditUse` and shown on **Account → Credits**
   (`lib/credits.ts`).
 
+### D66 — Objects and Qualifiers (24 Dec 2026)
+- As the founder chose: Flowstate is **Objects** and **Qualifiers**. Objects are
+  what care is made of: **shifts, Packages** (a service user at home, a care
+  home, a hospice), **carers**, residents and patients, and every element added
+  later. Qualifiers are the four Aultrum Layers pointing out what matters for
+  care quality on each Object.
+- **Qualifiers are a tab, not a page.** Every Object page has **Overview** and
+  **Qualifiers** tabs (`?tab=qualifiers`): readiness of its booked shifts,
+  Rapport, and each Layer's flags for that Object with why and what to do.
+  Shifts gain a page of their own (`/shifts/<id>`). `/watchboard/qualifiers`
+  and `/persona/qualifiers` redirect to the Watchboard's Layer cards, whose
+  flags link to the Object's tab. Supersedes the Qualifiers page in D30.
+- **Readiness levels** (supersede D63's band names; the green / orange / red
+  lights stay): **Excellent** (nothing to watch), **Good**, **Fair** (check
+  before the day), **Poor**, **Blocked** (a check missing or expired). Each has
+  an icon and the word; the number behind it is never shown.
+- **Rapport levels**, with icons: **Best pals**, **Strong**, **Steady**,
+  **Lacking** (worth a conversation) and **New** (no visits together yet).
+  Shown on Manage shifts, Open shifts suggestions, the carer profile, Packages
+  and Teams; Assist and Associate say the level, not the score. Rapport v0's
+  rules (D17) are unchanged.
+- Levels live in `lib/qualifiers.ts` (`readinessLevel`, `rapportLevel`,
+  `bookedShiftScores`, `objectLayers`); icons in `components/Levels.tsx`; the tab
+  in `components/QualifiersTab.tsx`.
+
+### D67 — Assist on Sonnet, routines on Haiku (24 Dec 2026)
+- Supersedes the model named in D19: as the founder chose, to keep each answer well
+  within the credits it costs (D65), **Assist** runs on `claude-sonnet-5-6` and
+  scheduled **Associate routines** (read-only reports) on `claude-haiku-5-5`.
+- The instructions, tool list and conversation are cached, so each step of a
+  tool loop re-reads them cheaply. Assist keeps the server-side refusal
+  fallback; Haiku has none, so a refused routine says so.
+- Stays on Anthropic directly. A gateway (such as Vercel AI Gateway) may be
+  added later for failover and spend tracking; it doesn't change the model.
+
