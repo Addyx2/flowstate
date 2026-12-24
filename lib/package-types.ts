@@ -4,7 +4,7 @@
 //
 // The subset holds what carers and coordinators need to find and reach the
 // person: a name, where they are, when they arrived or left, a language to
-// speak and their own contacts. Nothing about their health, needs,
+// speak, a preferred carer gender (D64) and their own contacts. Nothing about their health, needs,
 // conditions, medication or how they are: that is a care record and stays
 // with the provider (docs/scope.md). A field is added here only after
 // checking it against that page.
@@ -115,7 +115,7 @@ export const SETTING_KINDS: PackageKind[] = PACKAGE_TYPES.filter((t) => !t.homeV
 export const PACKAGE_KINDS = PACKAGE_TYPES.map((t) => t.kind) as [PackageKind, ...PackageKind[]];
 
 /** The only fields a resident or patient has. Short, so they can't hold a care note. */
-export const MEMBER_FIELDS = ["name", "room", "unit", "language", "startedOn", "endedOn"] as const;
+export const MEMBER_FIELDS = ["name", "room", "unit", "language", "preferredCarerGender", "startedOn", "endedOn"] as const;
 export const MEMBER_LIMITS = { name: 40, room: 20, unit: 40, language: 30 } as const;
 
 /** The two ways to look at Packages (D60): one list, or grouped by type. */

@@ -7,6 +7,7 @@ import type { SignalKind } from "@prisma/client";
 import { bestCheck, expiryState, STATUTORY } from "./checks";
 import { prisma } from "./db";
 import { fmtRange, fullName } from "./format";
+import { genderFit, preferenceWords, type GenderFit } from "./gender";
 import { milesBetween } from "./geo";
 import { HOME_VISIT_KINDS } from "./package-types";
 
@@ -425,6 +426,8 @@ export interface ShiftScoreInput {
   /** Share of recent visits started late (0–1), or null with too few visits. */
   lateRate: number | null;
   timeOff: boolean;
+  /** Preferred carer gender (D64): how this carer fits it, with the preference. */
+  gender?: { fit: GenderFit; preference: string } | null;
 }
 
 export interface ShiftScore {
@@ -457,6 +460,8 @@ export function scoreShift(i: ShiftScoreInput): ShiftScore {
   } else if (i.rapport < RAPPORT_LOW) take(15, "low rapport here");
   else if (i.rapport >= 70) good.push("good rapport here");
   if (i.lateRate !== null && i.lateRate > 0.2) take(10, `late to ${Math.round(i.lateRate * 100)}% of recent visits`);
+  if (i.gender?.fit === "mismatch") take(25, `this person ${preferenceWords(i.gender.preference)}`);
+  else if (i.gender?.fit === "unknown") take(10, `gender not recorded; this person ${preferenceWords(i.gender.preference)}`);
   score = Math.max(0, Math.min(100, score));
   return { score, band: score >= 80 ? "Ready" : score >= 55 ? "Check" : "At risk", reasons, good };
 }
@@ -503,6 +508,7 @@ export async function carerShiftScores(agencyId: string, carerId: string, now = 
         onTeam: pair?.onTeam ?? false,
         lateRate,
         timeOff: timeOff.some((t) => t.startAt! < s.endAt && t.endAt! > s.startAt),
+        gender: s.package.preferredCarerGender ? { fit: genderFit(s.package.preferredCarerGender, carer.gender), preference: s.package.preferredCarerGender } : null,
       }),
     };
   });

@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { recordAudit, type AuditActor } from "./audit";
 import { prisma } from "./db";
+import { cleanPreference } from "./gender";
 import { MEMBER_LIMITS, packageType } from "./package-types";
 
 const optional = (max: number) =>
@@ -28,6 +29,8 @@ export const memberSchema = z.object({
   unit: optional(MEMBER_LIMITS.unit),
   language: optional(MEMBER_LIMITS.language),
   startedOn: day,
+  /** Preferred carer gender (D64): "Female", "Male" or none. */
+  preferredCarerGender: z.string().optional().transform(cleanPreference),
 });
 export type MemberInput = z.infer<typeof memberSchema>;
 
@@ -131,3 +134,19 @@ export async function setPackageKind(actor: AuditActor, packageId: string, kind:
   await recordAudit(actor, { action: "package.kind", summary: `Changed ${pkg.name} from ${packageType(before.kind).label} to ${to.label}`, targetType: "Package", targetId: pkg.id });
   return pkg;
 }
+
+/** A Package's preferred carer gender (D64), or none. Suggestions and Pushbots respect it. */
+export async function setPackagePreference(actor: AuditActor, packageId: string, preference: string | null): Promise<Package> {
+  const pkg = await prisma.package.findFirst({ where: { id: packageId, agencyId: actor.agencyId } });
+  if (!pkg) throw new MemberError("Package not found");
+  const value = cleanPreference(preference);
+  const updated = await prisma.package.update({ where: { id: pkg.id }, data: { preferredCarerGender: value } });
+  await recordAudit(actor, {
+    action: "package.preference",
+    summary: value ? `${pkg.name} prefers a ${value.toLowerCase()} carer` : `${pkg.name} has no preferred carer gender`,
+    targetType: "Package",
+    targetId: pkg.id,
+  });
+  return updated;
+}
+

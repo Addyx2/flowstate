@@ -42,7 +42,9 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Hidden for the pilot** (D54: `NEXT_PUBLIC_ELEMENTS_ON=1` shows them). **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; Flowstate connected in Canvas (3 Dec 2026) |
 | Peak (in Canvas) | `lib/elements-sync.ts`, `lib/carer/screens.ts`, `spec/peak.md` | **Built** (D44–D50) — Chorals (never expire, move with the carer), Passionboard, recognition, praise, Milestones, Gems, Cashbacks with a provider-neutral card-linking connection; the Peak CV (D51); Flowstate sends visits, pick-ups, checks, praise; carer app's Peak screen. Flowstate connected and trusted in Canvas (3 Dec 2026) |
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
-| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 10 tests: checks, Rapport, readiness, the carer contract and a carer's day, Assist's loop |
+| Credits and usage limits | `/account/credits`, `lib/credits.ts` | **Done** (D65) — Pushbot texts and Assist spend Aultrum ID Allowance credits; daily limits; needs Aultrum ID's `claude/flowstate-allowance` branch merged and deployed to be charged |
+| Preferred carer gender | `lib/gender.ts`, Package page, carer profile | **Done** (D64) — Packages and residents/patients prefer a female or male carer; suggestions and readiness respect it |
+| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 102 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
 
 ## Deployed
 
@@ -67,7 +69,12 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
    `SIGNUP_CODE`.
 3. **Neon:** move `flowstate-db` to a paid plan before the scheduler or a pilot.
 4. **Cashback provider:** choose one; connecting it is console setup in Canvas.
-5. **Designs** (D11) refine the screens as they arrive in `docs/design/`.
+5. **Aultrum ID:** merge and deploy `claude/flowstate-allowance` so Flowstate's
+   credit spends are recognised (D65); approve the draft prices. Optional
+   limits: `FLOWSTATE_LIMIT_ASSIST_PER_PERSON`, `FLOWSTATE_LIMIT_ASSIST_PER_ORG`,
+   `FLOWSTATE_LIMIT_TEXTS_PER_ORG`.
+6. **Stripe in Aultrum ID** turns billing on; until then nothing is charged.
+7. **Designs** (D11) refine the screens as they arrive in `docs/design/`.
 
 ## Open questions
 
@@ -75,11 +82,11 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 - ~~Peak's leaderboard~~: resolved in Peak step 1 (no ranking or balances for managers); the Passionboard ranks goal progress only (D47).
 
-- Pushbots: who pays for texts (Pleasant charges each organisation an allowance), and is it Aultrum's Twilio account for every organisation?
+- ~~Pushbots: who pays for texts~~: credits from the Aultrum ID Allowance (D65). Still open: is it Aultrum's Twilio account for every organisation?
 
 
 - Discharge coordination (D60): how Pushbots should reach care agencies for a discharge (text, email, a shared request link like Supply's) and who sends the request (the hospital's discharge team, the council's brokerage, or the provider). Not built; founder to decide.
-- Residents / Patients (D59): add preferred carer gender? Left out on purpose until decided.
+- ~~Residents / Patients (D59): add preferred carer gender?~~ Yes (D64).
 - Persona: how watches notify (`spec/persona.md`).
 - Links: v1 link kinds; can links be forwarded (`spec/links.md`).
 - Account pinned under every list, or Flowstate list only (`spec/navigation.md`).
@@ -95,6 +102,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D64: preferred carer gender; D65: Pushbot texts and Assist spend Allowance credits with daily limits, Account → Credits |
 | 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D63: readiness shown as green / orange / red lights with icons, no score |
 | 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D62: Directory is carers and coordinators; carer profile with cases, comments, training and next shifts with a readiness score |
 | 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D61: Notepads — coordinators' shared notes (grid page and Watchboard slider) |

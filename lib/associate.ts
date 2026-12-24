@@ -10,6 +10,7 @@
 import type { AssistClient } from "./assist";
 import { sendMessage } from "./assist-chats";
 import { recordAudit } from "./audit";
+import { CreditsRefused } from "./credits";
 import { bestCheck, daysUntil, STATUTORY } from "./checks";
 import { prisma } from "./db";
 import { sendEmail } from "./email";
@@ -49,7 +50,7 @@ export async function runRoutine(routineId: string, trigger: "schedule" | "manua
     report = chat.turns.at(-1)?.text ?? "";
   } catch (e) {
     console.error("associate: routine failed", routine.id, e);
-    error = e instanceof Error && /api key|credential|auth/i.test(`${e.name} ${e.message}`) ? "Assist isn't set up: add ANTHROPIC_API_KEY." : "The run failed before it could finish.";
+    error = e instanceof CreditsRefused ? e.message : e instanceof Error && /api key|credential|auth/i.test(`${e.name} ${e.message}`) ? "Assist isn't set up: add ANTHROPIC_API_KEY." : "The run failed before it could finish.";
   }
   const ok = !error && report.trim().length > 0;
 

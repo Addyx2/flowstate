@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { addCheck, setCarerStatus } from "@/app/(app)/workforce/actions";
+import { addCheck, setCarerGender, setCarerStatus } from "@/app/(app)/workforce/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { Badge, Card, cn, Details, Field, inputClass, Label, linkClass, Page, PageHeader } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
@@ -9,6 +9,7 @@ import { CASE_KINDS, caseLabel } from "@/lib/carer-profile";
 import { complianceRows, STATE_LABEL, STATE_TONE } from "@/lib/checks";
 import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
+import { CARER_GENDERS } from "@/lib/gender";
 import { packageHref, packageLabel } from "@/lib/package-types";
 import { carerShiftScores, rapportPairs, READINESS_LIGHT, type ReadinessBand } from "@/lib/qualifiers";
 
@@ -283,6 +284,7 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
                 ["Phone", carer.phone],
                 ["Postcode", carer.postcode],
                 ["Weekly hours limit", `${carer.maxWeeklyHours} hours`],
+                ["Gender", carer.gender],
                 ["Carer app", carer.aultrumSub ? "Connected" : "Not yet"],
                 ["With you since", day(carer.createdAt)],
               ].map(([k, v]) => (
@@ -301,6 +303,19 @@ export default async function CarerProfilePage({ params }: { params: Promise<{ i
               </select>
               <button className="rounded-lg border border-line px-3 text-[13px] hover:border-faint">Set</button>
             </form>
+            <form action={setCarerGender} className="mt-2 flex gap-2">
+              <input type="hidden" name="carerId" value={carer.id} />
+              <select name="gender" defaultValue={carer.gender ?? ""} className={inputClass} aria-label="Gender">
+                <option value="">Gender not recorded</option>
+                {CARER_GENDERS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+              <button className="rounded-lg border border-line px-3 text-[13px] hover:border-faint">Set</button>
+            </form>
+            <p className="mt-1.5 text-[12px] text-faint">Only used to honour a person&apos;s preferred carer gender.</p>
           </Card>
 
           <Card>

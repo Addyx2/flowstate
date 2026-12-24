@@ -18,7 +18,7 @@ data standard and an Assured Supplier List — Flowstate is not one.
 | Notepads (coordinators' notes, D61) | **Careful** | Office logistics only ("ring the council", "cover Friday"). How someone receiving care is = care record; the form says so |
 | Teams messages, handover notes (v1.5) | **Careful** | "Running late", "cover needed" = fine. How someone is (meds, falls, mood) = care record |
 | Package | **Depends on content** | Logistics (address, visit times, carers, access instructions) = outside. Care plan, needs, conditions = inside |
-| Residents (care homes), Patients (hospices) | No, while fields stay logistics | Name or initials, room/bed, unit/ward, dates in and out, language, their contacts (D59). Adding anything about health, needs or medication crosses the line |
+| Residents (care homes), Patients (hospices) | No, while fields stay logistics | Name or initials, room/bed, unit/ward, dates in and out, language, preferred carer gender (D64, no reason stored), their contacts (D59). Adding anything about health, needs or medication crosses the line |
 | Visit check-in/out (v2) | No | Call monitoring; useful inspection evidence for the agency |
 | Care notes (Later) | **Yes — out of scope** | This is the line |
 

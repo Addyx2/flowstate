@@ -71,6 +71,8 @@ async function main() {
           lng,
           jobTitle: i < 3 ? "Senior carer" : "Care assistant",
           status: i === 7 ? "ONBOARDING" : "ACTIVE",
+          // Fictional carers; recorded only to honour a preferred carer gender (D64).
+          gender: ["Female", "Male", "Female", "Male", "Female", "Male", "Female", null][i],
         },
       }),
     );
@@ -93,7 +95,7 @@ async function main() {
   const packagesData = [
     { kind: "CARE_RECEIVER" as const, name: "Mrs A.", postcode: "S10 3JJ", lat: 53.378, lng: -1.52, fundingBody: "City council" },
     { kind: "CARE_RECEIVER" as const, name: "Mr B.", postcode: "S11 9KK", lat: 53.36, lng: -1.51, fundingBody: "Self-funded" },
-    { kind: "CARE_RECEIVER" as const, name: "Mrs C.", postcode: "S2 5LL", lat: 53.366, lng: -1.45, fundingBody: "City council" },
+    { kind: "CARE_RECEIVER" as const, name: "Mrs C.", postcode: "S2 5LL", lat: 53.366, lng: -1.45, fundingBody: "City council", preferredCarerGender: "Female" },
     { kind: "CARE_RECEIVER" as const, name: "Mr D.", postcode: "S6 4MM", lat: 53.402, lng: -1.51, fundingBody: "NHS continuing care" },
     { kind: "CARE_RECEIVER" as const, name: "Mrs E.", postcode: "S5 7NN", lat: 53.42, lng: -1.45, fundingBody: "City council" },
     { kind: "CARE_HOME" as const, name: "Oakwood House", postcode: "S8 1PP", lat: 53.35, lng: -1.48, fundingBody: "Oakwood House Ltd" },

@@ -8,6 +8,7 @@ import { recordAudit } from "@/lib/audit";
 import { reportCheckCompleted } from "@/lib/elements-sync";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { cleanGender } from "@/lib/gender";
 import { geocodePostcode } from "@/lib/geo";
 import { PACKAGE_KINDS, packageHref } from "@/lib/package-types";
 import { carerPerson, keyPerson, personChanged } from "@/lib/elements-sync";
@@ -83,6 +84,18 @@ export async function setCarerStatus(formData: FormData): Promise<void> {
   await prisma.carer.update({ where: { id }, data: { status } });
   await recordAudit(user, { action: "carer.status", summary: `${carer.firstName} ${carer.lastName} is now ${status.toLowerCase()}`, targetType: "Carer", targetId: id });
   refresh();
+}
+
+export async function setCarerGender(formData: FormData): Promise<void> {
+  const user = await requireOffice();
+  const id = String(formData.get("carerId") ?? "");
+  const gender = cleanGender(formData.get("gender"));
+  const carer = await prisma.carer.findFirst({ where: { id, agencyId: user.agencyId } });
+  if (!carer || carer.gender === gender) return;
+  await prisma.carer.update({ where: { id }, data: { gender } });
+  await recordAudit(user, { action: "carer.gender", summary: `${carer.firstName} ${carer.lastName}'s gender ${gender ? `recorded as ${gender.toLowerCase()}` : "cleared"}`, targetType: "Carer", targetId: id });
+  refresh();
+  revalidatePath(`/workforce/directory/${id}`);
 }
 
 const packageSchema = z.object({

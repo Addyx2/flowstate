@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { FormState } from "@/components/ActionForm";
 import { requireOffice } from "@/lib/auth";
 import { PACKAGE_KINDS, packageLabel } from "@/lib/package-types";
-import { addMember, addMemberContact, contactSchema, endMember, MemberError, memberSchema, removeMember, setPackageKind, updateMember } from "@/lib/package-members";
+import { addMember, addMemberContact, contactSchema, endMember, MemberError, memberSchema, removeMember, setPackageKind, setPackagePreference, updateMember } from "@/lib/package-members";
 
 function refresh() {
   revalidatePath("/packages", "layout");
@@ -64,6 +64,15 @@ export async function addMemberContactAction(_prev: FormState, formData: FormDat
 }
 
 const kindSchema = z.object({ packageId: z.string().min(1), kind: z.enum(PACKAGE_KINDS) });
+
+export async function setPackagePreferenceAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireOffice();
+  const packageId = String(formData.get("packageId") ?? "");
+  return run(async () => {
+    const pkg = await setPackagePreference(user, packageId, String(formData.get("preferredCarerGender") ?? "") || null);
+    return pkg.preferredCarerGender ? `Saved: prefers a ${pkg.preferredCarerGender.toLowerCase()} carer.` : "Saved: no preference.";
+  });
+}
 
 export async function setPackageKindAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireOffice();

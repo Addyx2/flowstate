@@ -6,17 +6,31 @@ import { Badge, Card, Details, Field, inputClass, Label, linkClass, Page, PageHe
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtRange, fullName } from "@/lib/format";
+import { PREFERENCES } from "@/lib/gender";
 import { membersOf } from "@/lib/package-members";
 import { PACKAGE_TYPES, packageType, type MemberLabels } from "@/lib/package-types";
 
-import { addMemberAction, addMemberContactAction, endMemberAction, removeMemberAction, setPackageKindAction, updateMemberAction } from "../actions";
+import { addMemberAction, addMemberContactAction, endMemberAction, removeMemberAction, setPackageKindAction, setPackagePreferenceAction, updateMemberAction } from "../actions";
 
 export const metadata = { title: "Package" };
 
 const day = (d: Date | null) => (d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : null);
 const isoDay = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
-function MemberFields({ labels, member }: { labels: MemberLabels; member?: { name: string; room: string | null; unit: string | null; language: string | null; startedOn: Date | null } }) {
+function PreferenceSelect({ value }: { value: string | null }) {
+  return (
+    <select name="preferredCarerGender" defaultValue={value ?? ""} className={inputClass} aria-label="Preferred carer gender">
+      <option value="">No preference</option>
+      {PREFERENCES.map((g) => (
+        <option key={g} value={g}>
+          {g}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function MemberFields({ labels, member }: { labels: MemberLabels; member?: { name: string; room: string | null; unit: string | null; language: string | null; preferredCarerGender: string | null; startedOn: Date | null } }) {
   return (
     <>
       <Field label="Preferred name or initials">
@@ -38,6 +52,9 @@ function MemberFields({ labels, member }: { labels: MemberLabels; member?: { nam
           <input name="language" maxLength={30} defaultValue={member?.language ?? ""} className={inputClass} />
         </Field>
       </div>
+      <Field label="Preferred carer gender">
+        <PreferenceSelect value={member?.preferredCarerGender ?? null} />
+      </Field>
     </>
   );
 }
@@ -93,6 +110,7 @@ export default async function PackageDetailPage({ params, searchParams }: { para
                     <Td>
                       <span className="text-ink">{m.name}</span>
                       {m.language ? <span className="block text-xs text-muted">Speaks {m.language}</span> : null}
+                      {m.preferredCarerGender ? <span className="block text-xs text-muted">Prefers a {m.preferredCarerGender.toLowerCase()} carer</span> : null}
                     </Td>
                     <Td>{m.room ?? <span className="text-muted">—</span>}</Td>
                     <Td>{m.unit ?? <span className="text-muted">—</span>}</Td>
@@ -251,6 +269,18 @@ export default async function PackageDetailPage({ params, searchParams }: { para
                   </ActionForm>
                 </dd>
               </div>
+              {!labels ? (
+                <div>
+                  <dt className="text-muted">Preferred carer gender</dt>
+                  <dd className="mt-1">
+                    <ActionForm action={setPackagePreferenceAction} submit="Save" quiet>
+                      <input type="hidden" name="packageId" value={pkg.id} />
+                      <PreferenceSelect value={pkg.preferredCarerGender} />
+                    </ActionForm>
+                    <p className="mt-1 text-[12px] text-faint">Suggestions and Pushbots only offer this Package&apos;s visits to carers who match.</p>
+                  </dd>
+                </div>
+              ) : null}
               {pkg.hourlyRate ? (
                 <div>
                   <dt className="text-muted">Hourly rate</dt>

@@ -124,6 +124,7 @@ const ALL_SECTIONS: NavSection[] = [
     items: [
       { href: "/account/settings", label: "Settings", purpose: "Settings, starting with the audit log.", built: true },
       { href: "/account/integrations", label: "Integrations", purpose: "How Flowstate connects with the systems you already use.", built: true },
+      { href: "/account/credits", label: "Credits", purpose: "Your organisation's credits for Pushbot texts and Assist, and today's usage limits.", built: true },
       { href: "/account/organisation", label: "Organisation", purpose: "Your organisation's name, and who can sign in and as what.", built: true },
       { href: "/account/links", label: "Links", purpose: "Publish anything as a link: a shift request to an agency, a carer invite, a praise link for a family, and more.", built: true },
       { href: "/account/import", label: "Import", purpose: "Bring carers, Packages and visits across from spreadsheets or other systems.", built: true },
@@ -171,6 +172,7 @@ export const QUICK_ACTIONS: { label: string; href: string; keywords: string; adm
   { label: "Fill a shift by text", href: "/persona/pushbots", keywords: "pushbots sms text offer wave carers" },
   { label: "Ask agencies to cover a shift", href: "/supply/request", keywords: "supply agency worker preferred supply list psl cover" },
   { label: "Routines and watches", href: "/persona/associate", keywords: "associate routine schedule briefing directive rule watch let me know" },
+  { label: "Credits and usage", href: "/account/credits", keywords: "allowance balance top up billing usage limits texts assist", adminOnly: true },
   { label: "Audit log", href: "/account/settings/audit", keywords: "history activity changes who did export", adminOnly: true },
 ];
 

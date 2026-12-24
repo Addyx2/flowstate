@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { ChatNotFound, sendMessage } from "@/lib/assist-chats";
 import { getSessionUser } from "@/lib/auth";
+import { CreditsRefused } from "@/lib/credits";
 import { isOfficeRole } from "@/lib/permissions";
 import { allow } from "@/lib/rate-limit";
 
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
   try {
     return Response.json({ chat: await sendMessage(user, parsed.data.conversationId ?? null, parsed.data.message) });
   } catch (error) {
+    if (error instanceof CreditsRefused) return Response.json({ error: error.message }, { status: error.reason === "limit" ? 429 : 402 });
     if (error instanceof ChatNotFound) return Response.json({ error: "That chat was deleted. Start a new one." }, { status: 404 });
     if (error instanceof Anthropic.AuthenticationError) return Response.json({ error: "Assist isn't set up yet: the Anthropic API key is missing or wrong." }, { status: 503 });
     if (error instanceof Anthropic.RateLimitError) return Response.json({ error: "Assist is busy. Try again in a minute." }, { status: 429 });

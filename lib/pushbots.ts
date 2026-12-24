@@ -9,6 +9,7 @@
 import type { PushbotCampaign } from "@prisma/client";
 
 import { recordAudit, type AuditActor } from "./audit";
+import { canSpend, spendCredits } from "./credits";
 import { prisma } from "./db";
 import { sendEmail } from "./email";
 import { fmtRange, fullName } from "./format";
@@ -77,6 +78,8 @@ export async function startCampaign(agencyId: string, shiftId: string, by: Audit
   if (shift.status !== "OPEN" || shift.carerId) return { ok: false, error: "Only an open shift can be filled." };
   if (shift.startAt.getTime() - Date.now() < CUTOFF_MINS * 60_000) return { ok: false, error: "That shift starts too soon to fill by text. Ring round instead." };
   if (await prisma.pushbotCampaign.findFirst({ where: { shiftId, status: "RUNNING" } })) return { ok: false, error: "Already filling this shift by text." };
+  const credits = await canSpend(agencyId);
+  if (!credits.ok) return { ok: false, error: credits.message };
   const bot = await pushbotFor(agencyId);
   const campaign = await prisma.pushbotCampaign.create({
     data: { agencyId, shiftId, startedById: by.id, waveSize: clamp(bot.waveSize, 1, 20), waveGapMins: clamp(bot.waveGapMins, 15, 240) },
@@ -207,6 +210,8 @@ export async function handleInbound(pushbotId: string, from: string, body: strin
   const carers = await prisma.carer.findMany({ where: { agencyId: bot.agencyId, phone: { not: null }, status: { not: "INACTIVE" } } });
   const carer = carers.find((c) => toE164(c.phone) === phone) ?? null;
   await prisma.smsMessage.create({ data: { agencyId: bot.agencyId, carerId: carer?.id ?? null, direction: "IN", phone, body: body.slice(0, 640), status: "RECEIVED", providerId } });
+  // A text received costs a credit, but is always handled: a carer's YES or an emergency never waits on credits (D65).
+  await spendCredits(bot.agencyId, "sms_in", 1, providerId ?? undefined);
 
   // Safety first: any hint of an emergency gets 999, and the office is told.
   if (looksLikeEmergency(body)) {

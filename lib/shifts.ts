@@ -5,6 +5,7 @@ import type { SignalKind } from "@prisma/client";
 import { bestCheck, expiryState } from "./checks";
 import { prisma } from "./db";
 import { fmtRange, fullName } from "./format";
+import { genderFit, preferenceWords } from "./gender";
 import { milesBetween } from "./geo";
 import { complianceGate, rapportPairs, readinessIssues } from "./qualifiers";
 import { reportCheckIn, reportShiftCompleted, reportShiftPickedUp } from "./elements-sync";
@@ -229,6 +230,13 @@ export async function suggestCarers(agencyId: string, shiftId: string, now = new
       score -= 20;
       reasons.push(`no ${gaps.join(", ")}`);
     }
+    const fit = genderFit(shift.package.preferredCarerGender, c.gender);
+    // A stated preference is respected by suggestions and Pushbots; a coordinator can still book by hand (D64).
+    if (fit === "mismatch") blockers.push(`this person ${preferenceWords(shift.package.preferredCarerGender!)}`);
+    else if (fit === "unknown") {
+      score -= 10;
+      reasons.push("gender not recorded");
+    } else if (fit === "match") reasons.push("matches the preferred carer gender");
     if (off.has(c.id)) blockers.push("on approved time off");
     const mine = nearby.filter((n) => n.carerId === c.id && n.id !== shift.id);
     if (mine.some((n) => n.startAt < shift.endAt && n.endAt > shift.startAt)) blockers.push("already booked then");

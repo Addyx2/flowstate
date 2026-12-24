@@ -1,5 +1,7 @@
+import Link from "next/link";
+
 import { ActionForm } from "@/components/ActionForm";
-import { Badge, Card, cn, Details, Empty, Field, inputClass, Label, Page, PageHeader, Table, Td } from "@/components/ui";
+import { Badge, Card, cn, Details, Empty, Field, inputClass, Label, linkClass, Page, PageHeader, Table, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
@@ -66,6 +68,17 @@ export default async function PushbotsPage() {
               : `${bot.name} has no number yet. An admin adds it in Settings below.`}
         </p>
       ) : null}
+
+      <p className="mb-6 text-[13px] text-muted">
+        Each text sent or received uses credits from your organisation&apos;s Allowance.{" "}
+        {user.role === "ADMIN" ? (
+          <Link className={linkClass} href="/account/credits">
+            See credits and today&apos;s limits
+          </Link>
+        ) : (
+          "An admin can see them under Account → Credits."
+        )}
+      </p>
 
       <section aria-labelledby="running" className="mb-8">
         <h2 id="running" className="mb-3 font-serif text-[22px] text-ink">
@@ -192,12 +205,12 @@ export default async function PushbotsPage() {
                     </Badge>
                   ) : (
                     <Badge tone={t.status === "SENT" ? "ok" : t.status === "FAILED" ? "bad" : "muted"} raw>
-                      {t.status === "SENT" ? "Sent" : t.status === "FAILED" ? "Failed" : "Not sent"}
+                      {t.status === "SENT" ? "Sent" : t.status === "FAILED" ? "Failed" : t.status === "NO_CREDIT" ? "No credits" : "Not sent"}
                     </Badge>
                   )}
                 </Td>
                 <Td className="whitespace-nowrap text-[13px]">{(t.carerId && carerNames.get(t.carerId)) ?? displayPhone(t.phone)}</Td>
-                <Td className={cn("min-w-[18rem] text-[13px]", t.status === "NOT_SENT" && "text-muted")}>{t.body}</Td>
+                <Td className={cn("min-w-[18rem] text-[13px]", (t.status === "NOT_SENT" || t.status === "NO_CREDIT") && "text-muted")}>{t.body}</Td>
               </tr>
             ))}
           </Table>

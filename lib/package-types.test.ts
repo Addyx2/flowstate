@@ -23,7 +23,9 @@ test("every type has its own slug and page, and only care homes and hospices hol
 });
 
 test("a resident or patient holds logistics only, in short fields", () => {
-  assert.deepEqual([...MEMBER_FIELDS].sort(), ["endedOn", "language", "name", "room", "startedOn", "unit"]);
+  assert.deepEqual([...MEMBER_FIELDS].sort(), ["endedOn", "language", "name", "preferredCarerGender", "room", "startedOn", "unit"]);
+  assert.equal(memberSchema.parse({ name: "Mrs A.", preferredCarerGender: "Female" }).preferredCarerGender, "Female");
+  assert.equal(memberSchema.parse({ name: "Mrs A.", preferredCarerGender: "anything else" }).preferredCarerGender, null, "only a set choice is kept");
   assert.equal(memberSchema.safeParse({ name: "" }).success, false);
   assert.equal(memberSchema.safeParse({ name: "Mrs A.", room: "x".repeat(21) }).success, false, "a room can't hold a note");
   const ok = memberSchema.parse({ name: " Mrs A. ", room: "", startedOn: "2026-12-01" });

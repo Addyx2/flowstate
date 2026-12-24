@@ -4,6 +4,7 @@
 // NOT_SENT, so the page shows exactly what would have gone out.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { chargeText } from "./credits";
 import { prisma } from "./db";
 
 // ── Phone numbers (from Pleasant) ────────────────────────────────────────
@@ -85,7 +86,7 @@ export function twiml(message?: string | null): Response {
   });
 }
 
-export type TextStatus = "SENT" | "FAILED" | "NOT_SENT";
+export type TextStatus = "SENT" | "FAILED" | "NOT_SENT" | "NO_CREDIT";
 
 /** Texts one person from the organisation's Pushbot, and logs it. */
 export async function sendText(input: { agencyId: string; to: string; body: string; carerId?: string | null; offerId?: string | null }): Promise<TextStatus> {
@@ -93,7 +94,12 @@ export async function sendText(input: { agencyId: string; to: string; body: stri
   const body = input.body.slice(0, 640);
   let status: TextStatus = "NOT_SENT";
   let providerId: string | null = null;
-  if (smsConfigured() && bot?.enabled && bot.number) {
+  // Each text spends from the organisation's credits, within today's limit (D65).
+  const charge = smsConfigured() && bot?.enabled && bot.number ? await chargeText(input.agencyId, body) : null;
+  if (charge && !charge.ok) {
+    status = "NO_CREDIT";
+    console.log(JSON.stringify({ event: "sms_not_sent", agencyId: input.agencyId, reason: charge.reason }));
+  } else if (smsConfigured() && bot?.enabled && bot.number) {
     try {
       const sid = process.env.TWILIO_ACCOUNT_SID!;
       const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {

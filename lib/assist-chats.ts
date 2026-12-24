@@ -4,6 +4,7 @@
 // is read from its AssistAction, so it never goes stale.
 import { prisma } from "./db";
 import { MAX_HISTORY, runAssist, type AssistClient } from "./assist";
+import { chargeAssist } from "./credits";
 
 /** The person's own rules (Associate directives), which Assist follows in their chats. */
 export async function userRules(userId: string): Promise<string[]> {
@@ -109,6 +110,8 @@ export async function sendMessage(
   // An odd count, ending with this question, so the history starts with a question too.
   const history = [...turns.map((t) => ({ role: t.role, text: t.text })), { role: "user" as const, text: message }].slice(-(MAX_HISTORY - 1));
 
+  // Each answer spends from the organisation's credits, within today's limits (D65).
+  await chargeAssist(user.agencyId, user.id);
   const reply = await runAssist(user.agencyId, user.id, history, client, { readOnly: opts.readOnly, rules: await userRules(user.id) });
   const answer: StoredTurn = { role: "assistant", text: reply.text, ...(reply.proposals.length ? { proposals: reply.proposals.map((p) => p.id) } : {}) };
   const next: StoredTurn[] = [...turns, { role: "user", text: message } satisfies StoredTurn, answer].slice(-MAX_STORED_TURNS);

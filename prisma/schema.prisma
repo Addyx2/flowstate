@@ -132,6 +132,7 @@ model Agency {
   supplyRequests   SupplyRequest[]
   supplierInvoices SupplierInvoice[]
   referrals        Referral[]
+  creditUses       CreditUse[]
 }
 
 model User {
@@ -155,12 +156,12 @@ model User {
   passwordTokenExpAt DateTime?
   createdAt          DateTime  @default(now())
 
-  carer       Carer?
-  assistChats AssistConversation[]
-  routines    Routine[]
-  directives  Directive[]
-  notes       Note[]
-  sharedNotes NoteShare[]
+  carer            Carer?
+  assistChats      AssistConversation[]
+  routines         Routine[]
+  directives       Directive[]
+  notes            Note[]
+  sharedNotes      NoteShare[]
   carerCasesOpened CarerCase[]
   carerComments    CarerComment[]
 }
@@ -200,6 +201,9 @@ model Carer {
   aultrumSub     String?     @unique
   /// Texted STOP to the Pushbot (D36). Cleared by START.
   smsOptOutAt    DateTime?
+  /// "Female", "Male" or "Non-binary"; null = not recorded. Only used to
+  /// honour a preferred carer gender (D64).
+  gender         String?
   createdAt      DateTime    @default(now())
 
   checks    Check[]
@@ -234,23 +238,25 @@ model Check {
 
 /// A care receiver or a care home, with logistics only.
 model Package {
-  id                 String      @id @default(cuid())
-  agencyId           String
-  agency             Agency      @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  kind               PackageKind
+  id                   String      @id @default(cuid())
+  agencyId             String
+  agency               Agency      @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  kind                 PackageKind
   /// Display name, e.g. "Mrs A." or "Oakwood House". Keep it short.
-  name               String
-  address            String?
-  postcode           String?
-  lat                Float?
-  lng                Float?
+  name                 String
+  address              String?
+  postcode             String?
+  lat                  Float?
+  lng                  Float?
   /// How to get in. Sensitive: never shown in links or notifications.
-  accessInstructions String?
+  accessInstructions   String?
   /// Who pays, for invoicing (e.g. a council or self-funded).
-  fundingBody        String?
-  hourlyRate         Decimal?    @db.Decimal(8, 2)
-  active             Boolean     @default(true)
-  createdAt          DateTime    @default(now())
+  fundingBody          String?
+  hourlyRate           Decimal?    @db.Decimal(8, 2)
+  /// "Female" or "Male": the person's preferred carer gender (D64). Null = no preference.
+  preferredCarerGender String?
+  active               Boolean     @default(true)
+  createdAt            DateTime    @default(now())
 
   team       TeamMember[]
   keyPersons KeyPerson[]
@@ -269,23 +275,25 @@ model Package {
 /// coordinating care only: never health, needs, conditions or medication
 /// (docs/scope.md). Every field here is on the list in lib/package-types.ts.
 model PackageMember {
-  id        String    @id @default(cuid())
-  agencyId  String
-  packageId String
-  package   Package   @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  id                   String    @id @default(cuid())
+  agencyId             String
+  packageId            String
+  package              Package   @relation(fields: [packageId], references: [id], onDelete: Cascade)
   /// Preferred name or initials, e.g. "Mrs A." — keep it short.
-  name      String
+  name                 String
   /// Room or bed.
-  room      String?
+  room                 String?
   /// Unit, floor, wing or ward.
-  unit      String?
+  unit                 String?
   /// Language to speak with them, if not English.
-  language  String?
+  language             String?
+  /// "Female" or "Male": their preferred carer gender (D64). Null = no preference.
+  preferredCarerGender String?
   /// Moved in / admitted.
-  startedOn DateTime? @db.Date
+  startedOn            DateTime? @db.Date
   /// Moved out / discharged. Set = no longer here.
-  endedOn   DateTime? @db.Date
-  createdAt DateTime  @default(now())
+  endedOn              DateTime? @db.Date
+  createdAt            DateTime  @default(now())
 
   keyPersons KeyPerson[]
 
@@ -693,7 +701,7 @@ model SmsMessage {
   direction  String // OUT | IN
   phone      String // the carer's number, E.164
   body       String
-  /// SENT | FAILED | RECEIVED | NOT_SENT (texting isn't set up, or the Pushbot is off)
+  /// SENT | FAILED | RECEIVED | NOT_SENT (texting isn't set up, or the Pushbot is off) | NO_CREDIT (out of credits or over today's limit, D65)
   status     String
   providerId String?
   createdAt  DateTime @default(now())
@@ -971,4 +979,22 @@ model CarerComment {
   createdAt DateTime @default(now())
 
   @@index([carerId, createdAt])
+}
+
+/// One metered action charged to the organisation's Allowance in Aultrum ID
+/// (D65): a Pushbot text or an Assist answer. Kept so the Credits page can show
+/// what was used, and what was refused or not charged.
+model CreditUse {
+  id        String   @id @default(cuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  /// sms_out | sms_in | assist_turn
+  action    String
+  quantity  Int      @default(1)
+  /// CHARGED | NOT_ENFORCED (billing not live yet) | REFUSED | UNREACHABLE | LIMITED
+  outcome   String
+  userId    String?
+  createdAt DateTime @default(now())
+
+  @@index([agencyId, createdAt])
 }

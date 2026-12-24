@@ -5,6 +5,7 @@ import { after, test } from "node:test";
 import { prisma } from "@/lib/db";
 
 import { addComment, caseSchema, closeCase, openCase, ProfileError, removeComment } from "./carer-profile";
+import { genderFit } from "./gender";
 import { carerShiftScores, scoreShift } from "./qualifiers";
 
 const skip = !process.env.DATABASE_URL;
@@ -25,6 +26,17 @@ test("a shift's readiness score explains every point it takes off", () => {
   assert.equal(risky.score, 50);
   assert.equal(risky.band, "At risk");
   assert.equal(scoreShift({ ...base, timeOff: true, trainingGaps: ["a", "b", "c"] }).score, 0, "never below zero");
+});
+
+test("a preferred carer gender turns a mismatch orange, and a match changes nothing (D64)", () => {
+  const mismatch = scoreShift({ ...base, gender: { fit: "mismatch", preference: "Female" } });
+  assert.equal(mismatch.band, "Check");
+  assert.deepEqual(mismatch.reasons, ["this person prefers a female carer"]);
+  assert.equal(scoreShift({ ...base, gender: { fit: "match", preference: "Female" } }).score, 100);
+  assert.equal(scoreShift({ ...base, gender: { fit: "unknown", preference: "Male" } }).score, 90);
+  assert.equal(genderFit(null, "Male"), null);
+  assert.equal(genderFit("Female", null), "unknown");
+  assert.equal(genderFit("Female", "Non-binary"), "mismatch");
 });
 
 test("cases open and close, comments belong to their author, and coming shifts are scored", { skip }, async () => {

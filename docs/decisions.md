@@ -720,3 +720,42 @@ turned on, which keeps the database awake.
   words. The profile's summary counts green, orange and red shifts.
 - The same rules choose the light (`scoreShift`, `READINESS_LIGHT` in
   `lib/qualifiers.ts`); the points behind them stay internal and are never shown.
+
+### D64 — Preferred carer gender (24 Dec 2026)
+- Resolves the open question left by D59, as the founder chose: a **Package**
+  and a **resident or patient** may prefer a **female** or **male** carer (or
+  have no preference), and a carer's **gender** may be recorded (Female, Male,
+  Non-binary, or not recorded).
+- It's a preference about **who visits**, like a language, not a care record:
+  no reason is asked for or stored. A carer's gender is recorded only to honour
+  a preference, and the profile says so.
+- **Suggestions** (`suggestCarers` in `lib/shifts.ts`) put a mismatching carer
+  with the blocked ones, so suggestions and Pushbots don't offer them the visit;
+  a coordinator can still book by hand. Not recorded: suggested lower, "gender
+  not recorded".
+- **Readiness** (`scoreShift`): a booked mismatch turns the light orange,
+  "this person prefers a female carer"; not recorded takes a little off. Rules
+  in `lib/gender.ts`.
+- Changes are audited (`carer.gender`, `package.preference`; a member's
+  preference with `package.member.*`).
+
+### D65 — Pushbot texts and AI run on credits, with daily limits (24 Dec 2026)
+- Resolves "who pays for texts": as the founder chose, **Pushbot texts and
+  every AI answer spend credits** from the organisation's **Allowance in Aultrum
+  ID**, the same credits Pleasant and Elements use (1 credit = 1p). No separate
+  Flowstate ledger.
+- Charged: a text sent (per 160-character part), a text received, and each
+  Assist answer (Associate routines count as Assist answers). Prices live in
+  Aultrum ID's price list under `flowstate` and are a draft until approved.
+- **Daily limits** stop any one day using too much, whatever the balance: Assist
+  answers per person (100) and per organisation (500), and texts sent per
+  organisation (400); set with `FLOWSTATE_LIMIT_ASSIST_PER_PERSON`,
+  `FLOWSTATE_LIMIT_ASSIST_PER_ORG`, `FLOWSTATE_LIMIT_TEXTS_PER_ORG`.
+- **Out of credits:** texts aren't sent (status "No credits"), new Pushbot runs
+  won't start and Assist says why. A text **received** is always answered, and
+  an emergency always gets the 999 reply.
+- Aultrum ID only enforces billing once Stripe is live; until then, and if
+  Aultrum ID can't be reached, Flowstate carries on and records each use as not
+  charged. Every use is kept in `CreditUse` and shown on **Account → Credits**
+  (`lib/credits.ts`).
+
