@@ -870,3 +870,29 @@ turned on, which keeps the database awake.
   has "Report a case". Audit prefix `case.*`.
 - Stored as `Incident` (`CarerCase` is the HR case on a carer's profile, D62).
 
+### D73 — Rounds: what Associate keeps on top of, on any object (24 Dec 2026)
+- As the founder chose: **Associate is the provider's care partner, helping
+  keep quality high across every Package.** Its ongoing work is called
+  **Rounds** (`/persona/rounds`): in care, doing your rounds means going round
+  what you're responsible for, checking each and acting where needed.
+- A round is one of three things, each maybe on one **object** (a shift, Case,
+  carer, Package, rota or request):
+  - **Task:** a one-off, maybe due on a date.
+  - **Routine:** Associate checks on a schedule and reports (read only).
+  - **Close watch:** checked every 15 minutes; it tells the coordinator the
+    moment it comes true. New: **a visit isn't checked in on time**, on a
+    Package or carer, which looks only at visits after the watch was set.
+- **Rounds are not Cases.** A Case is an incident with stages and an outcome
+  (D72); a round can be about a Case. Mixing them would blur the incident
+  record.
+- **Object picker:** when Associate is on (Persona home, the panel's switch,
+  Associate chats), a click-and-scroll row of categories — Shifts, Cases,
+  Workforce, Packages, Rotas, Requests — sits above the ask box. Picked objects
+  attach as chips and travel with the message ("About: … [kind:id]"), like
+  adding files to a coding agent; the ids are hidden when shown.
+- Associate reads Rounds (`list_rounds`) and proposes tasks, routines and close
+  watches (`propose_round_*`); each waits for the coordinator to confirm.
+  Routine and watch creation now live in `lib/rounds.ts`, shared by the forms
+  and Associate. "Routines and watches" in the menu becomes **Rounds**; the old
+  page stays for rules and the full forms.
+

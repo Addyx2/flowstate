@@ -9,6 +9,7 @@ import {
   ChatThread,
   Composer,
 } from "@/components/assist/ChatThread";
+import { AssociateComposer } from "@/components/assist/ObjectPicker";
 import { rememberChat, useAssistChat } from "@/components/assist/useAssistChat";
 import { cn, inputClass } from "@/components/ui";
 import type { ChatMode, ChatSummary, ChatView } from "@/lib/assist-chats";
@@ -208,7 +209,11 @@ export function Workspace({
           <div ref={bottom} />
         </div>
         <div className="sticky bottom-0 mt-6 bg-canvas py-3">
-          <Composer onSend={chat.send} busy={chat.busy} />
+          {mode === "ASSOCIATE" ? (
+            <AssociateComposer onSend={chat.send} busy={chat.busy} compact />
+          ) : (
+            <Composer onSend={chat.send} busy={chat.busy} />
+          )}
           <p className="mt-1.5 text-[11px] text-faint">
             Don&apos;t type anyone&apos;s health details: Flowstate holds no
             care records. If anyone is in danger, ring 999.

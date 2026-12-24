@@ -137,6 +137,7 @@ model Agency {
   referrals        Referral[]
   creditUses       CreditUse[]
   incidents        Incident[]
+  roundTasks       RoundTask[]
 }
 
 model User {
@@ -173,6 +174,7 @@ model User {
   incidentsOwned    Incident[]           @relation("IncidentOwner")
   incidentsReported Incident[]           @relation("IncidentReporter")
   incidentEntries   IncidentEntry[]
+  roundTasks        RoundTask[]
 }
 
 /// A job role the agency staffs, and the training it needs (Competence layer).
@@ -609,6 +611,10 @@ model Routine {
   lastStatus  String? // OK | FAILED
   lastError   String?
   lastChatId  String?
+  /// What the routine is about, if one object (D73).
+  objectKind  String?
+  objectId    String?
+  objectLabel String?
   createdAt   DateTime  @default(now())
 
   @@index([enabled, nextRunAt])
@@ -1101,4 +1107,23 @@ model IncidentEntry {
   createdAt  DateTime @default(now())
 
   @@index([incidentId, createdAt])
+}
+
+/// A task on Associate's Rounds (D73): a one-off, maybe due on a date, maybe
+/// about one object (a carer, Package, shift, Case, rota or request).
+model RoundTask {
+  id          String    @id @default(cuid())
+  agencyId    String
+  agency      Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String    @db.VarChar(160)
+  dueOn       DateTime? @db.Date
+  objectKind  String?
+  objectId    String?
+  objectLabel String?   @db.VarChar(120)
+  doneAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, doneAt])
 }

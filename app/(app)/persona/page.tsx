@@ -5,6 +5,7 @@ import { listChats } from "@/lib/assist-chats";
 import { requireOffice } from "@/lib/auth";
 import { careToday } from "@/lib/care-today";
 import { prisma } from "@/lib/db";
+import { roundsFor } from "@/lib/rounds";
 
 import { PersonaHome } from "./PersonaHome";
 
@@ -62,21 +63,17 @@ function Stat({
 export default async function PersonaPage() {
   const user = await requireOffice();
   const now = new Date();
-  const [care, associateChats, assistCount, firedWatches] = await Promise.all([
+  const [care, associateChats, assistCount, rounds] = await Promise.all([
     careToday(user.agencyId, now),
     listChats(user, now, { mode: "ASSOCIATE", take: 4 }),
     prisma.assistConversation.count({
       where: { userId: user.id, mode: "ASSIST" },
     }),
-    prisma.directive.count({
-      where: {
-        userId: user.id,
-        kind: "WATCH",
-        status: "TRIGGERED",
-        seenAt: null,
-      },
-    }),
+    roundsFor(user, now),
   ]);
+  const needYou = rounds.filter(
+    (r) => r.state === "fired" || r.state === "overdue",
+  ).length;
   const h = hourNow();
   const first = user.name.split(" ")[0];
   const greeting = `${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}, ${first}`;
@@ -127,11 +124,11 @@ export default async function PersonaPage() {
               </li>
               <li>
                 <Link
-                  href="/persona/associate"
+                  href="/persona/rounds"
                   className="text-accent hover:underline"
                 >
-                  Routines and watches
-                  {firedWatches ? ` · ${firedWatches} new` : ""} →
+                  Rounds
+                  {needYou ? ` · ${needYou} need you` : ""} →
                 </Link>
               </li>
               <li>

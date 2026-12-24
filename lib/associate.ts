@@ -170,6 +170,10 @@ export const WATCH_TYPES = {
     label: "A DBS or right to work is about to expire",
     needs: "days",
   },
+  NOT_CHECKED_IN: {
+    label: "A visit isn't checked in on time",
+    needs: "either",
+  },
 } as const;
 export type WatchType = keyof typeof WATCH_TYPES;
 
@@ -197,6 +201,7 @@ type WatchRow = {
   carerId: string | null;
   packageId: string | null;
   value: number | null;
+  createdAt?: Date;
 };
 
 /** Whether a watch has come true, and why, in words. Null if not (yet). */
@@ -217,6 +222,24 @@ export async function evaluateWatch(
     const now_ = rapportLevel(pair.rapport.score);
     const was = rapportLevel(w.value);
     return `Rapport between ${pair.carerName} and ${pair.packageName} has gone ${moved > 0 ? "up" : "down"}: ${now_ === was ? `still ${now_.toLowerCase()}` : `now ${now_.toLowerCase()}, was ${was.toLowerCase()}`}. ${pair.rapport.reasons.slice(0, 3).join("; ")}.`;
+  }
+  if (w.watchType === "NOT_CHECKED_IN") {
+    // A booked visit for this carer or Package, started 15+ minutes ago since the watch was set, with no check-in.
+    const since = w.createdAt ?? new Date(now.getTime() - 86_400_000);
+    const late = await prisma.shift.findFirst({
+      where: {
+        agencyId: w.agencyId,
+        status: "BOOKED",
+        checkInAt: null,
+        startAt: { gte: since, lte: new Date(now.getTime() - 15 * 60_000) },
+        ...(w.packageId ? { packageId: w.packageId } : {}),
+        ...(w.carerId ? { carerId: w.carerId } : {}),
+      },
+      include: { package: true, carer: true },
+      orderBy: { startAt: "asc" },
+    });
+    if (!late) return null;
+    return `The ${fmtRange(late.startAt, late.endAt)} visit at ${late.package.name}${late.carer ? ` (${fullName(late.carer)})` : ""} isn't checked in yet. Consider opening an attendance case.`;
   }
   if (w.watchType === "OPEN_SOON") {
     const hours = w.value ?? 24;

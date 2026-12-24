@@ -4,11 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 
-import {
-  ASSOCIATE_STARTERS,
-  ChatThread,
-  Composer,
-} from "@/components/assist/ChatThread";
+import { ASSOCIATE_STARTERS, ChatThread } from "@/components/assist/ChatThread";
+import { AssociateComposer } from "@/components/assist/ObjectPicker";
 import { useAssistChat } from "@/components/assist/useAssistChat";
 import { cn, ghostButtonClass } from "@/components/ui";
 import type { CareItem } from "@/lib/care-today";
@@ -60,6 +57,9 @@ export function PersonaHome({
           {greeting}
         </h1>
         <p className="mt-1 text-[17px] text-muted">How can I help you today?</p>
+        <p className="mt-3 text-[12px] uppercase tracking-[0.14em] text-faint">
+          Associate · your care partner for quality across every Package
+        </p>
       </div>
 
       <div className="mx-auto mt-6 max-w-2xl">
@@ -74,10 +74,10 @@ export function PersonaHome({
             />
           </div>
         ) : null}
-        <Composer
+        <AssociateComposer
           onSend={ask}
           busy={chat.busy}
-          placeholder="Ask Associate to plan cover, chase a visit, or check who's ready…"
+          placeholder="Ask Associate about anything you've picked, or plan today's care…"
           large
         />
         <div className="mt-3 flex flex-wrap justify-center gap-2">

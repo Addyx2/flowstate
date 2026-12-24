@@ -5,9 +5,12 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
+import { WATCH_TYPES } from "./associate";
 import { prisma } from "./db";
 import { fmtRange, fullName, startOfWeek } from "./format";
+import { objectLabel } from "./objects";
 import { computeLayers, pairLevel, rapportPairs } from "./qualifiers";
+import { createRoutine, createTask, createWatch, roundsFor } from "./rounds";
 import {
   addUpdate,
   CATEGORY,
@@ -133,6 +136,75 @@ const TOOLS: ToolDef[] = [
       "One Case in full: what happened, who and where, its steps (with ids) and timeline. Holds no clinical detail; that lives in the provider's care-records system.",
     schema: z.object({ caseId: id }),
     write: false,
+  },
+  {
+    name: "list_rounds",
+    description:
+      "The coordinator's Rounds: their tasks, routines and close watches, what's due, overdue or has fired, and which object each is on.",
+    schema: z.object({}),
+    write: false,
+  },
+  {
+    name: "propose_round_task",
+    description:
+      "Propose adding a task to the coordinator's Rounds. dueOn YYYY-MM-DD. objectKind (shift, case, carer, package, rota, request) and objectId if it's about one object. Waits for the coordinator to confirm.",
+    schema: z.object({
+      title: z.string().min(2).max(160),
+      dueOn: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional(),
+      objectKind: z
+        .enum(["shift", "case", "carer", "package", "rota", "request"])
+        .optional(),
+      objectId: id.optional(),
+    }),
+    write: true,
+  },
+  {
+    name: "propose_round_routine",
+    description:
+      "Propose a routine on the coordinator's Rounds: Associate runs the prompt on a schedule (read only) and reports. cadence DAILY, WEEKDAYS or WEEKLY; time HH:MM; weekday 0-6 for WEEKLY as a string. Optional objectKind and objectId. Waits for the coordinator to confirm.",
+    schema: z.object({
+      name: z.string().min(2).max(60),
+      prompt: z.string().min(5).max(1000),
+      cadence: z.enum(["DAILY", "WEEKDAYS", "WEEKLY"]),
+      time: z.string().regex(/^\d{2}:\d{2}$/),
+      weekday: z
+        .string()
+        .regex(/^[0-6]$/)
+        .optional(),
+      objectKind: z
+        .enum(["shift", "case", "carer", "package", "rota", "request"])
+        .optional(),
+      objectId: id.optional(),
+    }),
+    write: true,
+  },
+  {
+    name: "propose_round_watch",
+    description:
+      "Propose a close watch on the coordinator's Rounds, checked every 15 minutes. watchType: NOT_CHECKED_IN (a visit by a carer or at a Package isn't checked in on time; needs carerId or packageId), RAPPORT_UP or RAPPORT_DOWN (needs carerId and packageId), OPEN_SOON (a shift still open within hours; optional packageId), CHECK_EXPIRING (DBS or right to work within days; optional carerId). hours and days as strings. Waits for the coordinator to confirm.",
+    schema: z.object({
+      watchType: z.enum([
+        "NOT_CHECKED_IN",
+        "RAPPORT_UP",
+        "RAPPORT_DOWN",
+        "OPEN_SOON",
+        "CHECK_EXPIRING",
+      ]),
+      carerId: id.optional(),
+      packageId: id.optional(),
+      hours: z
+        .string()
+        .regex(/^\d{1,3}$/)
+        .optional(),
+      days: z
+        .string()
+        .regex(/^\d{1,3}$/)
+        .optional(),
+    }),
+    write: true,
   },
   {
     name: "propose_open_case",
@@ -271,6 +343,7 @@ async function readTool(
   name: string,
   input: Record<string, unknown>,
   agencyId: string,
+  userId?: string,
 ): Promise<unknown> {
   const now = new Date();
   switch (name) {
@@ -313,6 +386,18 @@ async function readTool(
         }),
       };
     }
+    case "list_rounds":
+      return userId
+        ? (await roundsFor({ id: userId, agencyId }))
+            .filter((r) => r.state !== "done")
+            .map((r) => ({
+              type: r.type,
+              title: r.title,
+              state: r.state,
+              detail: r.detail,
+              about: r.object?.label ?? null,
+            }))
+        : [];
     case "list_cases":
       return openCasesForAssociate(agencyId);
     case "get_case":
@@ -421,13 +506,11 @@ async function readTool(
       return (await computeLayers(agencyId, now)).map((l) => ({
         layer: l.name,
         flagged: l.flags.length,
-        flags: l.flags
-          .slice(0, 10)
-          .map((f) => ({
-            who: f.subject,
-            why: f.reason,
-            severity: f.severity,
-          })),
+        flags: l.flags.slice(0, 10).map((f) => ({
+          who: f.subject,
+          why: f.reason,
+          severity: f.severity,
+        })),
       }));
     case "rapport":
       return (
@@ -502,6 +585,22 @@ async function describeProposal(
       return r
         ? `${input.approve ? "Approve" : "Decline"} ${fullName(r.carer)}'s ${r.kind.toLowerCase().replace("_", " ")} request`
         : null;
+    }
+    case "propose_round_task":
+      return `Add to your Rounds: "${String(input.title)}"${input.dueOn ? `, due ${input.dueOn}` : ""}${input.objectKind && input.objectId ? ` (${(await objectLabel(agencyId, String(input.objectKind), String(input.objectId))) ?? "?"})` : ""}`;
+    case "propose_round_routine":
+      return `Add a routine to your Rounds: "${String(input.name)}", ${String(input.cadence).toLowerCase()} at ${input.time}`;
+    case "propose_round_watch": {
+      const [c, p] = await Promise.all([
+        input.carerId ? carer(input.carerId) : null,
+        input.packageId
+          ? prisma.package.findFirst({
+              where: { id: String(input.packageId), agencyId },
+            })
+          : null,
+      ]);
+      const who = [p?.name, c ? fullName(c) : null].filter(Boolean).join(" · ");
+      return `Keep a close watch: ${WATCH_TYPES[input.watchType as keyof typeof WATCH_TYPES]?.label.toLowerCase() ?? ""}${who ? ` (${who})` : ""}`;
     }
     case "propose_open_case":
       return `Open a ${CATEGORY[input.category as keyof typeof CATEGORY]?.label.toLowerCase() ?? ""} case: ${String(input.title)}`;
@@ -580,6 +679,43 @@ export async function executeAction(
         input.approve === true,
         userId,
       );
+    case "propose_round_task":
+    case "propose_round_routine":
+    case "propose_round_watch": {
+      const actor = await prisma.user.findFirst({
+        where: { id: userId, agencyId },
+        select: { id: true, agencyId: true, email: true },
+      });
+      if (!actor) return { ok: false, error: "Sign in again." };
+      const obj = {
+        objectKind: (input.objectKind as string) || null,
+        objectId: (input.objectId as string) || null,
+      };
+      const res =
+        tool === "propose_round_task"
+          ? await createTask(actor, {
+              title: String(input.title),
+              dueOn: input.dueOn ? new Date(`${input.dueOn}T00:00:00Z`) : null,
+              ...obj,
+            })
+          : tool === "propose_round_routine"
+            ? await createRoutine(actor, {
+                name: String(input.name),
+                prompt: String(input.prompt),
+                cadence: input.cadence as "DAILY",
+                time: String(input.time),
+                weekday: input.weekday ? Number(input.weekday) : null,
+                ...obj,
+              })
+            : await createWatch(actor, {
+                watchType: input.watchType as "OPEN_SOON",
+                carerId: (input.carerId as string) || null,
+                packageId: (input.packageId as string) || null,
+                hours: input.hours ? Number(input.hours) : null,
+                days: input.days ? Number(input.days) : null,
+              });
+      return res.ok ? { ok: true, message: res.message } : res;
+    }
     case "propose_open_case":
     case "propose_case_step":
     case "propose_case_update":
@@ -679,7 +815,7 @@ export interface AssistOptions {
 }
 
 export const ASSOCIATE_ROLE =
-  "You are Associate in this chat: the care-coordination manager, where Assist is the helper on the floor. Your job is that today's and the coming days' care happens properly. Start from today_overview (and list_open_shifts when cover matters), then put things in the order care needs: visits not checked in first, then late visits, then open shifts soonest first, then waiting requests, then anything blocking a carer (an expired check, missing training), then open Cases (list_cases), high severity first. For each, say what you would do and propose it with the propose_* tools so the coordinator can confirm. Keep it to a short plan, most urgent first. When the coordinator asks about a Case, read it with get_case, say which steps are left and the next one to do, propose ticking steps, an update or the next stage, and remind them that clinical detail goes in their care-records system. For anything to keep an eye on, suggest a watch or routine in Persona → Associate. You coordinate people and time only; you never judge anyone's care or health.";
+  "You are Associate in this chat: the care-coordination manager, where Assist is the helper on the floor. Your job is that today's and the coming days' care happens properly. Start from today_overview (and list_open_shifts when cover matters), then put things in the order care needs: visits not checked in first, then late visits, then open shifts soonest first, then waiting requests, then anything blocking a carer (an expired check, missing training), then open Cases (list_cases), high severity first. For each, say what you would do and propose it with the propose_* tools so the coordinator can confirm. Keep it to a short plan, most urgent first. When the coordinator asks about a Case, read it with get_case, say which steps are left and the next one to do, propose ticking steps, an update or the next stage, and remind them that clinical detail goes in their care-records system. For anything to keep an eye on, suggest a watch or routine in Persona → Associate. You coordinate people and time only; you never judge anyone's care or health. Messages may end with \"About:\" and the objects the coordinator picked (shift, case, carer, package, rota, request, each with its id): work on exactly those. You keep the coordinator's Rounds — their tasks, routines and close watches on any object: read them with list_rounds, and when something needs following up later, propose a task (one-off, maybe due on a date), a routine (Associate checks on a schedule) or a close watch (Flowstate tells them the moment it comes true, e.g. NOT_CHECKED_IN on a Package or carer). Rounds are not Cases: a Case is an incident to resolve; a round can be about a Case.";
 
 /** The extra instructions for this call. Kept out of the cached system prompt. */
 export function callContext(
@@ -836,7 +972,7 @@ export async function runAssist(
             type: "tool_result",
             tool_use_id: block.id,
             content: JSON.stringify(
-              await readTool(def.name, parsed.data, agencyId),
+              await readTool(def.name, parsed.data, agencyId, userId),
             ),
           });
         }

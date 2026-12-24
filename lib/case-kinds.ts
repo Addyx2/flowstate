@@ -113,3 +113,5 @@ export const STEPS: Record<IncidentCategory, string[]> = {
   ],
   OTHER: ["Find out what happened", "Agree what to do", "Follow up"],
 };
+
+export const caseRef = (n: number) => `C-${String(n).padStart(4, "0")}`;

@@ -168,10 +168,10 @@ const ALL_SECTIONS: NavSection[] = [
         built: true,
       },
       {
-        href: "/persona/associate",
-        label: "Routines and watches",
+        href: "/persona/rounds",
+        label: "Rounds",
         purpose:
-          'Routines Associate runs for you, your rules, and watches (e.g. "tell me when Sarah and Mark have a better rapport").',
+          "Everything Associate keeps on top of for you: tasks, routines and close watches on your shifts, Cases, carers and Packages.",
         built: true,
       },
       {
@@ -392,8 +392,8 @@ export const QUICK_ACTIONS: {
     keywords: "assist chats history recent",
   },
   {
-    label: "Routines and watches",
-    href: "/persona/associate",
+    label: "Rounds: tasks, routines and close watches",
+    href: "/persona/rounds",
     keywords:
       "associate routine schedule briefing directive rule watch let me know",
   },

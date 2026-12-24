@@ -2,6 +2,8 @@
 
 import { buttonClass, cn, ghostButtonClass } from "@/components/ui";
 
+import { hideObjectIds } from "@/lib/object-kinds";
+
 import type { Turn } from "./useAssistChat";
 
 export const STARTERS = [
@@ -63,7 +65,7 @@ export function ChatThread({
           )}
         >
           <p className="whitespace-pre-wrap text-sm leading-relaxed">
-            {t.text}
+            {hideObjectIds(t.text)}
           </p>
           {t.proposals?.map((p) => (
             <div

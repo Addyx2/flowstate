@@ -13,6 +13,8 @@ import {
   WATCH_TYPES,
 } from "@/lib/associate";
 import { recordAudit } from "@/lib/audit";
+import type { WatchType } from "@/lib/associate";
+import { createRoutine as createRoutineFor, createWatch } from "@/lib/rounds";
 import { rapportLevel } from "@/lib/qualifiers";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -27,9 +29,7 @@ import {
 } from "@/lib/schedule";
 
 const PATH = "/persona/associate";
-const MAX_ROUTINES = 10;
 const MAX_RULES = 10;
-const MAX_WATCHES = 20;
 
 const done = () => revalidatePath(PATH);
 
@@ -57,25 +57,11 @@ export async function createRoutine(
   const user = await requireOffice();
   const parsed = routineSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  if (
-    (await prisma.routine.count({ where: { userId: user.id } })) >= MAX_ROUTINES
-  )
-    return { error: `You can have up to ${MAX_ROUTINES} routines.` };
-  const r = parsed.data;
-  const routine = await prisma.routine.create({
-    data: {
-      agencyId: user.agencyId,
-      userId: user.id,
-      ...r,
-      nextRunAt: nextRun(r.cadence as Cadence, r.weekday, r.time, new Date()),
-    },
+  const res = await createRoutineFor(user, {
+    ...parsed.data,
+    cadence: parsed.data.cadence as Cadence,
   });
-  await recordAudit(user, {
-    action: "routine.create",
-    summary: `Set up routine "${r.name}" (${describeSchedule(r.cadence as Cadence, r.weekday, r.time)})`,
-    targetType: "Routine",
-    targetId: routine.id,
-  });
+  if (!res.ok) return { error: res.error };
   done();
   return { ok: "Routine saved." };
 }
@@ -201,74 +187,13 @@ export async function addWatch(
     Object.fromEntries([...formData].filter(([, v]) => v !== "")),
   );
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  if (
-    (await prisma.directive.count({
-      where: { userId: user.id, kind: "WATCH" },
-    })) >= MAX_WATCHES
-  )
-    return { error: `You can have up to ${MAX_WATCHES} watches.` };
-  const { watchType, carerId, packageId } = parsed.data;
-  const carer = carerId
-    ? await prisma.carer.findFirst({
-        where: { id: carerId, agencyId: user.agencyId },
-      })
-    : null;
-  const pkg = packageId
-    ? await prisma.package.findFirst({
-        where: { id: packageId, agencyId: user.agencyId },
-      })
-    : null;
-  if ((carerId && !carer) || (packageId && !pkg))
-    return { error: "Choose from the lists." };
-
-  let text: string;
-  let value: number | null = null;
-  if (watchType === "RAPPORT_UP" || watchType === "RAPPORT_DOWN") {
-    if (!carer || !pkg) return { error: "Choose a carer and a Package." };
-    const pair = await rapportScore(user.agencyId, carer.id, pkg.id);
-    if (!pair)
-      return {
-        error: `${fullName(carer)} and ${pkg.name} haven't worked together yet, so there's no rapport to watch. Add them to the team first.`,
-      };
-    value = pair.rapport.score;
-    if (watchType === "RAPPORT_UP" && value > 100 - RAPPORT_STEP)
-      return {
-        error: `${fullName(carer)} and ${pkg.name} are already at ${value} out of 100, so it can't rise another ${RAPPORT_STEP}. Watch for a drop instead.`,
-      };
-    if (watchType === "RAPPORT_DOWN" && value < RAPPORT_STEP)
-      return {
-        error: `${fullName(carer)} and ${pkg.name} are at ${value}, so it can't drop another ${RAPPORT_STEP}. Watch for an improvement instead.`,
-      };
-    text = `Let me know when ${fullName(carer)} and ${pkg.name} have a ${watchType === "RAPPORT_UP" ? "better" : "worse"} rapport (now ${rapportLevel(value).toLowerCase()})`;
-  } else if (watchType === "OPEN_SOON") {
-    value = parsed.data.hours ?? 24;
-    text = `Let me know when a shift${pkg ? ` for ${pkg.name}` : ""} is still open ${value} hours before it starts`;
-  } else {
-    value = parsed.data.days ?? 30;
-    text = `Let me know when ${carer ? `${fullName(carer)}'s` : "anyone's"} DBS or right to work is within ${value} days of expiring`;
-  }
-  const watch = await prisma.directive.create({
-    data: {
-      agencyId: user.agencyId,
-      userId: user.id,
-      kind: "WATCH",
-      text,
-      watchType,
-      carerId: carer?.id ?? null,
-      packageId: pkg?.id ?? null,
-      value,
-    },
+  const res = await createWatch(user, {
+    ...parsed.data,
+    watchType: parsed.data.watchType as WatchType,
   });
-  await recordAudit(user, {
-    action: "directive.watch",
-    summary: `Added a watch: "${text}"`,
-    targetType: "Directive",
-    targetId: watch.id,
-  });
+  if (!res.ok) return { error: res.error };
   done();
-  return {
-    ok: `Watching. ${WATCH_TYPES[watchType].label}: checked every 15 minutes.`,
-  };
+  return { ok: res.message };
 }
 
 /** Watch again: re-arm a watch that fired, from where things are now. */
@@ -292,7 +217,10 @@ export async function rewatch(formData: FormData): Promise<void> {
     const pair = await rapportScore(user.agencyId, w.carerId, w.packageId);
     if (pair) {
       value = pair.rapport.score;
-      text = text.replace(/\(now \d+\)$/, `(now ${value})`);
+      text = text.replace(
+        /\(now [^)]+\)$/,
+        `(now ${rapportLevel(value).toLowerCase()})`,
+      );
     }
   }
   await prisma.directive.update({
@@ -301,6 +229,8 @@ export async function rewatch(formData: FormData): Promise<void> {
       status: "ACTIVE",
       value,
       text,
+      // A close watch on check-ins looks only at visits from now on.
+      ...(w.watchType === "NOT_CHECKED_IN" ? { createdAt: new Date() } : {}),
       triggeredAt: null,
       note: null,
       seenAt: null,

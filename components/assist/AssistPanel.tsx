@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ASSOCIATE_STARTERS, ChatThread, Composer } from "./ChatThread";
+import { AssociateComposer } from "./ObjectPicker";
 import { currentChatId, useAssistChat } from "./useAssistChat";
 import type { ChatMode } from "@/lib/assist-chats";
 
@@ -245,16 +246,17 @@ export function AssistPanel({ firstName }: { firstName: string }) {
       </div>
 
       <div className="border-t border-line p-3">
-        <Composer
-          onSend={chat.send}
-          busy={chat.busy}
-          inputRef={inputRef}
-          placeholder={
-            associate
-              ? "Ask Associate to plan or chase today's care…"
-              : undefined
-          }
-        />
+        {associate ? (
+          <AssociateComposer
+            onSend={chat.send}
+            busy={chat.busy}
+            inputRef={inputRef}
+            placeholder="Ask Associate to plan or chase today's care…"
+            compact
+          />
+        ) : (
+          <Composer onSend={chat.send} busy={chat.busy} inputRef={inputRef} />
+        )}
         <p className="mt-1.5 text-[11px] text-faint">
           If anyone is in danger, ring 999. {associate ? "Associate" : "Assist"}{" "}
           can&apos;t call for help.

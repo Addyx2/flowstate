@@ -971,6 +971,93 @@ async function main() {
     });
   }
 
+  // Rounds (D73): Ada's tasks, routines and close watches on objects.
+  const day = (n: number) =>
+    new Date(
+      `${new Date(now.getTime() + n * DAY).toISOString().slice(0, 10)}T00:00:00Z`,
+    );
+  await prisma.roundTask.createMany({
+    data: [
+      {
+        agencyId: agency.id,
+        userId: ada.id,
+        title: `Chase ${carers[4]!.firstName}'s DBS renewal`,
+        dueOn: day(-1),
+        objectKind: "carer",
+        objectId: carers[4]!.id,
+        objectLabel: `${carers[4]!.firstName} ${carers[4]!.lastName}`,
+      },
+      {
+        agencyId: agency.id,
+        userId: ada.id,
+        title: "Ring Ruth C. about the new regular carer",
+        dueOn: day(0),
+        objectKind: "package",
+        objectId: packages[2]!.id,
+        objectLabel: packages[2]!.name,
+      },
+      {
+        agencyId: agency.id,
+        userId: ada.id,
+        title: "Spot check at the next evening visit",
+        dueOn: day(3),
+        objectKind: "package",
+        objectId: packages[3]!.id,
+        objectLabel: packages[3]!.name,
+      },
+    ],
+  });
+  await prisma.routine.create({
+    data: {
+      agencyId: agency.id,
+      userId: ada.id,
+      name: "Morning cover check",
+      prompt:
+        "Check today's visits are all covered and checked in on time. List anything open or late, most urgent first.",
+      cadence: "WEEKDAYS",
+      time: "07:30",
+      nextRunAt: new Date(day(1).getTime() + 7.5 * 3_600_000),
+    },
+  });
+  await prisma.routine.create({
+    data: {
+      agencyId: agency.id,
+      userId: ada.id,
+      name: `${packages[3]!.name} weekly review`,
+      prompt: `How did the week go for ${packages[3]!.name}: visits on time, carer changes, rapport? Suggest one improvement.\n\nAbout: ${packages[3]!.name} [package:${packages[3]!.id}]`,
+      cadence: "WEEKLY",
+      weekday: 5,
+      time: "16:00",
+      nextRunAt: new Date(day(2).getTime() + 16 * 3_600_000),
+      objectKind: "package",
+      objectId: packages[3]!.id,
+      objectLabel: packages[3]!.name,
+    },
+  });
+  await prisma.directive.createMany({
+    data: [
+      {
+        agencyId: agency.id,
+        userId: ada.id,
+        kind: "WATCH",
+        watchType: "NOT_CHECKED_IN",
+        packageId: packages[0]!.id,
+        text: `Let me know when a visit at ${packages[0]!.name} isn't checked in on time`,
+        status: "TRIGGERED",
+        triggeredAt: daysAgo(0),
+        note: `The 08:00 visit at ${packages[0]!.name} isn't checked in yet. Consider opening an attendance case.`,
+      },
+      {
+        agencyId: agency.id,
+        userId: ada.id,
+        kind: "WATCH",
+        watchType: "OPEN_SOON",
+        value: 24,
+        text: "Let me know when a shift is still open 24 hours before it starts",
+      },
+    ],
+  });
+
   await prisma.signal.createMany({
     data: signals.map((s) => ({ ...s, agencyId: agency.id })),
   });
