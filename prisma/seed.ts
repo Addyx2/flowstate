@@ -31,7 +31,11 @@ async function main() {
       where: { email: "admin@flowstate.demo" },
       select: { agencyId: true },
     });
-    if (demo) await prisma.agency.delete({ where: { id: demo.agencyId } });
+    if (demo) {
+      // Invoice lines keep their visits from being deleted, so invoices go first.
+      await prisma.invoice.deleteMany({ where: { agencyId: demo.agencyId } });
+      await prisma.agency.delete({ where: { id: demo.agencyId } });
+    }
     console.log(
       demo ? "Removed the old demo organisation." : "No demo organisation yet.",
     );
@@ -1057,6 +1061,151 @@ async function main() {
       },
     ],
   });
+
+  // Payers and contracts (D75): demo payers, rate cards and who funds what.
+  const card = (
+    name: string,
+    w: number,
+    we: number,
+    bh: number,
+    min: number,
+    fee = 0,
+  ) =>
+    prisma.rateCard.create({
+      data: {
+        agencyId: agency.id,
+        name,
+        weekdayPence: w,
+        weekendPence: we,
+        bankHolidayPence: bh,
+        minMinutes: min,
+        roundTo: 15,
+        visitFeePence: fee,
+      },
+    });
+  const [councilRate, chcRate, privateRate] = [
+    await card("Council framework", 2350, 2580, 3525, 30),
+    await card("NHS continuing healthcare", 2600, 2800, 3900, 30),
+    await card("Private clients", 2850, 3150, 4275, 60, 150),
+  ];
+  const payer = (data: {
+    name: string;
+    kind: string;
+    email?: string;
+    address?: string;
+    sendBy?: string;
+    paymentMethod?: string;
+    reference?: string;
+    contactName?: string;
+  }) => prisma.payer.create({ data: { agencyId: agency.id, ...data } });
+  const council = await payer({
+    name: "City Council Adult Social Care",
+    kind: "COUNCIL",
+    email: "invoices@council.example",
+    reference: "SUP-40213",
+    contactName: "Commissioning team",
+  });
+  const icb = await payer({
+    name: "NHS South Yorkshire ICB",
+    kind: "NHS",
+    email: "chc-invoices@icb.example",
+    reference: "CHC-SUP-881",
+    contactName: "Continuing healthcare team",
+  });
+  const mrB = await payer({
+    name: "Mr B. (self-funded)",
+    kind: "PRIVATE",
+    sendBy: "POST",
+    address: "12 Elm Road\nSheffield\nS11 9KK",
+    paymentMethod: "DIRECT_DEBIT",
+  });
+  const ruth = await payer({
+    name: "Ruth C. (niece of Mrs C.)",
+    kind: "FAMILY",
+    email: "ruth.c@example.com",
+    paymentMethod: "DIRECT_DEBIT",
+  });
+  const startsOn = new Date("2026-01-01T00:00:00Z");
+  const fpk = packages.map((x) => ({ id: x.id }));
+  const contract = (
+    payerId: string,
+    pkg: number,
+    rateCardId: string,
+    service: string,
+    cycle: string,
+    weeklyHours: number | null,
+    reference: string | null,
+    priority = 1,
+  ) =>
+    prisma.contract.create({
+      data: {
+        agencyId: agency.id,
+        payerId,
+        packageId: fpk[pkg]!.id,
+        rateCardId,
+        service,
+        cycle,
+        weeklyHours,
+        reference,
+        priority,
+        startsOn,
+      },
+    });
+  await contract(
+    council.id,
+    0,
+    councilRate.id,
+    "Personal care",
+    "FOUR_WEEKLY",
+    14,
+    "PO-118204",
+  );
+  await contract(
+    council.id,
+    2,
+    councilRate.id,
+    "Personal care",
+    "FOUR_WEEKLY",
+    5,
+    "PO-118377",
+  );
+  await contract(
+    ruth.id,
+    2,
+    privateRate.id,
+    "Companionship top-up",
+    "MONTHLY",
+    null,
+    null,
+    2,
+  );
+  await contract(
+    council.id,
+    4,
+    councilRate.id,
+    "Personal care",
+    "FOUR_WEEKLY",
+    12,
+    "PO-118512",
+  );
+  await contract(
+    icb.id,
+    3,
+    chcRate.id,
+    "Continuing healthcare",
+    "FOUR_WEEKLY",
+    14,
+    "CHC-55120",
+  );
+  await contract(
+    mrB.id,
+    1,
+    privateRate.id,
+    "Personal care",
+    "MONTHLY",
+    null,
+    null,
+  );
 
   // Rounds history (D74): what Associate has done for Ada lately.
   const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000);

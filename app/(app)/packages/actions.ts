@@ -6,7 +6,18 @@ import { z } from "zod";
 import type { FormState } from "@/components/ActionForm";
 import { requireOffice } from "@/lib/auth";
 import { PACKAGE_KINDS, packageLabel } from "@/lib/package-types";
-import { addMember, addMemberContact, contactSchema, endMember, MemberError, memberSchema, removeMember, setPackageKind, setPackagePreference, updateMember } from "@/lib/package-members";
+import {
+  addMember,
+  addMemberContact,
+  contactSchema,
+  endMember,
+  MemberError,
+  memberSchema,
+  removeMember,
+  setPackageKind,
+  setPackagePreference,
+  updateMember,
+} from "@/lib/package-members";
 
 function refresh() {
   revalidatePath("/packages", "layout");
@@ -24,27 +35,45 @@ async function run(work: () => Promise<string>): Promise<FormState> {
   }
 }
 
-export async function addMemberAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function addMemberAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireOffice();
   const parsed = memberSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  return run(async () => `${(await addMember(user, String(formData.get("packageId") ?? ""), parsed.data)).name} added.`);
+  return run(
+    async () =>
+      `${(await addMember(user, String(formData.get("packageId") ?? ""), parsed.data)).name} added.`,
+  );
 }
 
-export async function updateMemberAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function updateMemberAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireOffice();
   const parsed = memberSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  return run(async () => `${(await updateMember(user, String(formData.get("memberId") ?? ""), parsed.data)).name} saved.`);
+  return run(
+    async () =>
+      `${(await updateMember(user, String(formData.get("memberId") ?? ""), parsed.data)).name} saved.`,
+  );
 }
 
-const endSchema = z.object({ memberId: z.string().min(1), on: z.string().optional() });
+const endSchema = z.object({
+  memberId: z.string().min(1),
+  on: z.string().optional(),
+});
 
 export async function endMemberAction(formData: FormData): Promise<void> {
   const user = await requireOffice();
   const parsed = endSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return;
-  const on = parsed.data.on === "back" ? null : new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
+  const on =
+    parsed.data.on === "back"
+      ? null
+      : new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
   await run(async () => (await endMember(user, parsed.data.memberId, on)).name);
 }
 
@@ -56,30 +85,55 @@ export async function removeMemberAction(formData: FormData): Promise<void> {
   });
 }
 
-export async function addMemberContactAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function addMemberContactAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireOffice();
   const parsed = contactSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  return run(async () => `${(await addMemberContact(user, String(formData.get("memberId") ?? ""), parsed.data)).name} added.`);
+  return run(
+    async () =>
+      `${(await addMemberContact(user, String(formData.get("memberId") ?? ""), parsed.data)).name} added.`,
+  );
 }
 
-const kindSchema = z.object({ packageId: z.string().min(1), kind: z.enum(PACKAGE_KINDS) });
+const kindSchema = z.object({
+  packageId: z.string().min(1),
+  kind: z.enum(PACKAGE_KINDS),
+});
 
-export async function setPackagePreferenceAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function setPackagePreferenceAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireOffice();
   const packageId = String(formData.get("packageId") ?? "");
   return run(async () => {
-    const pkg = await setPackagePreference(user, packageId, String(formData.get("preferredCarerGender") ?? "") || null);
-    return pkg.preferredCarerGender ? `Saved: prefers a ${pkg.preferredCarerGender.toLowerCase()} carer.` : "Saved: no preference.";
+    const pkg = await setPackagePreference(
+      user,
+      packageId,
+      String(formData.get("preferredCarerGender") ?? "") || null,
+    );
+    return pkg.preferredCarerGender
+      ? `Saved: prefers a ${pkg.preferredCarerGender.toLowerCase()} carer.`
+      : "Saved: no preference.";
   });
 }
 
-export async function setPackageKindAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function setPackageKindAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireOffice();
   const parsed = kindSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "Choose a type" };
   return run(async () => {
-    const pkg = await setPackageKind(user, parsed.data.packageId, parsed.data.kind);
+    const pkg = await setPackageKind(
+      user,
+      parsed.data.packageId,
+      parsed.data.kind,
+    );
     return `Now a ${packageLabel(pkg.kind).toLowerCase()} Package.`;
   });
 }

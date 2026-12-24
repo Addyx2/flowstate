@@ -22,6 +22,8 @@ import {
 } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { fundingFor } from "@/lib/funding";
+import { hours } from "@/lib/invoices";
 import { fmtRange, fullName } from "@/lib/format";
 import { PREFERENCES } from "@/lib/gender";
 import { membersOf } from "@/lib/package-members";
@@ -171,6 +173,7 @@ export default async function PackageDetailPage({
     },
   });
   if (!pkg) notFound();
+  const funding = await fundingFor(user.agencyId, pkg.id);
   const type = packageType(pkg.kind);
   const labels = type.members;
   const members = labels ? await membersOf(pkg) : null;
@@ -522,7 +525,50 @@ export default async function PackageDetailPage({
                   </dd>
                 </div>
               ) : null}
-              {pkg.hourlyRate ? (
+              {funding.lines.length ? (
+                <div>
+                  <dt className="text-muted">Funding this week</dt>
+                  {funding.lines.map((l) => (
+                    <dd key={l.contractId} className="mt-1">
+                      <span className="text-ink">{l.payer}</span>
+                      <span className="text-muted"> · {l.service}</span>
+                      <span
+                        className={
+                          l.state === "over"
+                            ? "block text-[12px] text-bad"
+                            : l.state === "under"
+                              ? "block text-[12px] text-warn"
+                              : "block text-[12px] text-faint"
+                        }
+                      >
+                        {hours(l.deliveredMinutes)} done ·{" "}
+                        {hours(l.plannedMinutes)} booked
+                        {l.commissionedMinutes !== null
+                          ? ` of ${hours(l.commissionedMinutes)} commissioned`
+                          : " (no cap)"}
+                      </span>
+                    </dd>
+                  ))}
+                  {funding.unfundedVisits ? (
+                    <dd className="mt-1 text-[12px] text-bad">
+                      {funding.unfundedVisits} visit
+                      {funding.unfundedVisits === 1 ? "" : "s"} this week beyond
+                      what&apos;s commissioned, with no payer to cover{" "}
+                      {funding.unfundedVisits === 1 ? "it" : "them"}.
+                    </dd>
+                  ) : null}
+                  {user.role === "ADMIN" ? (
+                    <dd className="mt-1">
+                      <Link
+                        href={`/office/payers?id=${funding.lines[0]!.payerId}`}
+                        className="text-[12px] text-accent hover:underline"
+                      >
+                        Payers and contracts →
+                      </Link>
+                    </dd>
+                  ) : null}
+                </div>
+              ) : pkg.hourlyRate ? (
                 <div>
                   <dt className="text-muted">Hourly rate</dt>
                   <dd>£{Number(pkg.hourlyRate).toFixed(2)}</dd>

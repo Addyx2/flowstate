@@ -8,6 +8,7 @@ import { z } from "zod";
 import { WATCH_TYPES } from "./associate";
 import { prisma } from "./db";
 import { fmtRange, fullName, startOfWeek } from "./format";
+import { fundingFor } from "./funding";
 import { objectLabel } from "./objects";
 import { computeLayers, pairLevel, rapportPairs } from "./qualifiers";
 import {
@@ -146,8 +147,15 @@ const TOOLS: ToolDef[] = [
   {
     name: "list_rounds",
     description:
-      "The coordinator's Rounds: their tasks, routines and close watches, what's due, overdue or has fired, and which object each is on.",
+      "The coordinator's Rounds: what Associate has done for them lately (changes they confirmed, routine runs, close watches that came true, tasks done), and what's coming up (open tasks, routines, active watches), with the object each is about.",
     schema: z.object({}),
+    write: false,
+  },
+  {
+    name: "package_funding",
+    description:
+      "Who pays for care this week (D75): for one Package (packageId) or every Package with a payer, each contract's payer, service, rate card and hours commissioned, done and booked, and any visits beyond what's commissioned that no payer covers. Money and hours only.",
+    schema: z.object({ packageId: id.optional() }),
     write: false,
   },
   {
@@ -391,6 +399,41 @@ async function readTool(
           where: { agencyId, status: "PENDING" },
         }),
       };
+    }
+    case "package_funding": {
+      const pkgs = await prisma.package.findMany({
+        where: {
+          agencyId,
+          ...(input.packageId
+            ? { id: String(input.packageId) }
+            : { active: true, contracts: { some: {} } }),
+        },
+        select: { id: true, name: true },
+        take: 40,
+      });
+      return Promise.all(
+        pkgs.map(async (p) => {
+          const f = await fundingFor(agencyId, p.id, now);
+          return {
+            packageId: p.id,
+            package: p.name,
+            unfundedVisitsThisWeek: f.unfundedVisits,
+            contracts: f.lines.map((l) => ({
+              payer: l.payer,
+              service: l.service,
+              rateCard: l.rateCard,
+              invoiced: l.cycle,
+              reference: l.reference,
+              commissionedHours:
+                l.commissionedMinutes === null
+                  ? "no cap"
+                  : l.commissionedMinutes / 60,
+              doneHours: l.deliveredMinutes / 60,
+              bookedHours: l.plannedMinutes / 60,
+            })),
+          };
+        }),
+      );
     }
     case "list_rounds": {
       if (!userId) return {};

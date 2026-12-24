@@ -34,8 +34,9 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Cases | `/cases`, `lib/cases.ts`, `lib/case-kinds.ts` | **Done** (D72) — report, steps, timeline, four stages, owner and severity; Associate reads and proposes changes; demo cases seeded |
 | Rounds | `/persona/rounds`, `lib/rounds.ts`, `lib/objects.ts`, `components/assist/ObjectPicker.tsx` | **Done** (D73, D74) — history of what Associate did (changes, routine runs, watches, tasks); coming-up card; object picker; Persona side panel |
 | Pushbots | `/persona/pushbots`, `lib/pushbots.ts`, `lib/sms.ts`, `app/api/webhooks/pushbot/[id]` | **Started** (D36) — fill a shift by text in waves; needs Twilio (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`) and a number to really send |
-| Office → Invoice (to councils and clients) | `/office/invoices`, `lib/invoices.ts` | **Done** (D38) — drafts per Package per month from completed visits; issue, paid, void; print/PDF and CSV |
+| Office → Invoice (to councils and clients) | `/office/invoices`, `lib/invoices.ts` | **Done** (D38) — drafts per contract per cycle (D75), or per Package per month at its own rate, from completed visits; issue, paid, void; print/PDF and CSV |
 | Supply → Request, Manage | `/supply/*`, `lib/supply.ts` | **Done** (D39) — Preferred Supply List; ask agencies by link; confirm a worker (agency confirms their checks); hours after the visit |
+| Office → Payers and contracts | `/office/payers`, `/office/payers/rate-cards`, `lib/rates.ts`, `lib/funding.ts` | **Done** (D75) — payers, rate cards (weekday/weekend/bank holiday, minimum, rounding, visit fee), contracts with weekly commissioned hours and split funding; invoices per contract per cycle; Funding on each Package; unfunded visits in Care today and Associate. Open: NHS number / council client ID on invoices |
 | Office → Invoice (from supply agencies) | `/office/invoices/suppliers`, `lib/supplier-invoices.ts` | **Done** (D40) — record, check against confirmed hours and agreed rate, approve / query / paid |
 | Office → Payroll (hours export) | `/office/payroll`, `lib/payroll.ts` | **Done** (D41) — carers' planned and actual hours per period, weekday/weekend/bank holiday, CSVs; flags unfinished visits |
 | Office → Bid | `/office/bids`, `lib/bids.ts` | **Done** (D42) — referrals entered by hand (logistics only), attainability per call slot, bid / won / lost, won → Package |
@@ -104,6 +105,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D75: Payers and contracts — payers, rate cards, contracts with commissioned hours and split funding; invoices per contract per cycle (weekly, four-weekly, monthly); Package funding card; unfunded visits in Care today and Associate; demo reset now clears invoices first |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D74: Rounds becomes the history of Associate's work (RoundEntry); Persona side panel like Claude (Rounds, Recents, folded Recent Assists); care-partner line moved to marketing |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D73: Rounds — tasks, routines and close watches on any object; object picker in Associate's ask box; visit-not-checked-in watch; seeded demo rounds |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D72: Cases — incidents from report to resolution (attendance to medication, no clinical detail), steps and timeline, Associate tools, Care today, seeded demo cases |

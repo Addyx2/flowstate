@@ -200,6 +200,13 @@ const ALL_SECTIONS: NavSection[] = [
         built: true,
       },
       {
+        href: "/office/payers",
+        label: "Payers and contracts",
+        purpose:
+          "Who pays for each Package (councils, the NHS, the person or family), on which rate card, with hours commissioned each week and how often to invoice.",
+        built: true,
+      },
+      {
         href: "/office/invoices",
         label: "Invoice",
         purpose:

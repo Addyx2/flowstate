@@ -148,7 +148,7 @@ test(
       assert.equal(inv.minutes, 90);
       assert.match(
         invoiceCsv(inv),
-        /^invoice,bill_to,package,date,start,end,hours,rate,amount\r\n[\s\S]*1\.00,24\.50,24\.50\r\n/,
+        /^invoice,bill_to,reference,package,date,start,end,hours,rate,tier,visit_fee,amount\r\n[\s\S]*1\.00,24\.50,,0\.00,24\.50\r\n/,
       );
 
       // Running it again bills nothing twice.

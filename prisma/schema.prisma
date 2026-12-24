@@ -138,6 +138,9 @@ model Agency {
   creditUses       CreditUse[]
   incidents        Incident[]
   roundEntries     RoundEntry[]
+  payers           Payer[]
+  rateCards        RateCard[]
+  contracts        Contract[]
   roundTasks       RoundTask[]
 }
 
@@ -282,6 +285,7 @@ model Package {
   invoices   Invoice[]
   members    PackageMember[]
   incidents  Incident[]
+  contracts  Contract[]
 
   @@index([agencyId])
 }
@@ -775,6 +779,13 @@ model Invoice {
   number      String
   packageId   String
   package     Package   @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  /// Set when made from a contract (D75); older invoices used the Package's rate.
+  payerId     String?
+  payer       Payer?    @relation(fields: [payerId], references: [id], onDelete: Restrict)
+  contractId  String?
+  contract    Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  /// The payer's references, copied when drafted: account number · purchase order.
+  reference   String?
   billTo      String
   periodStart DateTime
   periodEnd   DateTime
@@ -803,6 +814,9 @@ model InvoiceLine {
   endAt       DateTime
   minutes     Int
   ratePence   Int
+  /// Weekday | Weekend | Bank holiday (D75).
+  tier        String?
+  feePence    Int      @default(0)
   amountPence Int
 
   @@index([shiftId])
@@ -1151,4 +1165,89 @@ model RoundEntry {
 
   @@index([userId, createdAt])
   @@index([agencyId, createdAt])
+}
+
+/// Who pays for care (D75): a council, the NHS, the person, their family or an
+/// insurer. Contact and billing details only, never care or health details.
+model Payer {
+  id            String   @id @default(cuid())
+  agencyId      String
+  agency        Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  name          String   @db.VarChar(120)
+  /// COUNCIL | NHS | PRIVATE | FAMILY | INSURER | OTHER
+  kind          String
+  contactName   String?  @db.VarChar(120)
+  email         String?  @db.VarChar(200)
+  phone         String?  @db.VarChar(40)
+  address       String?  @db.VarChar(400)
+  /// EMAIL | POST
+  sendBy        String   @default("EMAIL")
+  /// DIRECT_DEBIT | BACS | CARD | MANUAL
+  paymentMethod String   @default("BACS")
+  /// Our account or supplier number with them, shown on every invoice.
+  reference     String?  @db.VarChar(80)
+  paymentDays   Int      @default(30)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  contracts Contract[]
+  invoices  Invoice[]
+
+  @@index([agencyId, active])
+}
+
+/// What a payer is charged (D75): an hourly rate, with weekend and bank-holiday
+/// rates, a minimum billable time, rounding, and a fee per visit for travel.
+model RateCard {
+  id               String   @id @default(cuid())
+  agencyId         String
+  agency           Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  name             String   @db.VarChar(80)
+  weekdayPence     Int
+  weekendPence     Int?
+  bankHolidayPence Int?
+  /// A shorter visit is billed as this long.
+  minMinutes       Int      @default(0)
+  /// Billable time rounds up to this many minutes.
+  roundTo          Int      @default(1)
+  /// Added to every visit, e.g. a travel fee.
+  visitFeePence    Int      @default(0)
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  contracts Contract[]
+
+  @@index([agencyId])
+}
+
+/// A payer funding a Package (D75). Several can fund one Package: each week,
+/// visits fill contracts in priority order up to their commissioned hours, and
+/// a contract with no hours set takes the rest (e.g. a family top-up).
+model Contract {
+  id          String    @id @default(cuid())
+  agencyId    String
+  agency      Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  payerId     String
+  payer       Payer     @relation(fields: [payerId], references: [id], onDelete: Restrict)
+  packageId   String
+  package     Package   @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  rateCardId  String
+  rateCard    RateCard  @relation(fields: [rateCardId], references: [id], onDelete: Restrict)
+  /// e.g. "Personal care" or "Companionship".
+  service     String    @db.VarChar(80)
+  /// The payer's purchase order or reference for this person's care.
+  reference   String?   @db.VarChar(80)
+  /// WEEKLY | FOUR_WEEKLY | MONTHLY
+  cycle       String    @default("MONTHLY")
+  /// Hours a week commissioned; null = no cap (takes whatever is left).
+  weeklyHours Decimal?  @db.Decimal(6, 2)
+  priority    Int       @default(1)
+  startsOn    DateTime  @db.Date
+  endsOn      DateTime? @db.Date
+  createdAt   DateTime  @default(now())
+
+  invoices Invoice[]
+
+  @@index([agencyId, packageId])
+  @@index([payerId])
 }

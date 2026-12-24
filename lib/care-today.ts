@@ -1,4 +1,5 @@
 import { prisma } from "./db";
+import { fundingFor } from "./funding";
 import { fmtRange, fullName } from "./format";
 import { CATEGORY, caseRef, STAGE } from "./cases";
 import { computeLayers } from "./qualifiers";
@@ -96,6 +97,21 @@ export async function careToday(agencyId: string, now = new Date()) {
     0,
   );
 
+  const funded = await prisma.package.findMany({
+    where: { agencyId, active: true, contracts: { some: {} } },
+    select: { id: true, name: true },
+    take: 50,
+  });
+  const unfunded = (
+    await Promise.all(
+      funded.map(async (p) => ({
+        ...p,
+        visits: (await fundingFor(agencyId, p.id, now)).unfundedVisits,
+      })),
+    )
+  )
+    .filter((u) => u.visits > 0)
+    .slice(0, 5);
   const items: CareItem[] = [
     ...missed.map((s) => ({
       key: `missed-${s.id}`,
@@ -148,6 +164,15 @@ export async function careToday(agencyId: string, now = new Date()) {
       detail: f.reason,
       href: f.href,
       ask: `${f.subject}: ${f.reason}. Which shifts does this affect, and what should I do?`,
+    })),
+    // Visits beyond what's commissioned this week, with no payer to cover them (D75).
+    ...unfunded.map((u) => ({
+      key: `unfunded-${u.id}`,
+      tone: "warn" as const,
+      title: `Beyond commissioned hours · ${u.name}`,
+      detail: `${u.visits} visit${u.visits === 1 ? "" : "s"} this week no payer covers`,
+      href: `/packages/${u.id}`,
+      ask: `${u.name} (packageId ${u.id}) has ${u.visits} visit${u.visits === 1 ? "" : "s"} this week beyond the hours commissioned, with no payer to cover them. What are my options?`,
     })),
   ];
 

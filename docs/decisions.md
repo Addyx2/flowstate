@@ -920,3 +920,34 @@ Supersedes D73 where they differ. As the founder set out:
   is marketing copy for the website,** not a line inside the product.
 - Routine runs are now saved as Associate chats, and their email links there.
 
+
+### D75 — Payers and contracts: who pays for each Package, on what terms (24 Dec 2026)
+Extends D38 (invoices); D41 (payroll is an hours export) is unchanged.
+- **Payer:** a council, NHS body, the person, their family or representative,
+  an insurer or another payer. A payer record holds contact and billing
+  details only: how invoices reach them (email or post), how they pay, our
+  supplier or account number, and payment terms. It never holds health or care
+  details.
+- **Rate card:** hourly rates for weekday, weekend and bank holiday. A blank
+  weekend rate falls back to the weekday rate, and a blank bank-holiday rate to
+  the weekend rate. It also sets the shortest visit billed, how time rounds up,
+  and an optional fee per visit. Bank holidays are the organisation's own
+  nation's, from the existing GOV.UK calendar (Account → Integrations).
+- **Contract:** payer + Package + rate card. It holds the service, the
+  payer's purchase order or reference, the invoice cycle (weekly, every four
+  weeks or monthly), the hours a week commissioned (blank means no cap), an
+  order of payment, and start and end dates.
+- **Split funding:** each week (Monday to Sunday, UK time), completed visits
+  fill contracts in their order until each one's weekly hours are used. A
+  contract with no cap (for example a family top-up) takes the rest. Visits
+  that fit no contract are **unfunded**. They are not invoiced; they're
+  reported when invoicing, on the Package, in Care today and to Associate
+  (`package_funding`). A visit already invoiced keeps its contract.
+- **Invoices:** one per contract per cycle period, addressed to the payer,
+  carrying the payer's and contract's references, a tier and any fee on each
+  line, and the payer's payment terms when issued. Packages with no contract
+  keep D38's monthly invoice at the Package's own rate.
+- **Open:** whether invoices may carry an NHS number or council client ID.
+  Those identify the person receiving care and need their own decision; until
+  then none are stored.
+- Demo rates in the seed are made up and are not anyone's real prices.

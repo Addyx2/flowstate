@@ -104,7 +104,7 @@ export async function billableVisits(
   });
 }
 
-async function nextNumber(
+export async function nextNumber(
   agencyId: string,
   periodStart: Date,
 ): Promise<string> {
@@ -139,8 +139,17 @@ export async function generateInvoices(
   to: Date,
   userId: string | null,
 ): Promise<GenerateResult> {
+  // Packages funded by contracts are billed per payer instead (D75).
   const packages = await prisma.package.findMany({
-    where: { agencyId },
+    where: {
+      agencyId,
+      contracts: {
+        none: {
+          startsOn: { lt: to },
+          OR: [{ endsOn: null }, { endsOn: { gte: from } }],
+        },
+      },
+    },
     orderBy: { name: "asc" },
   });
   const result: GenerateResult = { created: [], noRate: [] };
@@ -207,12 +216,15 @@ export const NEXT: Record<InvoiceStatus, InvoiceStatus[]> = {
 export function invoiceCsv(inv: {
   number: string;
   billTo: string;
+  reference?: string | null;
   package: { name: string };
   lines: {
     startAt: Date;
     endAt: Date;
     minutes: number;
     ratePence: number;
+    tier?: string | null;
+    feePence?: number;
     amountPence: number;
   }[];
 }): string {
@@ -227,24 +239,30 @@ export function invoiceCsv(inv: {
   const header = [
     "invoice",
     "bill_to",
+    "reference",
     "package",
     "date",
     "start",
     "end",
     "hours",
     "rate",
+    "tier",
+    "visit_fee",
     "amount",
   ];
   const rows = inv.lines.map((l) =>
     [
       inv.number,
       inv.billTo,
+      inv.reference ?? "",
       inv.package.name,
       day(l.startAt),
       time(l.startAt),
       time(l.endAt),
       (l.minutes / 60).toFixed(2),
       (l.ratePence / 100).toFixed(2),
+      l.tier ?? "",
+      ((l.feePence ?? 0) / 100).toFixed(2),
       (l.amountPence / 100).toFixed(2),
     ]
       .map(csvCell)
