@@ -97,5 +97,5 @@ _Hidden while the pilot runs (D54): set `NEXT_PUBLIC_ELEMENTS_ON=1` to show this
 ## Open questions
 
 1. Which commissioner systems does Bid connect to first (a council brokerage portal, an NHS trust, a named system)? Until then referrals are entered by hand (D42).
-2. `/roadmap` and `/honor` are not in the sidebar — keep, move or remove?
+2. ~~`/roadmap` and `/honor`~~: removed (D69).
 3. Account is pinned under all three lists — or should it live inside the Flowstate list only?

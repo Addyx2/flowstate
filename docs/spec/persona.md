@@ -116,4 +116,4 @@ means a carer and a Package (or, later, two carers who share a Package).
 
 ## Open questions
 
-1. ~~How should a watch notify~~ — answered (D34): on Associate and the Watchboard, and by email when email is set up. Texts come with Pushbots.
+1. ~~How should a watch notify~~ — answered (D34, D70): on Associate and the Watchboard always; by email and by text as each organisation chooses on Account → Organisation.

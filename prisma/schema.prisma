@@ -101,6 +101,9 @@ model Agency {
   requireTwoStep      Boolean  @default(false)
   /// Which UK nation's bank holidays apply (Account → Integrations).
   bankHolidayDivision String   @default("england-and-wales")
+  /// How Associate watches reach people (D70). In Flowstate always; these add channels.
+  notifyEmail         Boolean  @default(true)
+  notifyText          Boolean  @default(false)
   createdAt           DateTime @default(now())
 
   users            User[]
@@ -150,6 +153,8 @@ model User {
   lastLoginAt        DateTime?
   /// Last sign-in through Aultrum ID that passed two-step.
   lastTwoStepAt      DateTime?
+  /// Mobile for alert texts (D70), only if the organisation turns texts on.
+  phone              String?
   deactivatedAt      DateTime?
   /// One-time "set your password" link, stored only as a hash.
   passwordTokenHash  String?   @unique

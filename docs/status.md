@@ -82,12 +82,12 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 - ~~Peak's leaderboard~~: resolved in Peak step 1 (no ranking or balances for managers); the Passionboard ranks goal progress only (D47).
 
-- ~~Pushbots: who pays for texts~~: credits from the Aultrum ID Allowance (D65). Still open: is it Aultrum's Twilio account for every organisation?
+- ~~Pushbots: who pays for texts~~: credits from the Aultrum ID Allowance (D65). Aultrum's Twilio account serves every organisation (D69).
 
 
 - Discharge coordination (D60): how Pushbots should reach care agencies for a discharge (text, email, a shared request link like Supply's) and who sends the request (the hospital's discharge team, the council's brokerage, or the provider). Not built; founder to decide.
 - ~~Residents / Patients (D59): add preferred carer gender?~~ Yes (D64).
-- Persona: how watches notify (`spec/persona.md`).
+- ~~Persona: how watches notify~~: in Flowstate always, plus email and text chosen per organisation (D70).
 - Links: v1 link kinds; can links be forwarded (`spec/links.md`).
 - Account pinned under every list, or Flowstate list only (`spec/navigation.md`).
 
@@ -102,6 +102,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D69–D70: one Twilio account for all; links forwardable; `/roadmap` and `/honor` removed; alert channels per organisation and a mobile for alert texts |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D68: Qualifiers tab rebuilt as one quiet card — summary, shift dots, fix/check points with an action, Rapport row |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D66: Objects and Qualifiers — Qualifiers tab on every carer, Package and shift page; readiness and Rapport levels with icons. D67: Assist on Sonnet 5.6, routines on Haiku 5.5, with caching |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D64: preferred carer gender; D65: Pushbot texts and Assist spend Allowance credits with daily limits, Account → Credits |

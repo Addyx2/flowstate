@@ -33,4 +33,4 @@ is where every published link is created, seen, paused and revoked.
 ## Open questions
 
 1. Which link kinds are in v1 beyond shift request, carer invite and praise?
-2. Can a link be forwarded (e.g. an agency passing a shift request to a colleague), or is it tied to one recipient?
+2. ~~Can a link be forwarded?~~ Yes (D69): a link works for whoever holds it, within its expiry and limits.

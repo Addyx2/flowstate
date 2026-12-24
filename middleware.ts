@@ -4,7 +4,7 @@ import { SESSION_COOKIE } from "./lib/constants";
 
 // Signed-out visitors to the app go to sign-in. The real check (session
 // signature, version, role) happens on the server in lib/auth.ts.
-const PROTECTED_PREFIXES = ["/watchboard", "/workforce", "/shifts", "/supply", "/office", "/persona", "/elements", "/account", "/roadmap"];
+const PROTECTED_PREFIXES = ["/watchboard", "/workforce", "/shifts", "/supply", "/office", "/persona", "/elements", "/account"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -38,6 +38,5 @@ export const config = {
     "/persona/:path*",
     "/elements/:path*",
     "/account/:path*",
-    "/roadmap/:path*",
   ],
 };

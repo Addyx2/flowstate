@@ -810,3 +810,23 @@ turned on, which keeps the database awake.
     "Clear:" line; the level key folded away.
 - The tab's count is the number of points to fix or check.
 
+### D69 — One Twilio account for every organisation; links can be forwarded; Roadmap and Honor removed (24 Dec 2026)
+- As the founder chose: **every organisation texts through Aultrum's Twilio
+  account**. Each organisation has its own Pushbot number and pays for texts
+  in credits (D65); no organisation brings its own Twilio account.
+- **Links can be forwarded.** A link works for whoever holds it, within its
+  expiry and limits (an agency can pass a shift request to a colleague). A
+  link that acts for one person (a praise link per family member) still names
+  that person, and the record says the link was used, not who opened it.
+- **`/roadmap` and `/honor` are removed.** Honor already folded into Peak (D44).
+
+### D70 — Alerts reach people in Flowstate, by email and by text, chosen per organisation (24 Dec 2026)
+- As the founder chose ("based on the agency, from emails to notifications"):
+  when an Associate watch comes true it **always** shows in Flowstate (the
+  Watchboard banner and Persona → Associate). Each organisation chooses on
+  Account → Organisation whether it is **also emailed** (on by default) and
+  **also texted** (off by default).
+- Texts go from the organisation's Pushbot number, spend credits, and reach
+  only people who added their own mobile in Persona → Associate.
+- Watch text says Rapport as a level ("now steady"), not a number (D66).
+
