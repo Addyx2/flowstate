@@ -102,6 +102,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D68: Qualifiers tab rebuilt as one quiet card — summary, shift dots, fix/check points with an action, Rapport row |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D66: Objects and Qualifiers — Qualifiers tab on every carer, Package and shift page; readiness and Rapport levels with icons. D67: Assist on Sonnet 5.6, routines on Haiku 5.5, with caching |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D64: preferred carer gender; D65: Pushbot texts and Assist spend Allowance credits with daily limits, Account → Credits |
 | 6 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D63: readiness shown as green / orange / red lights with icons, no score |

@@ -794,3 +794,19 @@ turned on, which keeps the database awake.
 - Stays on Anthropic directly. A gateway (such as Vercel AI Gateway) may be
   added later for failover and spend tracking; it doesn't change the model.
 
+### D68 — The Qualifiers tab is a quiet commentary card (24 Dec 2026)
+- As the founder chose: Qualifiers are intuitive commentary, not the main
+  feature. Refines D66's tab into **one minimal card**, ordered by what to do,
+  not by Layer:
+  - a one-line summary with a light ("1 to fix, 2 to check", "All clear for
+    the next two weeks");
+  - coming shifts as a strip of coloured dots (hover for the reason, click to
+    open the shift);
+  - only the points to **fix** (red, blocks a booking) or **check** (orange),
+    each with the Layer as a small tag and one link to act ("Record check",
+    "See the team", "Open shift"); the same reasons for the same carer are
+    grouped;
+  - Rapport as a row of levels; Layers with nothing to say in one muted
+    "Clear:" line; the level key folded away.
+- The tab's count is the number of points to fix or check.
+
