@@ -14,14 +14,11 @@ import {
   Page,
   PageHeader,
 } from "@/components/ui";
-import {
-  RAPPORT_STEP,
-  schedulerConfigured,
-  WATCH_TYPES,
-} from "@/lib/associate";
+import { schedulerConfigured, WATCH_TYPES } from "@/lib/associate";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago, fullName } from "@/lib/format";
+import { hideObjectIds } from "@/lib/object-kinds";
 import {
   CADENCE_LABELS,
   describeSchedule,
@@ -29,6 +26,7 @@ import {
   type Cadence,
 } from "@/lib/schedule";
 
+import { ScheduleFields, WatchFields } from "./fields";
 import {
   addRule,
   addWatch,
@@ -42,7 +40,7 @@ import {
   setRoutineEnabled,
 } from "./actions";
 
-export const metadata = { title: "Associate" };
+export const metadata = { title: "Routines and watches" };
 export const dynamic = "force-dynamic";
 
 const at = new Intl.DateTimeFormat("en-GB", {
@@ -94,16 +92,15 @@ export default async function AssociatePage() {
   return (
     <Page>
       <PageHeader
-        eyebrow="PERSONA // ASSOCIATE"
-        title="Associate"
-        intro="Standing work for Assist, saved to your account: routines it runs on a schedule, rules it follows for you, and things to watch for. Routines only look; any change still waits for you in Assist."
+        eyebrow="PERSONA // ROUTINES AND WATCHES"
+        title="Routines and watches"
+        intro="What Associate does for you without being asked. It only looks and tells you; any change still waits for you to confirm."
       />
 
       {!scheduled ? (
         <p className="mb-6 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[14px] text-warn">
-          Routines and watches don&apos;t run on a schedule yet:
-          Flowstate&apos;s scheduler needs setting up (a{" "}
-          <code>CRON_SECRET</code>). You can still run a routine now.
+          Automatic running isn&apos;t switched on yet, so routines and watches
+          won&apos;t start by themselves. You can still press Run now.
         </p>
       ) : null}
 
@@ -161,12 +158,8 @@ export default async function AssociatePage() {
             Routines
           </h2>
           <p className="mb-4 mt-1 text-[14px] text-muted">
-            Assist runs these for you on a schedule and saves each run as one of
-            your chats
-            {process.env.RESEND_API_KEY
-              ? ", and emails it to you if you like"
-              : ""}
-            .
+            Associate runs these on a schedule and keeps each result as a chat
+            {process.env.RESEND_API_KEY ? ", by email too if you like" : ""}.
           </p>
           <div className="space-y-3">
             {routines.length === 0 ? (
@@ -206,7 +199,7 @@ export default async function AssociatePage() {
                   )}
                 </div>
                 <p className="mt-3 whitespace-pre-wrap text-[14px] text-ink/85">
-                  {r.prompt}
+                  {hideObjectIds(r.prompt)}
                 </p>
                 {r.lastStatus === "FAILED" && r.lastError ? (
                   <p className="mt-2 text-[13px] text-bad">{r.lastError}</p>
@@ -222,7 +215,7 @@ export default async function AssociatePage() {
                   </ActionForm>
                   {r.lastChatId ? (
                     <Link
-                      href={`/persona/assist/c/${r.lastChatId}`}
+                      href={`/persona/c/${r.lastChatId}`}
                       className={cn(linkClass, "text-[13px]")}
                     >
                       Last result
@@ -259,7 +252,7 @@ export default async function AssociatePage() {
                     className={inputClass}
                   />
                 </Field>
-                <Field label="What should Assist do?">
+                <Field label="What should Associate do?">
                   <textarea
                     name="prompt"
                     required
@@ -269,43 +262,10 @@ export default async function AssociatePage() {
                     className={inputClass}
                   />
                 </Field>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <Field label="When">
-                    <select
-                      name="cadence"
-                      defaultValue="WEEKDAYS"
-                      className={inputClass}
-                    >
-                      {Object.entries(CADENCE_LABELS).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Day (weekly)">
-                    <select
-                      name="weekday"
-                      defaultValue="1"
-                      className={inputClass}
-                    >
-                      {WEEKDAY_NAMES.map((d, i) => (
-                        <option key={d} value={i}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Time (UK)">
-                    <input
-                      name="time"
-                      type="time"
-                      required
-                      defaultValue="07:30"
-                      className={inputClass}
-                    />
-                  </Field>
-                </div>
+                <ScheduleFields
+                  cadences={CADENCE_LABELS}
+                  weekdays={[...WEEKDAY_NAMES]}
+                />
                 <label className="flex items-center gap-2 text-[14px] text-ink">
                   <input type="checkbox" name="emailResult" defaultChecked />{" "}
                   Email me each result
@@ -317,14 +277,71 @@ export default async function AssociatePage() {
 
         <section aria-labelledby="directives" className="min-w-0">
           <h2 id="directives" className="font-serif text-[22px] text-ink">
-            Directives
+            Watches and rules
           </h2>
           <p className="mb-4 mt-1 text-[14px] text-muted">
-            Yours alone. Rules shape how Assist works for you; they can only
-            narrow what it does. Watches tell you when something becomes true.
+            Watches tell you when something happens. Rules shape how Associate
+            works for you; they can only narrow what it does.
           </p>
 
           <Card className="mb-4 p-5">
+            <Label>Watches</Label>
+            {watching.length ? (
+              <ul className="mb-3 divide-y divide-line">
+                {watching.map((w) => (
+                  <li
+                    key={w.id}
+                    className="flex items-start justify-between gap-3 py-2"
+                  >
+                    <span className="text-[14px] text-ink">{w.text}</span>
+                    <form action={deleteDirective}>
+                      <input type="hidden" name="id" value={w.id} />
+                      <button className={quiet}>Remove</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mb-3 text-[14px] text-muted">No watches yet.</p>
+            )}
+            <p className="mb-3 text-[13px] text-muted">
+              When one comes true you'll see it here and on the Watchboard
+              {me.agency.notifyEmail ? ", by email" : ""}
+              {me.agency.notifyText
+                ? me.phone
+                  ? ", and by text"
+                  : ". Add a mobile to get texts too"
+                : ""}
+              .
+            </p>
+            {me.agency.notifyText ? (
+              <Details
+                summary={
+                  me.phone ? "Your mobile for alerts" : "Add your mobile"
+                }
+              >
+                <ActionForm action={setMyPhone} submit="Save">
+                  <input
+                    name="phone"
+                    type="tel"
+                    defaultValue={me.phone ?? ""}
+                    placeholder="07…"
+                    className={inputClass}
+                  />
+                </ActionForm>
+              </Details>
+            ) : null}
+            <Details summary="New watch">
+              <ActionForm action={addWatch} submit="Start watching">
+                <WatchFields
+                  types={WATCH_TYPES}
+                  carers={carers.map((c) => ({ id: c.id, name: fullName(c) }))}
+                  packages={packages}
+                />
+              </ActionForm>
+            </Details>
+          </Card>
+          <Card className="p-5">
             <Label>Rules</Label>
             {rules.length ? (
               <ul className="mb-3 divide-y divide-line">
@@ -354,129 +371,6 @@ export default async function AssociatePage() {
                 />
               </Field>
             </ActionForm>
-          </Card>
-
-          <Card className="p-5">
-            <Label>Watches</Label>
-            {watching.length ? (
-              <ul className="mb-3 divide-y divide-line">
-                {watching.map((w) => (
-                  <li
-                    key={w.id}
-                    className="flex items-start justify-between gap-3 py-2"
-                  >
-                    <span className="text-[14px] text-ink">{w.text}</span>
-                    <form action={deleteDirective}>
-                      <input type="hidden" name="id" value={w.id} />
-                      <button className={quiet}>Remove</button>
-                    </form>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mb-3 text-[14px] text-muted">
-                Nothing watched yet.
-              </p>
-            )}
-            <p className="mb-3 text-[12px] text-faint">
-              When one comes true you'll see it here and on the Watchboard
-              {me.agency.notifyEmail ? ", by email" : ""}
-              {me.agency.notifyText
-                ? me.phone
-                  ? ", and by text"
-                  : ". Add a mobile to get texts too"
-                : ""}
-              .
-            </p>
-            {me.agency.notifyText ? (
-              <Details
-                summary={
-                  me.phone ? "Your mobile for alerts" : "Add your mobile"
-                }
-              >
-                <ActionForm action={setMyPhone} submit="Save">
-                  <input
-                    name="phone"
-                    type="tel"
-                    defaultValue={me.phone ?? ""}
-                    placeholder="07…"
-                    className={inputClass}
-                  />
-                </ActionForm>
-              </Details>
-            ) : null}
-            <Details summary="Let me know when…">
-              <ActionForm action={addWatch} submit="Start watching">
-                <Field label="Watch for">
-                  <select
-                    name="watchType"
-                    defaultValue="RAPPORT_UP"
-                    className={inputClass}
-                  >
-                    {Object.entries(WATCH_TYPES).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v.label}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Carer (rapport; checks: or anyone)">
-                    <select
-                      name="carerId"
-                      defaultValue=""
-                      className={inputClass}
-                    >
-                      <option value="">Anyone</option>
-                      {carers.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {fullName(c)}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Package (rapport; open shifts: or any)">
-                    <select
-                      name="packageId"
-                      defaultValue=""
-                      className={inputClass}
-                    >
-                      <option value="">Any</option>
-                      {packages.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Hours before the start (open shifts)">
-                    <input
-                      name="hours"
-                      type="number"
-                      min={1}
-                      max={168}
-                      defaultValue={24}
-                      className={inputClass}
-                    />
-                  </Field>
-                  <Field label="Days before expiry (checks)">
-                    <input
-                      name="days"
-                      type="number"
-                      min={1}
-                      max={120}
-                      defaultValue={30}
-                      className={inputClass}
-                    />
-                  </Field>
-                </div>
-                <p className="text-[12px] text-faint">
-                  Rapport is between a carer and a Package. A watch fires when
-                  it moves {RAPPORT_STEP} points from where it is now. Every
-                  watch fires once; you can watch again.
-                </p>
-              </ActionForm>
-            </Details>
           </Card>
         </section>
       </div>

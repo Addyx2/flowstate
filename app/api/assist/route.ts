@@ -21,6 +21,9 @@ const body = z.object({
  * (a new one without an id). The server holds the history (D33). Changes come
  * back as proposals to confirm. Returns { chat }.
  */
+/** The cause goes to the server log; the person just needs to know it isn't them. */
+const NOT_ON = "This isn't switched on yet. Ask whoever set up Flowstate for you. Your message is still in the box.";
+
 export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user || !isOfficeRole(user.role)) return Response.json({ error: "Sign in again" }, { status: 401 });
@@ -32,14 +35,20 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof CreditsRefused) return Response.json({ error: error.message }, { status: error.reason === "limit" ? 429 : 402 });
     if (error instanceof ChatNotFound) return Response.json({ error: "That chat was deleted. Start a new one." }, { status: 404 });
-    if (error instanceof Anthropic.AuthenticationError) return Response.json({ error: "Assist isn't set up yet: the Anthropic API key is missing or wrong." }, { status: 503 });
+    if (error instanceof Anthropic.AuthenticationError) {
+      console.error("assist: ANTHROPIC_API_KEY is wrong");
+      return Response.json({ error: NOT_ON }, { status: 503 });
+    }
     if (error instanceof Anthropic.RateLimitError) return Response.json({ error: "Assist is busy. Try again in a minute." }, { status: 429 });
     if (error instanceof Anthropic.APIError) {
       console.error("assist api error", error.status, error.message);
       return Response.json({ error: "Assist couldn't answer just now. Try again." }, { status: 502 });
     }
     // Raised before any request when no credential is configured.
-    if (error instanceof Anthropic.AnthropicError) return Response.json({ error: "Assist isn't set up yet: add ANTHROPIC_API_KEY to the deployment." }, { status: 503 });
+    if (error instanceof Anthropic.AnthropicError) {
+      console.error("assist: ANTHROPIC_API_KEY is not set");
+      return Response.json({ error: NOT_ON }, { status: 503 });
+    }
     console.error("assist failed", error);
     return Response.json({ error: "Assist couldn't answer just now. Try again." }, { status: 500 });
   }

@@ -44,6 +44,8 @@ export function useAssistChat({
   const [chat, setChat] = useState<ChatView | null>(initial);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The last message, if it couldn't be sent: goes back in the box. */
+  const [unsent, setUnsent] = useState<string | null>(null);
   const chatRef = useRef<ChatView | null>(initial);
   const busy = pending !== null;
 
@@ -58,6 +60,7 @@ export function useAssistChat({
       if (!message || chatRef.current === undefined || pending !== null) return;
       const wasNew = !chatRef.current;
       setPending(message);
+      setUnsent(null);
       setError(null);
       try {
         const res = await fetch("/api/assist", {
@@ -75,6 +78,7 @@ export function useAssistChat({
         rememberChat(json.chat.id);
         if (wasNew) onCreated?.(json.chat.id);
       } catch (e) {
+        setUnsent(message);
         setError(e instanceof Error ? e.message : "Assist couldn't answer");
       } finally {
         setPending(null);
@@ -123,6 +127,7 @@ export function useAssistChat({
 
   const reset = useCallback(() => {
     setError(null);
+    setUnsent(null);
     set(null);
     rememberChat(null);
   }, [set]);
@@ -132,5 +137,5 @@ export function useAssistChat({
     ? [...(chat?.turns ?? []), { role: "user", text: pending }]
     : (chat?.turns ?? []);
 
-  return { chat, turns, busy, error, send, decide, load, reset };
+  return { chat, turns, busy, error, unsent, send, decide, load, reset };
 }

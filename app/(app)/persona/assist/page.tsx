@@ -15,7 +15,7 @@ export default async function AssistPage() {
       <PageHeader
         eyebrow="PERSONA // RECENT ASSISTS"
         title="Recent Assists"
-        intro="Your chats with Assist, the helper that floats beside every page (⌘J). Carry one on here. Anything that changes a rota waits for you to confirm; only you can see your chats."
+        intro="Assist is the quick helper on every other page (⌘J). Start or carry on a chat with it here."
       />
       <Workspace chats={chats} initial={null} />
     </Page>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef } from "react";
+import { useState } from "react";
 
 import { ASSOCIATE_STARTERS, ChatThread } from "@/components/assist/ChatThread";
 import { AssociateComposer } from "@/components/assist/ObjectPicker";
@@ -10,142 +10,126 @@ import { useAssistChat } from "@/components/assist/useAssistChat";
 import { cn, ghostButtonClass } from "@/components/ui";
 import type { CareItem } from "@/lib/care-today";
 
-/** Persona's home (D71): ask Associate, Claude-style, above the day's care. */
+const SHOWN = 5;
+
+/** Persona's home: the ask box, then what needs you today. Asking turns it into the chat. */
 export function PersonaHome({
   greeting,
   items,
-  children,
-  after,
+  summary,
 }: {
   greeting: string;
   items: CareItem[];
-  children: React.ReactNode;
-  after: React.ReactNode;
+  summary: string;
 }) {
   const router = useRouter();
-  const top = useRef<HTMLDivElement>(null);
+  const [all, setAll] = useState(false);
   const chat = useAssistChat({
     mode: "ASSOCIATE",
     onCreated: (id) => router.push(`/persona/c/${id}`),
   });
   const ask = (text: string) => {
-    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0 });
     void chat.send(text);
   };
 
-  return (
-    <>
-      <div ref={top} className="mx-auto max-w-2xl pt-6 text-center">
-        <span
-          className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-white"
-          aria-hidden="true"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className={cn("h-5 w-5", chat.busy && "assist-spark")}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.6}
-          >
-            <path
-              d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-        <h1 className="font-serif text-[34px] leading-tight text-ink">
-          {greeting}
-        </h1>
-        <p className="mt-1 text-[17px] text-muted">How can I help you today?</p>
-      </div>
-
-      <div className="mx-auto mt-6 max-w-2xl">
-        {chat.turns.length ? (
-          <div className="mb-4 text-left">
-            <ChatThread
-              turns={chat.turns}
-              busy={chat.busy}
-              error={chat.error}
-              onDecide={chat.decide}
-              onStart={ask}
-            />
-          </div>
-        ) : null}
-        <AssociateComposer
-          onSend={ask}
+  if (chat.turns.length)
+    return (
+      <div className="mx-auto w-full max-w-3xl px-5 py-10">
+        <ChatThread
+          turns={chat.turns}
           busy={chat.busy}
-          placeholder="Ask Associate about anything you've picked, or plan today's care…"
-          large
+          error={chat.error}
+          onDecide={chat.decide}
+          onStart={ask}
+          who="Associate"
         />
-        <div className="mt-3 flex flex-wrap justify-center gap-2">
-          {ASSOCIATE_STARTERS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              disabled={chat.busy}
-              onClick={() => ask(s)}
-              className={cn(
-                ghostButtonClass,
-                "rounded-full py-1.5 text-[13px]",
-              )}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-center text-[11px] text-faint">
-          Associate proposes; you confirm every change. No care records. If
-          anyone is in danger, ring 999.
+      </div>
+    );
+
+  const shown = all ? items : items.slice(0, SHOWN);
+  return (
+    <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-8 lg:pt-14">
+      <h1 className="font-serif text-[30px] leading-tight text-ink sm:text-[34px]">
+        {greeting}
+      </h1>
+      <p className="mb-5 mt-1 text-[16px] text-muted">
+        How can I help you today?
+      </p>
+
+      <AssociateComposer onSend={ask} busy={chat.busy} unsent={chat.unsent} />
+      {chat.error ? (
+        <p role="alert" className="mt-2 text-[14px] text-bad">
+          {chat.error}
         </p>
+      ) : null}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {ASSOCIATE_STARTERS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => ask(s)}
+            className="rounded-full border border-line px-3 py-1.5 text-[13px] text-muted transition hover:border-faint hover:bg-card hover:text-ink"
+          >
+            {s}
+          </button>
+        ))}
       </div>
 
-      <section
-        aria-label="Care today"
-        className="mx-auto mt-12 max-w-3xl rounded-2xl border border-line bg-card p-5 sm:p-6"
-      >
-        {children}
+      <section aria-labelledby="needs-you" className="mt-10">
+        <h2 id="needs-you" className="font-serif text-[22px] text-ink">
+          {items.length ? "Needs you today" : "Nothing needs you right now"}
+        </h2>
+        <p className="mb-3 mt-0.5 text-[14px] text-muted">{summary}</p>
         {items.length ? (
-          <ul className="mt-4 divide-y divide-line border-t border-line">
-            {items.slice(0, 6).map((i) => (
-              <li key={i.key} className="flex items-start gap-3 py-3">
-                <span
-                  className={cn(
-                    "mt-1.5 h-2 w-2 shrink-0 rounded-full",
-                    i.tone === "bad" ? "bg-bad" : "bg-warn",
-                  )}
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 flex-1">
+          <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
+            {shown.map((i) => (
+              <li
+                key={i.key}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-5"
+              >
+                <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                   <Link
                     href={i.href}
-                    className="text-[14px] text-ink hover:underline"
+                    className="text-[15px] font-medium text-ink hover:underline"
                   >
                     {i.title}
                   </Link>
-                  <p className="text-[13px] text-muted">{i.detail}</p>
+                  <p className="text-[13px] text-muted">
+                    {i.tone === "bad" ? (
+                      <span className="font-medium text-bad">Urgent · </span>
+                    ) : null}
+                    {i.detail}
+                  </p>
                 </div>
                 <button
                   type="button"
-                  disabled={chat.busy}
                   onClick={() => ask(i.ask)}
-                  className="shrink-0 text-[13px] text-accent hover:underline disabled:opacity-50"
+                  aria-label={`${i.action}: ${i.title}`}
+                  className={cn(ghostButtonClass, "shrink-0 text-[13px]")}
                 >
-                  Ask Associate
+                  {i.action}
                 </button>
               </li>
             ))}
           </ul>
         ) : null}
-        {items.length > 6 ? (
-          <Link
-            href="/shifts/open"
-            className="mt-2 block text-[13px] text-muted hover:text-ink"
+        {items.length > SHOWN ? (
+          <button
+            type="button"
+            aria-expanded={all}
+            onClick={() => setAll(!all)}
+            className="mt-2 px-1 py-2 text-[14px] text-accent hover:underline"
           >
-            {items.length - 6} more →
-          </Link>
+            {all ? "Show fewer" : `Show ${items.length - SHOWN} more`}
+          </button>
         ) : null}
       </section>
-      {after}
-    </>
+
+      <p className="mt-8 text-[12px] text-muted">
+        Associate proposes; you confirm every change. It holds no care records.
+        If anyone is in danger, ring 999.
+      </p>
+    </div>
   );
 }

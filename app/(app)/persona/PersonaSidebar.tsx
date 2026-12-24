@@ -2,24 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { cn } from "@/components/ui";
 
 type Chat = { id: string; title: string; pinned: boolean };
-type RoundLink = {
-  id: string;
-  title: string;
-  kind: string;
-  href: string;
-  about: string | null;
-};
 
 const row = (active: boolean) =>
   cn(
-    "flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors",
+    "flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[14px] transition-colors",
     active
-      ? "bg-hover font-medium text-ink"
+      ? "bg-card font-medium text-ink shadow-sm"
       : "text-muted hover:bg-hover hover:text-ink",
   );
 
@@ -50,7 +43,7 @@ function Heading({
   open?: boolean;
 }) {
   const cls =
-    "flex w-full items-center gap-1 px-2.5 pb-1 pt-5 text-left text-[11px] font-medium text-faint";
+    "flex w-full items-center gap-1 px-2.5 pb-1 pt-6 text-left text-[13px] font-medium text-muted";
   if (!onClick) return <p className={cls}>{children}</p>;
   return (
     <button
@@ -101,7 +94,7 @@ function ChatLinks({
           >
             <span className="min-w-0 flex-1 truncate">{c.title}</span>
             {c.pinned ? (
-              <span className="text-[10px] text-faint">Pinned</span>
+              <span className="text-[12px] text-faint">Pinned</span>
             ) : null}
           </Link>
         );
@@ -110,7 +103,7 @@ function ChatLinks({
         <button
           type="button"
           onClick={() => setAll(!all)}
-          className="px-2.5 py-1 text-[12px] text-faint hover:text-ink"
+          className="block px-2.5 py-1.5 text-left text-[13px] text-muted hover:text-ink"
         >
           {all ? "Show less" : `Show ${chats.length - limit} more`}
         </button>
@@ -119,86 +112,61 @@ function ChatLinks({
   );
 }
 
-/** Persona's side panel: like Claude's sidebar, with Rounds where projects sit. */
+const PAGES = [
+  {
+    href: "/persona/rounds",
+    label: "Rounds",
+    d: "M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2",
+  },
+  {
+    href: "/persona/associate",
+    label: "Routines and watches",
+    d: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  },
+  { href: "/persona/pushbots", label: "Pushbots", d: "M4 5h16v11H8l-4 4z" },
+];
+
+/** Persona's side panel, laid out like Claude's; on phones, a bar whose menu holds the same links. */
 export function PersonaSidebar({
   associate,
   assist,
-  rounds,
 }: {
   associate: Chat[];
   assist: Chat[];
-  rounds: RoundLink[];
 }) {
   const pathname = usePathname();
   const [assistOpen, setAssistOpen] = useState(
     pathname.startsWith("/persona/assist"),
   );
+  const [menu, setMenu] = useState(false);
+  useEffect(() => setMenu(false), [pathname]);
   const is = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
+  const here =
+    PAGES.find((p) => is(p.href))?.label ??
+    (is("/persona/assist") ? "Assist chats" : "Associate");
 
-  return (
-    <nav
-      aria-label="Persona"
-      className="sticky top-0 hidden h-screen w-[260px] shrink-0 flex-col overflow-y-auto border-r border-line bg-subtle/60 px-2.5 py-5 lg:flex"
-    >
-      <p className="px-2.5 pb-3 font-serif text-[20px] text-ink">Persona</p>
+  const links = (
+    <>
       <Link
         href="/persona"
-        className="mb-2 flex items-center gap-2 rounded-lg border border-line bg-card px-2.5 py-2 text-[13px] font-medium text-ink shadow-sm hover:border-faint"
+        onClick={() => setMenu(false)}
+        className="mb-2 flex min-h-10 items-center gap-2.5 rounded-lg border border-line bg-card px-2.5 text-[14px] font-medium text-ink hover:border-faint"
       >
         <Glyph d="M12 5v14M5 12h14" />
-        New chat with Associate
+        New chat
       </Link>
-      <Link
-        href="/persona/rounds"
-        aria-current={is("/persona/rounds") ? "page" : undefined}
-        className={row(is("/persona/rounds"))}
-      >
-        <Glyph d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2" />
-        Rounds
-      </Link>
-      <Link
-        href="/persona/associate"
-        aria-current={is("/persona/associate") ? "page" : undefined}
-        className={row(is("/persona/associate"))}
-      >
-        <Glyph d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
-        Routines and watches
-      </Link>
-      <Link
-        href="/persona/pushbots"
-        aria-current={is("/persona/pushbots") ? "page" : undefined}
-        className={row(is("/persona/pushbots"))}
-      >
-        <Glyph d="M4 5h16v11H8l-4 4z" />
-        Pushbots
-      </Link>
-
-      <Heading>Rounds</Heading>
-      {rounds.length ? (
-        <>
-          {rounds.map((r) => (
-            <Link
-              key={r.id}
-              href={r.href}
-              title={r.title}
-              className={row(false)}
-            >
-              <span className="min-w-0 flex-1 truncate">{r.title}</span>
-            </Link>
-          ))}
-          <Link
-            href="/persona/rounds"
-            className="px-2.5 py-1 text-[12px] text-faint hover:text-ink"
-          >
-            All rounds
-          </Link>
-        </>
-      ) : (
-        <p className="px-2.5 py-1 text-[12px] text-faint">
-          What Associate does for you shows here.
-        </p>
-      )}
+      {PAGES.map((p) => (
+        <Link
+          key={p.href}
+          href={p.href}
+          aria-current={is(p.href) ? "page" : undefined}
+          className={row(is(p.href))}
+        >
+          <Glyph d={p.d} />
+          {p.label}
+        </Link>
+      ))}
 
       <Heading>Recents</Heading>
       {associate.length ? (
@@ -206,37 +174,81 @@ export function PersonaSidebar({
           chats={associate}
           base="/persona/c"
           pathname={pathname}
-          limit={8}
+          limit={12}
         />
       ) : (
-        <p className="px-2.5 py-1 text-[12px] text-faint">No chats yet.</p>
+        <p className="px-2.5 py-1 text-[13px] text-muted">
+          Your chats with Associate appear here.
+        </p>
       )}
 
       <Heading onClick={() => setAssistOpen(!assistOpen)} open={assistOpen}>
-        Recent Assists{assist.length ? ` · ${assist.length}` : ""}
+        Recent Assists
       </Heading>
       {assistOpen ? (
         <>
-          {assist.length ? (
-            <ChatLinks
-              chats={assist}
-              base="/persona/assist/c"
-              pathname={pathname}
-              limit={8}
-            />
-          ) : (
-            <p className="px-2.5 py-1 text-[12px] text-faint">
-              Chats from the Assist button show here.
-            </p>
-          )}
+          <ChatLinks
+            chats={assist}
+            base="/persona/assist/c"
+            pathname={pathname}
+            limit={8}
+          />
           <Link
             href="/persona/assist"
-            className="px-2.5 py-1 text-[12px] text-faint hover:text-ink"
+            className="block px-2.5 py-1.5 text-[13px] text-muted hover:text-ink"
           >
-            All Assists
+            {assist.length ? "All Assists" : "None yet. What is Assist?"}
           </Link>
         </>
       ) : null}
-    </nav>
+    </>
+  );
+
+  return (
+    <>
+      <nav
+        aria-label="Persona"
+        className="sticky top-0 hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-line bg-subtle/60 px-2.5 py-5 lg:block"
+      >
+        <Link
+          href="/persona"
+          className="block px-2.5 pb-3 font-serif text-[20px] text-ink"
+        >
+          Persona
+        </Link>
+        {links}
+      </nav>
+      <nav
+        aria-label="Persona"
+        className="relative border-b border-line bg-subtle/60 lg:hidden"
+      >
+        <button
+          type="button"
+          aria-expanded={menu}
+          onClick={() => setMenu(!menu)}
+          className="flex min-h-11 w-full items-center justify-between px-5 text-left text-[14px]"
+        >
+          <span>
+            <span className="text-muted">Persona · </span>
+            <span className="font-medium text-ink">{here}</span>
+          </span>
+          <svg
+            viewBox="0 0 24 24"
+            className={cn("h-4 w-4 transition-transform", menu && "rotate-180")}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        {menu ? (
+          <div className="absolute inset-x-0 top-full z-30 max-h-[70dvh] overflow-y-auto border-b border-line bg-canvas px-3 py-3 shadow-xl">
+            {links}
+          </div>
+        ) : null}
+      </nav>
+    </>
   );
 }

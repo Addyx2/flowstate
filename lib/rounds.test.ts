@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import { prisma } from "@/lib/db";
 
 import { evaluateWatch } from "./associate";
-import { hideObjectIds, objectsSuffix } from "./object-kinds";
+import { hideObjectIds, objectsSuffix, splitObjects } from "./object-kinds";
 import { listObjects } from "./objects";
 import {
   comingUp,
@@ -141,3 +141,18 @@ test(
     }
   },
 );
+
+test("an unsent message goes back in the ask box with what it was about", () => {
+  const objects = [
+    { kind: "shift" as const, id: "s1", label: "Mr D., Thu 18:00 · evening" },
+    { kind: "carer" as const, id: "c1", label: "Mark Ellis" },
+  ];
+  assert.deepEqual(
+    splitObjects("Find cover\nplease" + objectsSuffix(objects)),
+    { text: "Find cover\nplease", objects },
+  );
+  assert.deepEqual(splitObjects("Hi\n\nAbout: tomorrow"), {
+    text: "Hi\n\nAbout: tomorrow",
+    objects: [],
+  });
+});

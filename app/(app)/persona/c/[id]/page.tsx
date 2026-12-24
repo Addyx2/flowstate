@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { linkClass, Page, PageHeader } from "@/components/ui";
-import { chatView, listChats } from "@/lib/assist-chats";
+import { chatView } from "@/lib/assist-chats";
 import { requireOffice } from "@/lib/auth";
 
 import { Workspace } from "../../assist/Workspace";
@@ -27,24 +25,8 @@ export default async function AssociateChatPage({
 }) {
   const user = await requireOffice();
   const { id } = await params;
-  const [view, chats] = await Promise.all([
-    chatView(user, id),
-    listChats(user, new Date(), { mode: "ASSOCIATE" }),
-  ]);
+  const view = await chatView(user, id);
   if (!view) notFound();
   if (view.mode !== "ASSOCIATE") redirect(`/persona/assist/c/${view.id}`);
-  return (
-    <Page>
-      <PageHeader
-        eyebrow="PERSONA // ASSOCIATE"
-        title="Associate"
-        actions={
-          <Link href="/persona" className={linkClass}>
-            Today&apos;s care →
-          </Link>
-        }
-      />
-      <Workspace key={view.id} chats={chats} initial={view} mode="ASSOCIATE" />
-    </Page>
-  );
+  return <Workspace key={view.id} initial={view} mode="ASSOCIATE" />;
 }

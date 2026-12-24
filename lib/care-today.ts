@@ -23,7 +23,9 @@ export interface CareItem {
   title: string;
   detail: string;
   href: string;
-  /** What to ask Associate about this item. */
+  /** What the button says: the next step, in two or three words. */
+  action: string;
+  /** What that button asks Associate. */
   ask: string;
 }
 
@@ -116,37 +118,41 @@ export async function careToday(agencyId: string, now = new Date()) {
     ...missed.map((s) => ({
       key: `missed-${s.id}`,
       tone: "bad" as const,
-      title: `Not checked in · ${s.package.name}`,
+      title: `${s.package.name} · not checked in`,
       detail: `${fmtRange(s.startAt, s.endAt)} · ${s.carer ? fullName(s.carer) : "no carer"}`,
       href: `/shifts/${s.id}`,
+      action: "Chase it",
       ask: `The ${fmtRange(s.startAt, s.endAt)} visit for ${s.package.name} (shiftId ${s.id}) isn't checked in. What should I do, and should I open an attendance case?`,
     })),
     ...late.map((s) => ({
       key: `late-${s.id}`,
       tone: "warn" as const,
-      title: `${Math.round((s.checkInAt!.getTime() - s.startAt.getTime()) / 60_000)} min late · ${s.package.name}`,
+      title: `${s.package.name} · ${Math.round((s.checkInAt!.getTime() - s.startAt.getTime()) / 60_000)} min late`,
       detail: `${fmtRange(s.startAt, s.endAt)} · ${s.carer ? fullName(s.carer) : ""}`,
       href: `/shifts/${s.id}`,
+      action: "Look into it",
       ask: `${s.carer ? fullName(s.carer) : "The carer"} was late to ${s.package.name} today. Is there a pattern, and what would help?`,
     })),
-    // The same Package at the same time is one row ("3 open shifts").
-    ...[
-      ...groupBy(
-        open,
-        (s) => `${s.packageId}:${fmtRange(s.startAt, s.endAt)}`,
-      ).values(),
-    ].map((group) => {
-      const s = group[0];
+    // A Package's open shifts are one row, soonest first.
+    ...[...groupBy(open, (s) => s.packageId).values()].map((group) => {
+      const s = group[0]!;
       const n = group.length;
+      const times = [
+        ...groupBy(group, (g) => fmtRange(g.startAt, g.endAt)),
+      ].map(([t, same]) => (same.length > 1 ? `${t} (${same.length})` : t));
+      const what = n > 1 ? `${n} open shifts` : "open shift";
       return {
         key: `open-${s.id}`,
         tone: (s.startAt.getTime() - now.getTime() < DAY ? "bad" : "warn") as
           | "bad"
           | "warn",
-        title: `${n > 1 ? `${n} open shifts` : "Open shift"} · ${s.package.name}`,
-        detail: fmtRange(s.startAt, s.endAt),
+        title: `${s.package.name} · ${what}`,
+        detail:
+          times.slice(0, 2).join(", ") +
+          (times.length > 2 ? ` and ${times.length - 2} more` : ""),
         href: n > 1 ? "/shifts/open" : `/shifts/${s.id}`,
-        ask: `Find cover for the ${n > 1 ? `${n} open shifts` : "open shift"} at ${s.package.name}, ${fmtRange(s.startAt, s.endAt)}.`,
+        action: "Find cover",
+        ask: `Find cover for the ${what} at ${s.package.name}: ${times.join(", ")}.`,
       };
     }),
     ...cases.map((c) => ({
@@ -155,6 +161,7 @@ export async function careToday(agencyId: string, now = new Date()) {
       title: `${caseRef(c.number)} · ${c.title}`,
       detail: `${CATEGORY[c.category].label} case · ${STAGE[c.stage].label.toLowerCase()}${c.package ? ` · ${c.package.name}` : ""}`,
       href: `/cases/${c.id}`,
+      action: "Next step",
       ask: `What should I do next on case ${caseRef(c.number)} (caseId ${c.id})?`,
     })),
     ...blocks.slice(0, 5).map((f) => ({
@@ -163,15 +170,17 @@ export async function careToday(agencyId: string, now = new Date()) {
       title: f.subject,
       detail: f.reason,
       href: f.href,
+      action: "What it affects",
       ask: `${f.subject}: ${f.reason}. Which shifts does this affect, and what should I do?`,
     })),
     // Visits beyond what's commissioned this week, with no payer to cover them (D75).
     ...unfunded.map((u) => ({
       key: `unfunded-${u.id}`,
       tone: "warn" as const,
-      title: `Beyond commissioned hours · ${u.name}`,
+      title: `${u.name} · beyond commissioned hours`,
       detail: `${u.visits} visit${u.visits === 1 ? "" : "s"} this week no payer covers`,
       href: `/packages/${u.id}`,
+      action: "See options",
       ask: `${u.name} (packageId ${u.id}) has ${u.visits} visit${u.visits === 1 ? "" : "s"} this week beyond the hours commissioned, with no payer to cover them. What are my options?`,
     })),
   ];

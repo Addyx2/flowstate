@@ -130,8 +130,8 @@ export default async function PushbotsPage() {
     <Page>
       <PageHeader
         eyebrow="PERSONA // PUSHBOTS"
-        title={bot.name}
-        intro="Fills open shifts by text. It offers a shift to the best-placed carers a few at a time; the first to reply YES is booked, under the same rules as booking by hand, and everyone else is told it's gone."
+        title="Pushbots"
+        intro="Fill open shifts by text. The best-placed carers are asked a few at a time, and the first to reply YES is booked."
       />
 
       {!live ? (
@@ -139,7 +139,7 @@ export default async function PushbotsPage() {
           {!bot.enabled
             ? `${bot.name} is switched off: nothing is texted.`
             : !smsConfigured()
-              ? "Texting isn't set up yet, so nothing is actually sent: each text is recorded below as it would have gone out. Flowstate needs its Twilio account."
+              ? "Texting isn't switched on yet, so nothing is sent. Each text is recorded below as it would have gone out."
               : `${bot.name} has no number yet. An admin adds it in Settings below.`}
         </p>
       ) : null}

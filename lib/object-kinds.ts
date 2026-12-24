@@ -44,5 +44,30 @@ export const objectsSuffix = (objects: ObjectRef[]) =>
   objects.length
     ? `\n\nAbout: ${objects.map((o) => `${o.label} [${o.kind}:${o.id}]`).join(" · ")}`
     : "";
+/** Undoes objectsSuffix, to put an unsent message back in the ask box. */
+export function splitObjects(message: string): {
+  text: string;
+  objects: ObjectRef[];
+} {
+  const i = message.lastIndexOf("\n\nAbout: ");
+  const objects =
+    i < 0
+      ? []
+      : message
+          .slice(i + "\n\nAbout: ".length)
+          .split(/(?<=\]) · /)
+          .flatMap((part) => {
+            const m = part.match(
+              /^([\s\S]*) \[(shift|case|carer|package|rota|request):([^\]]+)\]$/,
+            );
+            return m
+              ? [{ kind: m[2] as ObjectKind, id: m[3]!, label: m[1]! }]
+              : [];
+          });
+  return objects.length
+    ? { text: message.slice(0, i), objects }
+    : { text: message, objects: [] };
+}
+
 export const hideObjectIds = (text: string) =>
   text.replace(/ \[(?:shift|case|carer|package|rota|request):[^\]]+\]/g, "");

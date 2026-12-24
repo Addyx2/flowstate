@@ -1,4 +1,5 @@
 // Demo data: a fictional home-care agency. Names, places and people are made up.
+import { nextRun } from "../lib/schedule";
 import { PrismaClient, type SignalKind } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -1020,7 +1021,7 @@ async function main() {
         "Check today's visits are all covered and checked in on time. List anything open or late, most urgent first.",
       cadence: "WEEKDAYS",
       time: "07:30",
-      nextRunAt: new Date(day(1).getTime() + 7.5 * 3_600_000),
+      nextRunAt: nextRun("WEEKDAYS", null, "07:30", new Date()),
     },
   });
   await prisma.routine.create({
@@ -1032,7 +1033,7 @@ async function main() {
       cadence: "WEEKLY",
       weekday: 5,
       time: "16:00",
-      nextRunAt: new Date(day(2).getTime() + 16 * 3_600_000),
+      nextRunAt: nextRun("WEEKLY", 5, "16:00", new Date()),
       objectKind: "package",
       objectId: packages[3]!.id,
       objectLabel: packages[3]!.name,

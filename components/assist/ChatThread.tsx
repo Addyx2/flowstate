@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { buttonClass, cn, ghostButtonClass } from "@/components/ui";
 
 import { hideObjectIds } from "@/lib/object-kinds";
@@ -17,7 +19,6 @@ export const ASSOCIATE_STARTERS = [
   "Plan today's care with me",
   "Is tomorrow fully covered?",
   "Who's at risk of a late visit?",
-  "What's blocking carers this week?",
 ];
 
 /** The conversation, with proposed changes to confirm or decline. Used by the Assist page and panel. */
@@ -29,6 +30,7 @@ export function ChatThread({
   onStart,
   starters = STARTERS,
   compact = false,
+  who = "Assist",
 }: {
   turns: Turn[];
   busy: boolean;
@@ -37,6 +39,8 @@ export function ChatThread({
   onStart: (text: string) => void;
   starters?: string[];
   compact?: boolean;
+  /** Who is answering, named while it works. */
+  who?: "Assist" | "Associate";
 }) {
   return (
     <div className="space-y-4">
@@ -64,7 +68,12 @@ export function ChatThread({
               : "max-w-[95%] px-1",
           )}
         >
-          <p className="whitespace-pre-wrap text-sm leading-relaxed">
+          <p
+            className={cn(
+              "whitespace-pre-wrap leading-relaxed",
+              compact ? "text-sm" : "text-[15px]",
+            )}
+          >
             {hideObjectIds(t.text)}
           </p>
           {t.proposals?.map((p) => (
@@ -111,14 +120,18 @@ export function ChatThread({
           ))}
         </div>
       ))}
-      {busy ? <Working /> : null}
-      {error ? <p className="text-sm text-bad">{error}</p> : null}
+      {busy ? <Working who={who} /> : null}
+      {error ? (
+        <p role="alert" className="text-sm text-bad">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-/** Shown while Assist works on a prompt: a turning spark and three bouncing dots. */
-function Working() {
+/** Shown while Assist or Associate works on a prompt: a turning spark and three bouncing dots. */
+function Working({ who }: { who: string }) {
   return (
     <div
       role="status"
@@ -137,7 +150,7 @@ function Working() {
           strokeLinejoin="round"
         />
       </svg>
-      <span>Assist is working on it</span>
+      <span>{who} is working on it</span>
       <span className="flex gap-1" aria-hidden="true">
         <span className="assist-dot h-1.5 w-1.5 rounded-full bg-accent" />
         <span className="assist-dot h-1.5 w-1.5 rounded-full bg-accent" />
@@ -147,56 +160,56 @@ function Working() {
   );
 }
 
-/** The message box. Enter sends; Shift+Enter adds a line. */
+/** Assist's message box. Enter sends; Shift+Enter adds a line. */
 export function Composer({
   onSend,
   busy,
   inputRef,
   placeholder = "Ask Assist, or tell it what to do…",
-  large = false,
+  unsent = null,
 }: {
   onSend: (text: string) => void;
   busy: boolean;
   inputRef?: React.Ref<HTMLTextAreaElement>;
   placeholder?: string;
-  large?: boolean;
+  /** A message that couldn't be sent, put back so it isn't lost. */
+  unsent?: string | null;
 }) {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    if (unsent) setText((now) => now || unsent);
+  }, [unsent]);
   return (
     <form
-      className={large ? "relative" : "flex items-end gap-2"}
+      className="flex items-end gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        const box = e.currentTarget.elements.namedItem(
-          "message",
-        ) as HTMLTextAreaElement;
-        if (!box.value.trim() || busy) return;
-        onSend(box.value);
-        box.value = "";
+        if (!text.trim() || busy) return;
+        onSend(text);
+        setText("");
       }}
     >
       <textarea
         ref={inputRef}
         name="message"
-        rows={large ? 3 : 1}
+        rows={1}
         maxLength={4000}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
         placeholder={placeholder}
+        aria-label="Message Assist"
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             e.currentTarget.form?.requestSubmit();
           }
         }}
-        className={cn(
-          "max-h-40 w-full resize-none border border-line bg-field text-ink outline-none placeholder:text-faint focus:border-faint",
-          large
-            ? "min-h-[96px] rounded-2xl px-4 py-3 text-[15px]"
-            : "min-h-[40px] rounded-lg px-3 py-2 text-sm",
-        )}
+        className="max-h-40 min-h-[40px] w-full resize-none rounded-lg border border-line bg-field px-3 py-2 text-sm text-ink outline-none [field-sizing:content] placeholder:text-faint focus:border-faint"
       />
       <button
         type="submit"
-        disabled={busy}
-        className={cn(buttonClass, large && "absolute bottom-3 right-3")}
+        disabled={busy || !text.trim()}
+        className={buttonClass}
       >
         Send
       </button>

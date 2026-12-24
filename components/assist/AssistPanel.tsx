@@ -110,6 +110,8 @@ export function AssistPanel({ firstName }: { firstName: string }) {
   if (onAssistPage) return null;
 
   if (!open) {
+    // Persona has its own way to ask, so the button would only cover the page (⌘J still works).
+    if (pathname.startsWith("/persona")) return null;
     return (
       <button
         type="button"
@@ -241,6 +243,7 @@ export function AssistPanel({ firstName }: { firstName: string }) {
           onDecide={chat.decide}
           onStart={chat.send}
           starters={associate ? ASSOCIATE_STARTERS : undefined}
+          who={associate ? "Associate" : "Assist"}
           compact
         />
       </div>
@@ -252,10 +255,16 @@ export function AssistPanel({ firstName }: { firstName: string }) {
             busy={chat.busy}
             inputRef={inputRef}
             placeholder="Ask Associate to plan or chase today's care…"
-            compact
+            up
+            unsent={chat.unsent}
           />
         ) : (
-          <Composer onSend={chat.send} busy={chat.busy} inputRef={inputRef} />
+          <Composer
+            onSend={chat.send}
+            busy={chat.busy}
+            unsent={chat.unsent}
+            inputRef={inputRef}
+          />
         )}
         <p className="mt-1.5 text-[11px] text-faint">
           If anyone is in danger, ring 999. {associate ? "Associate" : "Assist"}{" "}

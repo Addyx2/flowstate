@@ -32,7 +32,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Import | `/account/import`, `lib/import.ts`, `lib/import-run.ts` | **Done** (D24) — carers, Packages, visits from CSV; preview first; care columns stripped |
 | Associate | `/persona` (home: ask + Care today, D71), `/persona/c/[id]`, `lib/care-today.ts`, Routines and watches at `/persona/associate`, `lib/associate.ts`, `lib/schedule.ts`, `app/api/cron/associate` | **Done** (D34) — routines, rules and watches; needs `CRON_SECRET` + the GitHub workflow's secrets to run on schedule |
 | Cases | `/cases`, `lib/cases.ts`, `lib/case-kinds.ts` | **Done** (D72) — report, steps, timeline, four stages, owner and severity; Associate reads and proposes changes; demo cases seeded |
-| Rounds | `/persona/rounds`, `lib/rounds.ts`, `lib/objects.ts`, `components/assist/ObjectPicker.tsx` | **Done** (D73, D74) — history of what Associate did (changes, routine runs, watches, tasks); coming-up card; object picker; Persona side panel |
+| Rounds | `/persona/rounds`, `lib/rounds.ts`, `lib/objects.ts`, `components/assist/ObjectPicker.tsx` | **Done** (D73, D74, D76) — history of what Associate did (changes, routine runs, watches, tasks); tasks to tick off and what's running beside it; Add button in the ask box; Persona side panel, on phones too |
 | Pushbots | `/persona/pushbots`, `lib/pushbots.ts`, `lib/sms.ts`, `app/api/webhooks/pushbot/[id]` | **Started** (D36) — fill a shift by text in waves; needs Twilio (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`) and a number to really send |
 | Office → Invoice (to councils and clients) | `/office/invoices`, `lib/invoices.ts` | **Done** (D38) — drafts per contract per cycle (D75), or per Package per month at its own rate, from completed visits; issue, paid, void; print/PDF and CSV |
 | Supply → Request, Manage | `/supply/*`, `lib/supply.ts` | **Done** (D39) — Preferred Supply List; ask agencies by link; confirm a worker (agency confirms their checks); hours after the visit |
@@ -105,6 +105,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D76: Persona simplified — one ask box with Add, "Needs you today" in the first screen, Persona panel on phones, full-page chats, tickable tasks on Rounds, clearer Routines and watches; unsent messages are kept |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D75: Payers and contracts — payers, rate cards, contracts with commissioned hours and split funding; invoices per contract per cycle (weekly, four-weekly, monthly); Package funding card; unfunded visits in Care today and Associate; demo reset now clears invoices first |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D74: Rounds becomes the history of Associate's work (RoundEntry); Persona side panel like Claude (Rounds, Recents, folded Recent Assists); care-partner line moved to marketing |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D73: Rounds — tasks, routines and close watches on any object; object picker in Associate's ask box; visit-not-checked-in watch; seeded demo rounds |

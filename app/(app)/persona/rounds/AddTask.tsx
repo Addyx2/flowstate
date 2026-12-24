@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 import { ActionForm } from "@/components/ActionForm";
-import { ObjectPicker } from "@/components/assist/ObjectPicker";
-import { inputClass } from "@/components/ui";
+import { ObjectChips, ObjectPicker } from "@/components/assist/ObjectPicker";
+import { Field, inputClass } from "@/components/ui";
 import type { ObjectRef } from "@/lib/object-kinds";
 
 import { addTask } from "./actions";
@@ -23,11 +23,17 @@ export function AddTask() {
         className={inputClass}
         aria-label="Task"
       />
-      <input type="date" name="dueOn" className={inputClass} aria-label="Due" />
-      <ObjectPicker
-        value={o ? [o] : []}
-        onChange={(next) => setObjects(next.slice(-1))}
-      />
+      <Field label="Due (optional)">
+        <input type="date" name="dueOn" className={inputClass} />
+      </Field>
+      <ObjectChips value={o ? [o] : []} onChange={setObjects} />
+      <div className="relative">
+        <ObjectPicker
+          value={o ? [o] : []}
+          onChange={(next) => setObjects(next.slice(-1))}
+          label={o ? "Change what it's about" : "What it's about (optional)"}
+        />
+      </div>
       <input type="hidden" name="objectKind" value={o?.kind ?? ""} />
       <input type="hidden" name="objectId" value={o?.id ?? ""} />
     </ActionForm>

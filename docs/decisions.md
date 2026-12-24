@@ -951,3 +951,26 @@ Extends D38 (invoices); D41 (payroll is an hours export) is unchanged.
   Those identify the person receiving care and need their own decision; until
   then none are stored.
 - Demo rates in the seed are made up and are not anyone's real prices.
+
+### D76 — Persona simplified: one ask box, what needs you, one panel (24 Dec 2026)
+After the founder's feedback that Persona was hard to use. Supersedes D71,
+D73 and D74 where they differ:
+- **Home:** greeting, one ask box, three starters, then "Needs you today" in
+  the first screen. The five counters become one line that leaves out zeros.
+  A Package's open shifts are one row, and each button names the next step
+  ("Find cover", "Next step"), not "Ask Associate".
+- **Ask box:** the row of six category buttons becomes one Add button inside
+  the box. A message that can't be sent stays in the box, with what was added.
+- **Side panel:** Rounds appears once, as a link; the list of five recent
+  Rounds is gone. Recents and the folded Recent Assists stay. On phones the
+  same panel opens from a bar at the top, where before there was none.
+- **Chats** fill the page, with the box at the bottom; pin, rename and delete
+  are in a menu.
+- **Rounds** is still history (D74). Its four counters become a sentence.
+  Beside it, "Your tasks" can be ticked off, and "Running for you" lists
+  routines and watches.
+- **Routines and watches** is named that on the page too (it said
+  "Associate"), and its forms only ask what each choice needs.
+- The Assist button is hidden inside Persona; ⌘J still works.
+- Setup problems are explained without technical names; the cause goes to
+  the server log.
