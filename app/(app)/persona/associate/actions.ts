@@ -5,62 +5,32 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import type { FormState } from "@/components/ActionForm";
-import {
-  isWatchType,
-  RAPPORT_STEP,
-  rapportScore,
-  runRoutine,
-  WATCH_TYPES,
-} from "@/lib/associate";
+import { runAction } from "@/lib/actions";
+import { formInput } from "@/lib/actions/schema";
+import { rapportScore, runRoutine } from "@/lib/associate";
 import { recordAudit } from "@/lib/audit";
-import type { WatchType } from "@/lib/associate";
-import { createRoutine as createRoutineFor, createWatch } from "@/lib/rounds";
 import { rapportLevel } from "@/lib/qualifiers";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { fullName } from "@/lib/format";
 import { allow } from "@/lib/rate-limit";
 import { toE164 } from "@/lib/sms";
-import {
-  describeSchedule,
-  nextRun,
-  parseTime,
-  type Cadence,
-} from "@/lib/schedule";
+import { nextRun, type Cadence } from "@/lib/schedule";
 
 const PATH = "/persona/associate";
 const MAX_RULES = 10;
 
 const done = () => revalidatePath(PATH);
 
-const routineSchema = z
-  .object({
-    name: z.string().trim().min(2, "Name the routine").max(60),
-    prompt: z.string().trim().min(5, "Say what Assist should do").max(1000),
-    cadence: z.enum(["DAILY", "WEEKDAYS", "WEEKLY"]),
-    weekday: z.coerce.number().int().min(0).max(6).optional(),
-    time: z
-      .string()
-      .refine((t) => parseTime(t) !== null, "Choose a time like 07:30"),
-    emailResult: z.literal("on").optional(),
-  })
-  .transform((v) => ({
-    ...v,
-    weekday: v.cadence === "WEEKLY" ? (v.weekday ?? 1) : null,
-    emailResult: v.emailResult === "on",
-  }));
-
 export async function createRoutine(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
   const user = await requireOffice();
-  const parsed = routineSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  const res = await createRoutineFor(user, {
-    ...parsed.data,
-    cadence: parsed.data.cadence as Cadence,
-  });
+  const res = await runAction(
+    "round_routine",
+    { ...formInput(formData), emailResult: formData.get("emailResult") === "on" },
+    { user, via: "form" },
+  );
   if (!res.ok) return { error: res.error };
   done();
   return { ok: "Routine saved." };
@@ -170,26 +140,14 @@ export async function addRule(
   return { ok: "Rule saved. Assist follows it in your chats and routines." };
 }
 
-const watchSchema = z.object({
-  watchType: z.string().refine(isWatchType, "Choose what to watch"),
-  carerId: z.string().max(64).optional(),
-  packageId: z.string().max(64).optional(),
-  hours: z.coerce.number().int().min(1).max(168).optional(),
-  days: z.coerce.number().int().min(1).max(120).optional(),
-});
-
 export async function addWatch(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
   const user = await requireOffice();
-  const parsed = watchSchema.safeParse(
-    Object.fromEntries([...formData].filter(([, v]) => v !== "")),
-  );
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  const res = await createWatch(user, {
-    ...parsed.data,
-    watchType: parsed.data.watchType as WatchType,
+  const res = await runAction("round_watch", formInput(formData), {
+    user,
+    via: "form",
   });
   if (!res.ok) return { error: res.error };
   done();

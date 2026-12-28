@@ -3,20 +3,19 @@
 import { revalidatePath } from "next/cache";
 
 import type { FormState } from "@/components/ActionForm";
+import { runAction } from "@/lib/actions";
+import { formInput } from "@/lib/actions/schema";
 import { requireOffice } from "@/lib/auth";
-import { createTask, setTaskDone } from "@/lib/rounds";
+import { setTaskDone } from "@/lib/rounds";
 
 export async function addTask(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
   const user = await requireOffice();
-  const due = String(formData.get("dueOn") ?? "");
-  const res = await createTask(user, {
-    title: String(formData.get("title") ?? ""),
-    dueOn: due ? new Date(`${due}T00:00:00Z`) : null,
-    objectKind: String(formData.get("objectKind") ?? "") || null,
-    objectId: String(formData.get("objectId") ?? "") || null,
+  const res = await runAction("round_task", formInput(formData), {
+    user,
+    via: "form",
   });
   if (!res.ok) return { error: res.error };
   revalidatePath("/persona/rounds");

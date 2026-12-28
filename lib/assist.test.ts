@@ -8,9 +8,9 @@ import { anthropicWith, type AnthropicClient } from "./ai/anthropic";
 import {
   ASSOCIATE_ROLE,
   callContext,
-  executeAction,
   runAssist,
-  toolDefinitions,
+  runProposal,
+  toolsFor,
 } from "./assist";
 
 const skip = !process.env.DATABASE_URL;
@@ -51,7 +51,7 @@ const toolUse = (id: string, name: string, input: object) => ({
 });
 
 test("tool definitions are strict-ready", () => {
-  for (const t of toolDefinitions)
+  for (const t of toolsFor("ADMIN"))
     assert.equal(
       (t.schema as { additionalProperties?: boolean })
         .additionalProperties,
@@ -141,12 +141,7 @@ test(
     const action = await prisma.assistAction.findUniqueOrThrow({
       where: { id: reply.proposals[0]!.id },
     });
-    const result = await executeAction(
-      user.agencyId,
-      user.id,
-      action.tool,
-      action.input as Record<string, unknown>,
-    );
+    const result = await runProposal(user, action);
     assert.equal(result.ok, true, JSON.stringify(result));
     assert.equal(
       (await prisma.shift.findUniqueOrThrow({ where: { id: open.id } })).status,

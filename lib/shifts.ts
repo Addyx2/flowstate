@@ -20,6 +20,7 @@ import {
   reportShiftPickedUp,
 } from "./elements-sync";
 import { releaseShift } from "./supply";
+import { addDays, londonTime } from "./time";
 
 export type Result =
   | { ok: true; message: string }
@@ -215,18 +216,11 @@ export async function createShift(
   };
 }
 
-const timeOn = (day: Date, hhmm: string) => {
-  const [h, m] = hhmm.split(":").map(Number);
-  const d = new Date(day);
-  d.setHours(h ?? 0, m ?? 0, 0, 0);
-  return d;
-};
-
-/** Create a week of shifts from a rota, skipping any already there. */
+/** Create a week of shifts from a rota, skipping any already there. The week starts on a Monday, "2027-07-05"; its times are UK time. */
 export async function generateFromRota(
   agencyId: string,
   rotaId: string,
-  weekStart: Date,
+  monday: string,
 ): Promise<Result> {
   const rota = await prisma.rota.findFirst({
     where: { id: rotaId, agencyId, active: true },
@@ -236,11 +230,13 @@ export async function generateFromRota(
   let created = 0;
   let left = 0;
   for (const line of rota.lines) {
-    const day = new Date(weekStart);
-    day.setDate(day.getDate() + line.weekday);
-    const startAt = timeOn(day, line.startTime);
-    let endAt = timeOn(day, line.endTime);
-    if (endAt <= startAt) endAt = new Date(endAt.getTime() + 86_400_000);
+    const day = addDays(monday, line.weekday);
+    const startAt = londonTime(day, line.startTime);
+    const endAt = londonTime(
+      line.endTime <= line.startTime ? addDays(day, 1) : day,
+      line.endTime,
+    );
+    if (!startAt || !endAt) continue;
     if (endAt < new Date()) continue;
     const exists = await prisma.shift.findFirst({
       where: {

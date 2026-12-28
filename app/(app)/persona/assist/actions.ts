@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { executeAction } from "@/lib/assist";
+import { runProposal } from "@/lib/assist";
 import {
   chatView,
   deleteChat,
@@ -11,7 +11,6 @@ import {
   renameChat,
   type ChatView,
 } from "@/lib/assist-chats";
-import { recordAudit } from "@/lib/audit";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { logRound, objectOfInput } from "@/lib/rounds";
@@ -23,8 +22,9 @@ export async function decideProposal(
 ): Promise<{ ok: boolean; message: string }> {
   const user = await requireOffice();
   // Only the person Assist proposed it to, only once.
+  const mine = { id, agencyId: user.agencyId, userId: user.id };
   const action = await prisma.assistAction.findFirst({
-    where: { id, agencyId: user.agencyId, userId: user.id, status: "PROPOSED" },
+    where: { ...mine, status: "PROPOSED" },
   });
   if (!action)
     return { ok: false, message: "That proposal has already been handled." };
@@ -35,12 +35,14 @@ export async function decideProposal(
     });
     return { ok: true, message: "Declined. Nothing changed." };
   }
-  const result = await executeAction(
-    user.agencyId,
-    user.id,
-    action.tool,
-    action.input as Record<string, unknown>,
-  );
+  // Claim it first, so pressing Confirm twice can't make the change twice.
+  const claimed = await prisma.assistAction.updateMany({
+    where: { ...mine, status: "PROPOSED" },
+    data: { status: "RUNNING" },
+  });
+  if (!claimed.count)
+    return { ok: false, message: "That proposal has already been handled." };
+  const result = await runProposal(user, action);
   await prisma.assistAction.update({
     where: { id },
     data: {
@@ -56,12 +58,6 @@ export async function decideProposal(
       detail: result.message,
       chatId: action.conversationId,
       ...(await objectOfInput(user.agencyId, input)),
-    });
-    await recordAudit(user, {
-      action: `assist.${action.tool.replace("propose_", "")}`,
-      summary: `Assist: ${result.message}`,
-      targetType: "AssistAction",
-      targetId: id,
     });
     for (const p of [
       "/watchboard",

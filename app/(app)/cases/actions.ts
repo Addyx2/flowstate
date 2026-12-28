@@ -5,45 +5,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import type { FormState } from "@/components/ActionForm";
+import { runAction } from "@/lib/actions";
+import { formInput } from "@/lib/actions/schema";
 import { requireOffice } from "@/lib/auth";
-import {
-  addStep,
-  addUpdate,
-  openCase,
-  setDetails,
-  setStage,
-  setStep,
-} from "@/lib/cases";
-
-const optional = z.preprocess(
-  (v) => (v === "" ? undefined : v),
-  z.string().max(64).optional(),
-);
-
-const newSchema = z.object({
-  category: z.enum([
-    "ATTENDANCE",
-    "MEDICATION",
-    "SAFEGUARDING",
-    "ACCIDENT",
-    "COMPLAINT",
-    "CONDUCT",
-    "ACCESS",
-    "OTHER",
-  ]),
-  severity: z.enum(["LOW", "MEDIUM", "HIGH"]),
-  title: z.string().trim().min(3, "Give the case a short title").max(120),
-  summary: z.string().trim().max(2000).optional(),
-  occurredAt: z.preprocess(
-    (v) => (v === "" ? undefined : v),
-    z.string().optional(),
-  ),
-  packageId: optional,
-  carerId: optional,
-  shiftId: optional,
-  ownerId: optional,
-  careRecordRef: z.string().trim().max(120).optional(),
-});
+import { addStep, setDetails } from "@/lib/cases";
 
 const fail = (e: unknown): FormState => ({
   error: e instanceof Error ? e.message : "That didn't work. Try again.",
@@ -54,21 +19,13 @@ export async function reportCase(
   formData: FormData,
 ): Promise<FormState> {
   const user = await requireOffice();
-  const parsed = newSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  let id: string;
-  try {
-    const { occurredAt, ...rest } = parsed.data;
-    const created = await openCase(user, {
-      ...rest,
-      occurredAt: occurredAt ? new Date(occurredAt) : undefined,
-    });
-    id = created.id;
-  } catch (e) {
-    return fail(e);
-  }
+  const res = await runAction("open_case", formInput(formData), {
+    user,
+    via: "form",
+  });
+  if (!res.ok) return { error: res.error };
   revalidatePath("/cases");
-  redirect(`/cases/${id}`);
+  redirect(`/cases/${res.id}`);
 }
 
 const done = (id: string) => {
@@ -76,38 +33,43 @@ const done = (id: string) => {
   revalidatePath("/cases");
 };
 
+/** Runs a change to one Case from the registry, as Assist's confirmed ones are (D79). */
+async function act(
+  formData: FormData,
+  name: string,
+  input: Record<string, unknown>,
+  ok: string,
+): Promise<FormState> {
+  const user = await requireOffice();
+  const res = await runAction(name, input, { user, via: "form" });
+  if (!res.ok) return { error: res.error };
+  done(String(formData.get("id")));
+  return { ok };
+}
+
 export async function moveStage(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const user = await requireOffice();
-  const id = String(formData.get("id"));
-  const stage = z
-    .enum(["REPORTED", "INVESTIGATING", "ACTION", "RESOLVED"])
-    .safeParse(formData.get("stage"));
-  if (!stage.success) return { error: "Choose a stage." };
-  try {
-    await setStage(
-      user,
-      id,
-      stage.data,
-      (formData.get("outcome") as string | null) ?? null,
-    );
-  } catch (e) {
-    return fail(e);
-  }
-  done(id);
-  return { ok: "Moved." };
+  return act(
+    formData,
+    "case_stage",
+    {
+      caseId: formData.get("id"),
+      stage: formData.get("stage"),
+      outcome: String(formData.get("outcome") ?? "") || undefined,
+    },
+    "Moved.",
+  );
 }
 
 export async function toggleStep(formData: FormData): Promise<void> {
-  const user = await requireOffice();
-  await setStep(
-    user,
-    String(formData.get("stepId")),
-    formData.get("done") === "yes",
+  await act(
+    formData,
+    "case_step",
+    { stepId: formData.get("stepId"), done: formData.get("done") === "yes" },
+    "Saved.",
   );
-  done(String(formData.get("id")));
 }
 
 export async function newStep(
@@ -129,15 +91,12 @@ export async function postUpdate(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const user = await requireOffice();
-  const id = String(formData.get("id"));
-  try {
-    await addUpdate(user, id, String(formData.get("body") ?? ""));
-  } catch (e) {
-    return fail(e);
-  }
-  done(id);
-  return { ok: "Added." };
+  return act(
+    formData,
+    "case_update",
+    { caseId: formData.get("id"), update: String(formData.get("body") ?? "") },
+    "Added.",
+  );
 }
 
 export async function saveDetails(
