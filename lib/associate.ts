@@ -9,7 +9,7 @@
 // same schedule with plain rules, not AI: each says exactly why it fired.
 import { hideObjectIds } from "./object-kinds";
 import { logRound } from "./rounds";
-import type { AssistClient } from "./assist";
+import { AiError, AiNotSetUp, type Provider } from "./ai";
 import { sendMessage } from "./assist-chats";
 import { recordAudit } from "./audit";
 import { CreditsRefused } from "./credits";
@@ -37,7 +37,7 @@ const runTitle = (name: string, at: Date) =>
 export async function runRoutine(
   routineId: string,
   trigger: "schedule" | "manual",
-  client?: AssistClient,
+  providers?: Provider[],
 ): Promise<{ ok: boolean; chatId?: string; error?: string }> {
   const routine = await prisma.routine.findUnique({ where: { id: routineId } });
   if (!routine) return { ok: false, error: "Routine not found" };
@@ -65,7 +65,7 @@ export async function runRoutine(
   let report = "";
   let error: string | undefined;
   try {
-    const chat = await sendMessage(owner, null, routine.prompt, client, {
+    const chat = await sendMessage(owner, null, routine.prompt, providers, {
       readOnly: true,
       title: runTitle(routine.name, startedAt),
       mode: "ASSOCIATE",
@@ -77,9 +77,9 @@ export async function runRoutine(
     error =
       e instanceof CreditsRefused
         ? e.message
-        : e instanceof Error &&
-            /api key|credential|auth/i.test(`${e.name} ${e.message}`)
-          ? "Assist isn't set up: add ANTHROPIC_API_KEY."
+        : e instanceof AiNotSetUp ||
+            (e instanceof AiError && (e.status === 401 || e.status === 403))
+          ? "Assist isn't switched on yet."
           : "The run failed before it could finish.";
   }
   const ok = !error && report.trim().length > 0;
@@ -141,7 +141,7 @@ export async function runDue(
     now?: Date;
     limit?: number;
     budgetMs?: number;
-    client?: AssistClient;
+    providers?: Provider[];
   } = {},
 ) {
   const started = Date.now();
@@ -161,7 +161,7 @@ export async function runDue(
       },
     });
     if (claimed.count === 0) continue;
-    const result = await runRoutine(r.id, "schedule", options.client);
+    const result = await runRoutine(r.id, "schedule", options.providers);
     ran.push({ id: r.id, ok: result.ok });
   }
   const watches = await checkWatches(now);

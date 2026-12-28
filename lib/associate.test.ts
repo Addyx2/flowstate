@@ -4,7 +4,8 @@ import { after, test } from "node:test";
 
 import { prisma } from "@/lib/db";
 
-import { callContext, runAssist, type AssistClient } from "./assist";
+import { anthropicWith, type AnthropicClient } from "./ai/anthropic";
+import { callContext, runAssist } from "./assist";
 import { sendMessage } from "./assist-chats";
 import {
   evaluateWatch,
@@ -36,8 +37,8 @@ function fakeClient(turns: ((req: Req) => object)[]) {
         },
       },
     },
-  } as unknown as AssistClient;
-  return { client, seen };
+  } as unknown as AnthropicClient;
+  return { providers: [anthropicWith(client)], seen };
 }
 const say = (text: string) => () => ({
   stop_reason: "end_turn",
@@ -62,7 +63,7 @@ test(
   { skip },
   async () => {
     const u = await admin();
-    const { client, seen } = fakeClient([
+    const { providers, seen } = fakeClient([
       () => ({
         stop_reason: "tool_use",
         content: [
@@ -80,7 +81,7 @@ test(
       u.agencyId,
       u.id,
       [{ role: "user", text: "cancel it" }],
-      client,
+      providers,
       { readOnly: true },
     );
     assert.ok(seen[0]!.tools.every((t) => !t.name.startsWith("propose_")));
@@ -102,8 +103,8 @@ test("your rules go with your chats", { skip }, async () => {
       text: "Always name the Package first",
     },
   });
-  const { client, seen } = fakeClient([say("ok")]);
-  const chat = await sendMessage(u, null, "hello", client);
+  const { providers, seen } = fakeClient([say("ok")]);
+  const chat = await sendMessage(u, null, "hello", providers);
   const system = seen[0]!.messages.find((m) => m.role === "system")!
     .content as string;
   assert.match(system, /Always name the Package first/);
@@ -129,11 +130,11 @@ test(
         nextRunAt: new Date(now.getTime() - 60_000),
       },
     });
-    const { client, seen } = fakeClient([
+    const { providers, seen } = fakeClient([
       say("Two open shifts."),
       say("should not run twice"),
     ]);
-    const first = await runDue({ now, client, limit: 50 });
+    const first = await runDue({ now, providers, limit: 50 });
     assert.ok(first.ran.some((r) => r.id === routine.id && r.ok));
     assert.ok(
       seen[0]!.tools.every((t) => !t.name.startsWith("propose_")),
@@ -149,7 +150,7 @@ test(
     });
     assert.match(chat.title, /^Test briefing · /);
     // Not due any more: a second call at the same moment doesn't run it again.
-    const second = await runDue({ now, client, limit: 50 });
+    const second = await runDue({ now, providers, limit: 50 });
     assert.ok(!second.ran.some((r) => r.id === routine.id));
     await prisma.roundEntry.deleteMany({
       where: { userId: u.id, chatId: chat.id },

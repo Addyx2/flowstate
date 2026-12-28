@@ -1,10 +1,10 @@
-// Assist: Flowstate's AI assistant (Persona). Claude answers from live data
+// Assist: Flowstate's AI assistant (Persona). An AI (lib/ai: Claude first) answers from live data
 // with read tools, and proposes changes with write tools. A proposal is held
 // on the server (AssistAction) and nothing changes until a coordinator
 // confirms it — then the same lib functions the buttons use apply it.
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
+import { aiTurn, withoutNulls, type Provider } from "./ai";
 import { WATCH_TYPES } from "./associate";
 import { prisma } from "./db";
 import { fmtRange, fullName, startOfWeek } from "./format";
@@ -40,10 +40,6 @@ import {
   type Result,
 } from "./shifts";
 
-/** Assist answers coordinators: tool use and proposals, so a strong model. */
-export const ASSIST_MODEL = "claude-sonnet-5-6";
-/** Scheduled Associate routines only read and report, so a fast, cheap model. */
-export const ROUTINE_MODEL = "claude-haiku-5-5";
 const MAX_MODEL_CALLS = 8;
 export const MAX_HISTORY = 40;
 
@@ -320,7 +316,7 @@ const TOOLS: ToolDef[] = [
 
 function jsonSchema(
   schema: z.ZodObject<z.ZodRawShape>,
-): Anthropic.Tool.InputSchema {
+): Record<string, unknown> {
   const properties: Record<string, unknown> = {};
   const required: string[] = [];
   for (const [key, field] of Object.entries(schema.shape)) {
@@ -339,16 +335,14 @@ function jsonSchema(
     properties,
     required,
     additionalProperties: false,
-  } as Anthropic.Tool.InputSchema;
+  };
 }
 
-export const toolDefinitions: Anthropic.Tool[] = TOOLS.map((t, i) => ({
+export const toolDefinitions = TOOLS.map((t) => ({
   name: t.name,
   description: t.description,
-  input_schema: jsonSchema(t.schema),
-  ...(i === TOOLS.length - 1
-    ? { cache_control: { type: "ephemeral" as const } }
-    : {}),
+  schema: jsonSchema(t.schema),
+  write: t.write,
 }));
 
 // ── Read tools ───────────────────────────────────────────────────────────
@@ -862,11 +856,6 @@ export interface AssistReply {
   error?: string;
 }
 
-let client: Anthropic | null = null;
-
-/** The one place Assist reaches Claude. Tests pass a stand-in. */
-export type AssistClient = Pick<Anthropic, "beta">;
-
 export interface AssistOptions {
   /** A scheduled routine: read tools only, nobody is there to confirm (persona rule 8). */
   readOnly?: boolean;
@@ -906,19 +895,12 @@ export async function runAssist(
   agencyId: string,
   userId: string,
   history: ChatTurn[],
-  anthropic?: AssistClient,
+  /** Tests pass a stand-in. */
+  providers?: Provider[],
   options: AssistOptions = {},
 ): Promise<AssistReply> {
-  const api = anthropic ?? (client ??= new Anthropic());
-  const tools = options.readOnly
-    ? toolDefinitions.filter(
-        (t) => !TOOLS.find((d) => d.name === t.name)?.write,
-      )
-    : toolDefinitions;
-  const messages: Anthropic.Beta.BetaMessageParam[] = history
-    .slice(-MAX_HISTORY)
-    .map((t) => ({ role: t.role, content: t.text }));
   const proposals: Proposal[] = [];
+  const usable = TOOLS.filter((t) => !(options.readOnly && t.write));
   const today = new Date().toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
@@ -926,132 +908,73 @@ export async function runAssist(
     year: "numeric",
     timeZone: "Europe/London",
   });
-  // Today's date goes after the cached instructions, so the cache stays warm.
-  messages.push({
-    role: "system",
-    content: callContext(today, options),
-  } as unknown as Anthropic.Beta.BetaMessageParam);
 
-  const model = options.readOnly ? ROUTINE_MODEL : ASSIST_MODEL;
-  // Haiku has no server-side refusal fallback; Sonnet routes a refusal by its category.
-  const fallback =
-    model === ASSIST_MODEL
-      ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }
-      : {};
-
-  for (let call = 0; call < MAX_MODEL_CALLS; call++) {
-    const response = await api.beta.messages
-      .stream({
-        model,
-        max_tokens: 16000,
-        output_config: { effort: "medium" },
-        ...fallback,
-        // Caches the conversation so far, so each step of a tool loop re-reads it cheaply.
-        cache_control: { type: "ephemeral" },
-        system: [
-          { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
-        ],
-        tools: tools.map((t) => ({
-          ...t,
-          strict: true,
-          eager_input_streaming: true,
-        })) as Anthropic.Beta.BetaTool[],
-        messages,
-      } as Anthropic.Beta.MessageCreateParamsStreaming)
-      .finalMessage();
-
-    // The tool input never matched its schema: run nothing from it and ask again.
-    if ((response.stop_reason as string) === "schema_enforcement_failed")
-      continue;
-    if (response.stop_reason === "refusal") {
+  const run = async (name: string, given: unknown) => {
+    const def = usable.find((t) => t.name === name);
+    const parsed = def?.schema.safeParse(withoutNulls(given));
+    if (!def || !parsed?.success)
       return {
-        text: "I can't help with that one. Try asking another way, or do it from the screen directly.",
-        proposals,
+        content: "INVALID_INPUT: check the tool's parameters and try again.",
+        isError: true,
+      };
+    try {
+      if (!def.write)
+        return {
+          content: JSON.stringify(
+            await readTool(def.name, parsed.data, agencyId, userId),
+          ),
+          isError: false,
+        };
+      const summary = await describeProposal(def.name, parsed.data, agencyId);
+      if (!summary)
+        return {
+          content: "Not found. Look the ids up with a read tool first.",
+          isError: true,
+        };
+      const action = await prisma.assistAction.create({
+        data: {
+          agencyId,
+          userId,
+          tool: def.name,
+          input: parsed.data as object,
+          summary,
+        },
+      });
+      proposals.push({ id: action.id, summary });
+      return {
+        content: `Proposed: "${summary}". Waiting for the coordinator to confirm — nothing has changed yet.`,
+        isError: false,
+      };
+    } catch (error) {
+      console.error("assist tool failed", def.name, error);
+      return {
+        content: "That lookup failed. Try again or ask differently.",
+        isError: true,
       };
     }
-    const text = response.content
-      .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
-      .map((b) => b.text)
-      .join("\n")
-      .trim();
-    if (response.stop_reason !== "tool_use")
-      return { text: text || "Done.", proposals };
-
-    // Keep every block (thinking included) unchanged for the next call.
-    messages.push({
-      role: "assistant",
-      content: response.content as Anthropic.Beta.BetaContentBlockParam[],
-    });
-    const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
-    for (const block of response.content) {
-      if (block.type !== "tool_use") continue;
-      const def = TOOLS.find(
-        (t) => t.name === block.name && !(options.readOnly && t.write),
-      );
-      const parsed = def?.schema.safeParse(block.input);
-      if (!def || !parsed?.success) {
-        results.push({
-          type: "tool_result",
-          tool_use_id: block.id,
-          is_error: true,
-          content: "INVALID_INPUT: check the tool's parameters and try again.",
-        });
-        continue;
-      }
-      try {
-        if (def.write) {
-          const summary = await describeProposal(
-            def.name,
-            parsed.data,
-            agencyId,
-          );
-          if (!summary) {
-            results.push({
-              type: "tool_result",
-              tool_use_id: block.id,
-              is_error: true,
-              content: "Not found. Look the ids up with a read tool first.",
-            });
-            continue;
-          }
-          const action = await prisma.assistAction.create({
-            data: {
-              agencyId,
-              userId,
-              tool: def.name,
-              input: parsed.data as object,
-              summary,
-            },
-          });
-          proposals.push({ id: action.id, summary });
-          results.push({
-            type: "tool_result",
-            tool_use_id: block.id,
-            content: `Proposed: "${summary}". Waiting for the coordinator to confirm — nothing has changed yet.`,
-          });
-        } else {
-          results.push({
-            type: "tool_result",
-            tool_use_id: block.id,
-            content: JSON.stringify(
-              await readTool(def.name, parsed.data, agencyId, userId),
-            ),
-          });
-        }
-      } catch (error) {
-        console.error("assist tool failed", def.name, error);
-        results.push({
-          type: "tool_result",
-          tool_use_id: block.id,
-          is_error: true,
-          content: "That lookup failed. Try again or ask differently.",
-        });
-      }
-    }
-    messages.push({ role: "user", content: results });
-  }
-  return {
-    text: "That took more steps than I'm allowed. Try a narrower question.",
-    proposals,
   };
+
+  const result = await aiTurn({
+    job: options.readOnly ? "routine" : "chat",
+    system: SYSTEM,
+    context: callContext(today, options),
+    messages: history
+      .slice(-MAX_HISTORY)
+      .map((t) => ({ role: t.role, content: t.text })),
+    tools: toolDefinitions.filter((t) => usable.some((u) => u.name === t.name)),
+    maxCalls: MAX_MODEL_CALLS,
+    run,
+    providers,
+  });
+  if (result.end === "refused")
+    return {
+      text: "I can't help with that one. Try asking another way, or do it from the screen directly.",
+      proposals,
+    };
+  if (result.end === "too_many_steps")
+    return {
+      text: "That took more steps than I'm allowed. Try a narrower question.",
+      proposals,
+    };
+  return { text: result.text || "Done.", proposals };
 }

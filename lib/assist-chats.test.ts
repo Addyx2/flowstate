@@ -4,7 +4,7 @@ import { after, test } from "node:test";
 
 import { prisma } from "@/lib/db";
 
-import type { AssistClient } from "./assist";
+import { anthropicWith, type AnthropicClient } from "./ai/anthropic";
 import {
   ChatNotFound,
   chatView,
@@ -35,8 +35,8 @@ function fakeClient(turns: ((req: Req) => object)[]) {
         },
       },
     },
-  } as unknown as AssistClient;
-  return { client, seen };
+  } as unknown as AnthropicClient;
+  return { providers: [anthropicWith(client)], seen };
 }
 const say = (text: string) => () => ({
   stop_reason: "end_turn",
@@ -62,7 +62,7 @@ test(
     const other = await prisma.user.findFirstOrThrow({
       where: { email: "coordinator@flowstate.demo" },
     });
-    const { client, seen } = fakeClient([
+    const { providers, seen } = fakeClient([
       say("Three shifts are open."),
       say("Sarah is free."),
     ]);
@@ -71,7 +71,7 @@ test(
       me,
       null,
       "What's open this weekend?",
-      client,
+      providers,
     );
     assert.equal(first.title, "What's open this weekend?");
     assert.deepEqual(
@@ -82,7 +82,7 @@ test(
       ],
     );
 
-    const second = await sendMessage(me, first.id, "Who could cover?", client);
+    const second = await sendMessage(me, first.id, "Who could cover?", providers);
     assert.equal(second.turns.length, 4);
     // The model saw the earlier turns from the server's copy, not the browser's.
     const sent = seen[1]!.messages
@@ -97,7 +97,7 @@ test(
     // Someone else can't read it, write to it, pin it or delete it.
     assert.equal(await chatView(other, first.id), null);
     await assert.rejects(
-      sendMessage(other, first.id, "hi", client),
+      sendMessage(other, first.id, "hi", providers),
       ChatNotFound,
     );
     assert.equal(await pinChat(other, first.id, true), false);
@@ -116,8 +116,8 @@ test("a failed answer saves nothing", { skip }, async () => {
   });
   // A message no other test sends, so tests running alongside can't affect the check.
   const message = `failed-answer test ${Date.now()} ${Math.random()}`;
-  const { client } = fakeClient([]); // throws on the first call
-  await assert.rejects(sendMessage(me, null, message, client));
+  const { providers } = fakeClient([]); // throws on the first call
+  await assert.rejects(sendMessage(me, null, message, providers));
   assert.equal(
     await prisma.assistConversation.count({
       where: { userId: me.id, title: message },
@@ -137,7 +137,7 @@ test(
       where: { agencyId: me.agencyId, status: "PENDING" },
     });
     if (!req) return; // demo data without a waiting request
-    const { client } = fakeClient([
+    const { providers } = fakeClient([
       () => ({
         stop_reason: "tool_use",
         content: [
@@ -151,7 +151,7 @@ test(
       }),
       say("I've proposed declining it."),
     ]);
-    const chat = await sendMessage(me, null, "Decline that request", client);
+    const chat = await sendMessage(me, null, "Decline that request", providers);
     const proposal = chat.turns[1]!.proposals![0]!;
     assert.equal(proposal.state, "pending");
     const action = await prisma.assistAction.findUniqueOrThrow({

@@ -3,7 +3,8 @@
 // so earlier turns can't be rewritten from outside. A proposed change's state
 // is read from its AssistAction, so it never goes stale.
 import { prisma } from "./db";
-import { MAX_HISTORY, runAssist, type AssistClient } from "./assist";
+import type { Provider } from "./ai";
+import { MAX_HISTORY, runAssist } from "./assist";
 import { chargeAssist } from "./credits";
 
 /** The person's own rules (Associate directives), which Assist follows in their chats. */
@@ -173,7 +174,7 @@ export async function sendMessage(
   user: Owner,
   id: string | null,
   text: string,
-  client?: AssistClient,
+  providers?: Provider[],
   opts: { readOnly?: boolean; title?: string; mode?: ChatMode } = {},
 ): Promise<ChatView> {
   const message = text.trim().slice(0, 4000);
@@ -192,7 +193,7 @@ export async function sendMessage(
 
   // Each answer spends from the organisation's credits, within today's limits (D65).
   await chargeAssist(user.agencyId, user.id);
-  const reply = await runAssist(user.agencyId, user.id, history, client, {
+  const reply = await runAssist(user.agencyId, user.id, history, providers, {
     readOnly: opts.readOnly,
     rules: await userRules(user.id),
     associate:

@@ -4,13 +4,13 @@ import { after, test } from "node:test";
 
 import { prisma } from "@/lib/db";
 
+import { anthropicWith, type AnthropicClient } from "./ai/anthropic";
 import {
   ASSOCIATE_ROLE,
   callContext,
   executeAction,
   runAssist,
   toolDefinitions,
-  type AssistClient,
 } from "./assist";
 
 const skip = !process.env.DATABASE_URL;
@@ -39,8 +39,8 @@ function fakeClient(
         },
       },
     },
-  } as unknown as AssistClient;
-  return { client, seen };
+  } as unknown as AnthropicClient;
+  return { providers: [anthropicWith(client)], seen };
 }
 
 const toolUse = (id: string, name: string, input: object) => ({
@@ -53,7 +53,7 @@ const toolUse = (id: string, name: string, input: object) => ({
 test("tool definitions are strict-ready", () => {
   for (const t of toolDefinitions)
     assert.equal(
-      (t.input_schema as { additionalProperties?: boolean })
+      (t.schema as { additionalProperties?: boolean })
         .additionalProperties,
       false,
       t.name,
@@ -82,7 +82,7 @@ test(
         status: "OPEN",
       },
     });
-    const { client, seen } = fakeClient([
+    const { providers, seen } = fakeClient([
       () => ({
         stop_reason: "tool_use",
         content: [
@@ -124,7 +124,7 @@ test(
       user.agencyId,
       user.id,
       [{ role: "user", text: "Fill the next open shift" }],
-      client,
+      providers,
     );
     assert.equal(reply.proposals.length, 1);
     assert.match(reply.proposals[0]!.summary, /^Book .+ on /);
@@ -165,14 +165,14 @@ test("a refusal ends the turn politely", { skip }, async () => {
   const user = await prisma.user.findFirstOrThrow({
     where: { email: "admin@flowstate.demo" },
   });
-  const { client } = fakeClient([
+  const { providers } = fakeClient([
     () => ({ stop_reason: "refusal", content: [] }),
   ]);
   const reply = await runAssist(
     user.agencyId,
     user.id,
     [{ role: "user", text: "hello" }],
-    client,
+    providers,
   );
   assert.match(reply.text, /can't help/);
 });

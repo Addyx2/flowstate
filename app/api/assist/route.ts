@@ -1,6 +1,6 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
+import { AiError, AiNotSetUp } from "@/lib/ai";
 import { ChatNotFound, sendMessage } from "@/lib/assist-chats";
 import { getSessionUser } from "@/lib/auth";
 import { CreditsRefused } from "@/lib/credits";
@@ -35,19 +35,15 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof CreditsRefused) return Response.json({ error: error.message }, { status: error.reason === "limit" ? 429 : 402 });
     if (error instanceof ChatNotFound) return Response.json({ error: "That chat was deleted. Start a new one." }, { status: 404 });
-    if (error instanceof Anthropic.AuthenticationError) {
-      console.error("assist: ANTHROPIC_API_KEY is wrong");
+    if (error instanceof AiNotSetUp) {
+      console.error("assist: no AI key is set (ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY)");
       return Response.json({ error: NOT_ON }, { status: 503 });
     }
-    if (error instanceof Anthropic.RateLimitError) return Response.json({ error: "Assist is busy. Try again in a minute." }, { status: 429 });
-    if (error instanceof Anthropic.APIError) {
-      console.error("assist api error", error.status, error.message);
+    if (error instanceof AiError) {
+      console.error("assist api error", error.message);
+      if (error.status === 401 || error.status === 403) return Response.json({ error: NOT_ON }, { status: 503 });
+      if (error.status === 429) return Response.json({ error: "Assist is busy. Try again in a minute." }, { status: 429 });
       return Response.json({ error: "Assist couldn't answer just now. Try again." }, { status: 502 });
-    }
-    // Raised before any request when no credential is configured.
-    if (error instanceof Anthropic.AnthropicError) {
-      console.error("assist: ANTHROPIC_API_KEY is not set");
-      return Response.json({ error: NOT_ON }, { status: 503 });
     }
     console.error("assist failed", error);
     return Response.json({ error: "Assist couldn't answer just now. Try again." }, { status: 500 });
