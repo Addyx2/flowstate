@@ -54,6 +54,10 @@ a new action's prefix must be listed in `lib/audit-format.ts`.
 Tests share one demo database and run in parallel: a test may only read, count or
 delete records it created itself (never "all of the admin's").
 
+Anything a person or Assist can change is an action in `lib/actions` (D79).
+Anything that costs money calls `spent()` first and `spend()` after (D80).
+Anything that hands work to a person calls `sendToInbox` (D82).
+
 Booking rules live in `lib/shifts.ts` and the Layers in `lib/qualifiers.ts`:
 screens, Assist and the Carer API must all go through them. Never change
 `lib/contracts/aultrum-v1.ts` here alone — it's mirrored in Pleasant and

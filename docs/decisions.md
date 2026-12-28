@@ -999,3 +999,60 @@ D73 and D74 where they differ:
   spends credits stops, and only once billing is live.
 - Pricing is shown on the Flowstate page of the website: Aultrum is the
   company, Flowstate the platform.
+
+### D78 — Assist can use Claude, OpenAI or Gemini (28 Dec 2026)
+- `lib/ai` is one way to ask any of them. Claude is the default; the others are
+  used only when their key is set. `AI_PROVIDER` puts one first.
+- If one fails before anything has been looked up, the next is tried. Once a
+  tool has run, the turn isn't repeated elsewhere.
+- **Before adding a second company's key,** the privacy notice must name it:
+  names and shifts go to whichever answers.
+
+### D79 — One action registry (28 Dec 2026)
+- Every change Assist can propose is one function in `lib/actions`, which the
+  screens' forms also call: same rules, same permissions, one audit line.
+- Assist proposes; a person approves. Role is read again at approval, and a
+  double press runs once.
+- Times people type are UK time (`lib/time.ts`), whatever clock the server is on.
+
+### D80 — Ask before, charge after (28 Dec 2026)
+- Anything that costs money calls `spent()` first (limits and credits; takes
+  nothing) and `spend()` once it has happened. A failed text or answer costs
+  nothing. Supersedes the order in D65, which charged first.
+- If Aultrum ID can't be reached, Flowstate carries on and logs the miss.
+
+### D81 — Rules for texts (28 Dec 2026)
+- **8am to 8pm UK time.** Others wait for the next 8am. A direct answer to
+  someone's text goes at any hour.
+- **YES needs its code.** A bare YES changes nothing. A carer who says they
+  can't make it is asked for YES and a code, which makes a *request*; they stay
+  booked until the office approves it. Changes D36, where a bare YES could book.
+- **Shift details only.** A plain word list (`lib/care-detail.ts`) stops the
+  obvious care details being sent, and keeps ones texted in out of the log. It
+  can't catch everything, so the screens say it too.
+- **Answers go back to whoever wrote,** for a week; otherwise to the office.
+- **Reminders** go the day before, from the organisation's name where networks
+  allow it, and say which number to text. The name must be made from the
+  organisation's own.
+- **Numbers** are bought per organisation through Twilio, by an admin who agrees
+  to the monthly charge. Never automatically.
+
+### D82 — One inbox (28 Dec 2026)
+- Anything that hands work to a person goes through `sendToInbox`
+  (`lib/inbox.ts`): Pushbots, watches, Gateway and Peak. It shows on the
+  Watchboard, with the day in a sentence and the setup steps left.
+
+### D83 — Gateway may ask, not act (28 Dec 2026)
+- `POST /api/elements/actions`, signed like Gateway's events, takes one action:
+  `request_cover`. It makes a request the office approves. Nobody is signed in
+  on a phone call, so nothing is booked, cancelled or read out.
+- **No voice in Flowstate.** Calls are Gateway's, in Canvas. Gateway is
+  presented as the reception, and "Elements" reads "Elements add-on".
+
+### D84 — A demo for each admin (28 Dec 2026)
+- **Demo** in the sidebar opens an organisation of the admin's own, filled with
+  made-up examples. Only they can get in, through their own sign-in. Nothing in
+  it is texted, emailed or paid for; Assist in it uses their own organisation's
+  credits. "Reply as a carer" plays the other side.
+- The shared `@flowstate.demo` sign-ins no longer work in production: their
+  password is in this public repository. They stay for local work and previews.

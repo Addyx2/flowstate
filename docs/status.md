@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 5 Dec 2026 (icon sidebar by default, D55). Update this page at the end of every session._
+_Last updated: 28 Dec 2026 (shared actions, texting rules, inbox, demos: D78–D84). Update this page at the end of every session._
 
 ## Built (in this repo)
 
@@ -33,7 +33,11 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Associate | `/persona` (home: ask + Care today, D71), `/persona/c/[id]`, `lib/care-today.ts`, Routines and watches at `/persona/associate`, `lib/associate.ts`, `lib/schedule.ts`, `app/api/cron/associate` | **Done** (D34) — routines, rules and watches; needs `CRON_SECRET` + the GitHub workflow's secrets to run on schedule |
 | Cases | `/cases`, `lib/cases.ts`, `lib/case-kinds.ts` | **Done** (D72) — report, steps, timeline, four stages, owner and severity; Associate reads and proposes changes; demo cases seeded |
 | Rounds | `/persona/rounds`, `lib/rounds.ts`, `lib/objects.ts`, `components/assist/ObjectPicker.tsx` | **Done** (D73, D74, D76) — history of what Associate did (changes, routine runs, watches, tasks); tasks to tick off and what's running beside it; Add button in the ask box; Persona side panel, on phones too |
-| Pushbots | `/persona/pushbots`, `lib/pushbots.ts`, `lib/sms.ts`, `app/api/webhooks/pushbot/[id]` | **Started** (D36) — fill a shift by text in waves; needs Twilio (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`) and a number to really send |
+| Pushbots | `/persona/pushbots`, `lib/pushbots.ts`, `lib/sms.ts`, `app/api/webhooks/pushbot/[id]` | **Built** (D36, D81) — shifts filled in waves, reminders, texts from the office with answers back to whoever wrote, numbers bought through Twilio. Tested against a stand-in; needs `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and Twilio's approved UK mobile bundle to really send |
+| AI providers | `lib/ai` | **Built** (D78) — Claude by default; OpenAI and Gemini tested against stand-ins only |
+| Actions | `lib/actions` | **Done** (D79) — shared by forms and Assist |
+| Inbox and setup steps | `/watchboard/inbox`, `lib/inbox.ts`, `lib/setup.ts` | **Done** (D82) |
+| Demo per admin | `lib/demo`, `components/DemoBar.tsx` | **Done** (D84) |
 | Office → Invoice (to councils and clients) | `/office/invoices`, `lib/invoices.ts` | **Done** (D38) — drafts per contract per cycle (D75), or per Package per month at its own rate, from completed visits; issue, paid, void; print/PDF and CSV |
 | Supply → Request, Manage | `/supply/*`, `lib/supply.ts` | **Done** (D39) — Preferred Supply List; ask agencies by link; confirm a worker (agency confirms their checks); hours after the visit |
 | Office → Payers and contracts | `/office/payers`, `/office/payers/rate-cards`, `lib/rates.ts`, `lib/funding.ts` | **Done** (D75) — payers, rate cards (weekday/weekend/bank holiday, minimum, rounding, visit fee), contracts with weekly commissioned hours and split funding; invoices per contract per cycle; Funding on each Package; unfunded visits in Care today and Associate. Open: NHS number / council client ID on invoices |
@@ -42,12 +46,12 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Office → Bid | `/office/bids`, `lib/bids.ts` | **Done** (D42) — referrals entered by hand (logistics only), attainability per call slot, bid / won / lost, won → Package |
 | Supply from Pleasant agencies | Supply → Request links to Aultrum Workspace Supply | **Linked** (D43); inside Flowstate waits on a decision (D43) |
 | Commissioner connections for Bid | — | Waiting on which systems (D42) |
-| Elements | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements` | **Hidden for the pilot** (D54: `NEXT_PUBLIC_ELEMENTS_ON=1` shows them). **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; Flowstate connected in Canvas (3 Dec 2026) |
+| Elements add-on | `/elements/*`, `lib/elements*.ts`, `app/api/webhooks/elements`, `app/api/elements/actions` (D83; Canvas doesn't call it yet) | **Hidden for the pilot** (D54: `NEXT_PUBLIC_ELEMENTS_ON=1` shows them). **Done** (D37) — switch Gateway and Peak on; their screens, events both ways; Flowstate connected in Canvas (3 Dec 2026) |
 | Peak (in Canvas) | `lib/elements-sync.ts`, `lib/carer/screens.ts`, `spec/peak.md` | **Built** (D44–D50) — Chorals (never expire, move with the carer), Passionboard, recognition, praise, Milestones, Gems, Cashbacks with a provider-neutral card-linking connection; the Peak CV (D51); Flowstate sends visits, pick-ups, checks, praise; carer app's Peak screen. Flowstate connected and trusted in Canvas (3 Dec 2026) |
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Plan, Persona Credits and usage limits | `/account/credits`, `lib/billing.ts`, `lib/credits.ts` | **Done** (D65, D77) — Pushbot texts and Assist spend Aultrum ID Allowance credits; daily limits; needs Aultrum ID's `claude/flowstate-allowance` branch merged and deployed to be charged |
 | Preferred carer gender | `lib/gender.ts`, Package page, carer profile | **Done** (D64) — Packages and residents/patients prefer a female or male carer; suggestions and readiness respect it |
-| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 119 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
+| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 139 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
 
 ## Deployed
 
@@ -67,7 +71,9 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 1. **In Canvas (founder):** ~~connect Flowstate by key and trust it under
    Aultrum → Aultrum ID, then switch Peak on in Elements~~ — done 3 Dec 2026.
    Checked live: coordinators and carers both see Peak.
-2. **Settings on Vercel:** `ANTHROPIC_API_KEY` (Assist), `CRON_SECRET` and
+2. **Before `main`:** the shared demo sign-in stops working in production (D84), so each admin needs an account of their own first.
+   **Infrastructure:** Vercel on a paid plan; check production `DATABASE_URL` is Neon's pooled address (builds already use the direct one).
+   **Settings on Vercel:** `ANTHROPIC_API_KEY` (Assist), `CRON_SECRET` and
    `APP_URL` (Associate), Twilio (Pushbots), `RESEND_API_KEY` (email),
    `SIGNUP_CODE`.
 3. **Neon:** move `flowstate-db` to a paid plan before the scheduler or a pilot.
@@ -105,6 +111,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Tenurage patterns ported: AI providers (D78), action registry and UK times (D79), spend guard (D80), texting rules, reminders and numbers (D81), inbox and setup steps (D82), Gateway action endpoint (D83), a demo per admin (D84); Elements → Elements add-on |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D77: Plan and credits page (plans, active carers, Increased Allowance, Persona Credits top-ups); daily carer report to Aultrum ID. Needs Aultrum ID's `claude/flowstate-allowance` branch live, then Stripe |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D76: Persona simplified — one ask box with Add, "Needs you today" in the first screen, Persona panel on phones, full-page chats, tickable tasks on Rounds, clearer Routines and watches; unsent messages are kept |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D75: Payers and contracts — payers, rate cards, contracts with commissioned hours and split funding; invoices per contract per cycle (weekly, four-weekly, monthly); Package funding card; unfunded visits in Care today and Associate; demo reset now clears invoices first |

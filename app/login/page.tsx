@@ -59,7 +59,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </>
           ) : null}
           <LoginForm next={next} demo={DEMO_MODE} />
-          {DEMO_MODE ? <p className="mt-6 rounded-lg bg-subtle px-3 py-2 text-[13px] text-muted">On your computer: admin@flowstate.demo / flowstate123</p> : null}
+          {DEMO_MODE ? <p className="mt-6 rounded-lg bg-subtle px-3 py-2 text-[13px] text-muted">Test sign-in: admin@flowstate.demo / flowstate123</p> : null}
           {signupMode() !== "closed" ? (
             <p className="mt-6 text-center text-[13px] text-muted">
               New to Flowstate?{" "}

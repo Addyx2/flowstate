@@ -406,7 +406,13 @@ export default async function PushbotsPage() {
               </p>
               <ActionForm action={replyAs} submit="Reply as them">
                 <Field label="Carer">
-                  <select name="carerId" required className={inputClass}>
+                  <select
+                    name="carerId"
+                    required
+                    // Whoever was last in the conversation, so it carries on.
+                    defaultValue={texts.find((t) => t.carerId)?.carerId ?? undefined}
+                    className={inputClass}
+                  >
                     {carers.map((c) => (
                       <option key={c.id} value={c.id}>
                         {fullName(c)}
@@ -579,7 +585,8 @@ export default async function PushbotsPage() {
               </p>
             )}
             {user.role === "ADMIN" && !bot.numberSid ? (
-              <Details summary="Connecting a number by hand">
+              <div className="mt-4">
+<Details summary="Connecting a number by hand">
                 <p className="text-[13px] text-muted">
                   In Twilio, set the number&apos;s &ldquo;A message comes
                   in&rdquo; webhook (HTTP POST) to:
@@ -592,6 +599,7 @@ export default async function PushbotsPage() {
                   and whenever a text comes in.
                 </p>
               </Details>
+</div>
             ) : null}
           </Card>
         </aside>
