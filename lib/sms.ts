@@ -4,7 +4,7 @@
 // NOT_SENT, so the page shows exactly what would have gone out.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { chargeText } from "./credits";
+import { spend, spent, textParts } from "./credits";
 import { prisma } from "./db";
 
 // ── Phone numbers (from Pleasant) ────────────────────────────────────────
@@ -152,17 +152,17 @@ export async function sendText(input: {
   let status: TextStatus = "NOT_SENT";
   let providerId: string | null = null;
   // Each text spends from the organisation's credits, within today's limit (D65).
-  const charge =
+  const refusal =
     smsConfigured() && bot?.enabled && bot.number
-      ? await chargeText(input.agencyId, body)
+      ? await spent(input.agencyId, "sms_out", textParts(body))
       : null;
-  if (charge && !charge.ok) {
+  if (refusal) {
     status = "NO_CREDIT";
     console.log(
       JSON.stringify({
         event: "sms_not_sent",
         agencyId: input.agencyId,
-        reason: charge.reason,
+        reason: refusal.reason,
       }),
     );
   } else if (smsConfigured() && bot?.enabled && bot.number) {
@@ -190,8 +190,14 @@ export async function sendText(input: {
       };
       status = res.ok ? "SENT" : "FAILED";
       providerId = json.sid ?? null;
-      if (!res.ok)
-        console.error("sms: twilio refused", res.status, json.message);
+      if (res.ok)
+        await spend(
+          input.agencyId,
+          "sms_out",
+          textParts(body),
+          json.sid ?? undefined,
+        );
+      else console.error("sms: twilio refused", res.status, json.message);
     } catch (error) {
       console.error("sms: send failed", error);
       status = "FAILED";

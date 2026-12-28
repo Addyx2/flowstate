@@ -7,16 +7,22 @@ import { allow } from "./rate-limit";
 // Credits and usage limits (D65). Everything that costs Aultrum money (a
 // Pushbot text, an Assist answer) spends from the organisation's Allowance in
 // Aultrum ID, the same prepaid credits Pleasant's Pushbots and Gateway use
-// (1 credit = 1p; prices live in Aultrum ID, never here). Flowstate asks
-// before each action: when the Allowance says no, the action doesn't happen.
-// If Aultrum ID can't be reached, Flowstate carries on rather than leave a
-// shift unfilled, and the miss is logged. Daily usage limits sit on top, so a
-// runaway routine or a loop can't spend an organisation's credits in a day.
+// (1 credit = 1p; prices live in Aultrum ID, never here).
+//
+// The spend guard (D80, after Tenurage's lib/plans): anything that costs money
+// calls spent() first, which says why it can't go ahead or gives null, and
+// spend() after, once it has really happened. So a failed text or an answer
+// that never came costs nothing. If Aultrum ID can't be reached, Flowstate
+// carries on rather than leave a shift unfilled, and the miss is logged. Daily
+// usage limits sit on top, so a runaway routine or a loop can't spend an
+// organisation's credits in a day.
 
-export type CreditAction = "sms_out" | "sms_in" | "assist_turn";
-export type Charge =
-  | { ok: true; enforced: boolean }
-  | { ok: false; reason: "empty" | "no_plan" | "limit"; message: string };
+export type CreditAction = "sms_out" | "sms_in" | "assist_turn" | "number_month";
+/** Why something that costs money can't go ahead, in words for the person. */
+export interface Refusal {
+  reason: "empty" | "no_plan" | "limit";
+  message: string;
+}
 
 /** Texts over 160 characters go as several parts, each charged. */
 export const textParts = (body: string) =>
@@ -88,119 +94,138 @@ async function agencyName(agencyId: string) {
   );
 }
 
-/** Asks the Allowance to charge one metered action before it happens. */
-export async function spendCredits(
+/** The daily counts one action goes on, each with its limit. */
+function limitsOn(
+  agencyId: string,
+  action: CreditAction,
+  userId?: string | null,
+): { key: string; limit: number; message: string }[] {
+  if (action === "assist_turn")
+    return [
+      ...(userId
+        ? [
+            {
+              key: usageKey("assist", "user", userId),
+              limit: LIMITS.assistPerPerson,
+              message: LIMIT_MESSAGES.assistPerson,
+            },
+          ]
+        : []),
+      {
+        key: usageKey("assist", "org", agencyId),
+        limit: LIMITS.assistPerOrganisation,
+        message: LIMIT_MESSAGES.assistOrganisation,
+      },
+    ];
+  if (action === "sms_out")
+    return [
+      {
+        key: usageKey("texts", "org", agencyId),
+        limit: LIMITS.textsPerOrganisation,
+        message: LIMIT_MESSAGES.texts,
+      },
+    ];
+  return [];
+}
+
+/**
+ * Before anything that costs money: why it can't go ahead, or null when it
+ * can. Reads today's limits and the Allowance and takes nothing.
+ */
+export async function spent(
   agencyId: string,
   action: CreditAction,
   quantity = 1,
-  key: string = randomUUID(),
   userId?: string | null,
-): Promise<Charge> {
-  const res = await productApiJson<{
-    ok?: boolean;
-    enforced?: boolean;
-    reason?: "empty" | "no_plan";
-    message?: string;
-    error?: string;
-  }>("POST", "/allowance/spend", {
-    orgId: agencyId,
-    orgName: await agencyName(agencyId),
-    action,
-    quantity,
-    key: `${agencyId}:${key}`,
-  });
-  if (res?.status === 402 && res.json.reason) {
+): Promise<Refusal | null> {
+  const limits = limitsOn(agencyId, action, userId);
+  const used = await usedToday(limits.map((l) => l.key));
+  const over = limits.find((l) => used(l.key) >= l.limit);
+  if (over) {
+    await record(agencyId, action, quantity, "LIMITED", userId);
+    return { reason: "limit", message: over.message };
+  }
+  const view = await allowanceView(agencyId);
+  if (!view?.enforced) return null;
+  const each = view.prices?.find((p) => p.action === action)?.credits ?? 0;
+  const refusal: Refusal | null = !view.covered
+    ? {
+        reason: "no_plan",
+        message:
+          "This needs a plan. An admin can choose one under Account → Plan and credits.",
+      }
+    : !view.autoTopUp &&
+        (view.balance <= 0 || view.balance < each * quantity)
+      ? {
+          reason: "empty",
+          message:
+            "Your organisation's credits have run out. An admin can top up under Account → Plan and credits.",
+        }
+      : null;
+  if (refusal) {
     console.log(
       JSON.stringify({
         event: "credits_refused",
         agencyId,
         action,
-        reason: res.json.reason,
+        reason: refusal.reason,
       }),
     );
     await record(agencyId, action, quantity, "REFUSED", userId);
-    return {
-      ok: false,
-      reason: res.json.reason,
-      message: res.json.message ?? "Your organisation's credits have run out.",
-    };
   }
-  if (!res || res.status !== 200) {
-    console.error(
-      JSON.stringify({
-        event: "credits_unreachable",
-        agencyId,
-        action,
-        status: res?.status ?? null,
-        error: res?.json.error ?? null,
-      }),
-    );
-    await record(agencyId, action, quantity, "UNREACHABLE", userId);
-    return { ok: true, enforced: false };
-  }
-  await record(
-    agencyId,
-    action,
-    quantity,
-    res.json.enforced ? "CHARGED" : "NOT_ENFORCED",
-    userId,
-  );
-  return { ok: true, enforced: !!res.json.enforced };
+  return refusal;
 }
 
-/** Before an Assist answer: today's limits, then one credit charge. Throws CreditsRefused. */
-export async function chargeAssist(
+/**
+ * After it has happened: counts it towards today's limits and charges the
+ * Allowance. The same key is only ever charged once. Never throws, and never
+ * undoes what was done.
+ */
+export async function spend(
   agencyId: string,
-  userId: string,
+  action: CreditAction,
+  quantity = 1,
+  key: string = randomUUID(),
+  userId?: string | null,
 ): Promise<void> {
-  if (
-    !(await allow(
-      usageKey("assist", "user", userId),
-      LIMITS.assistPerPerson,
-      DAY,
-    ))
-  ) {
-    await record(agencyId, "assist_turn", 1, "LIMITED", userId);
-    throw new CreditsRefused("limit", LIMIT_MESSAGES.assistPerson);
+  try {
+    for (const l of limitsOn(agencyId, action, userId))
+      await allow(l.key, l.limit, DAY);
+    const res = await productApiJson<{
+      enforced?: boolean;
+      reason?: string;
+      error?: string;
+    }>("POST", "/allowance/spend", {
+      orgId: agencyId,
+      orgName: await agencyName(agencyId),
+      action,
+      quantity,
+      key: `${agencyId}:${key}`,
+    });
+    // Two things at once can use the last credits between them: it's done, so it's written down as unpaid.
+    const outcome =
+      res?.status === 200
+        ? res.json.enforced
+          ? "CHARGED"
+          : "NOT_ENFORCED"
+        : res?.status === 402
+          ? "UNPAID"
+          : "UNREACHABLE";
+    if (outcome === "UNPAID" || outcome === "UNREACHABLE")
+      console.error(
+        JSON.stringify({
+          event: "credits_not_charged",
+          agencyId,
+          action,
+          outcome,
+          status: res?.status ?? null,
+          error: res?.json.error ?? res?.json.reason ?? null,
+        }),
+      );
+    await record(agencyId, action, quantity, outcome, userId);
+  } catch (error) {
+    console.error("credits: spend failed", action, error);
   }
-  if (
-    !(await allow(
-      usageKey("assist", "org", agencyId),
-      LIMITS.assistPerOrganisation,
-      DAY,
-    ))
-  ) {
-    await record(agencyId, "assist_turn", 1, "LIMITED", userId);
-    throw new CreditsRefused("limit", LIMIT_MESSAGES.assistOrganisation);
-  }
-  const charge = await spendCredits(
-    agencyId,
-    "assist_turn",
-    1,
-    randomUUID(),
-    userId,
-  );
-  if (!charge.ok) throw new CreditsRefused(charge.reason, charge.message);
-}
-
-/** Before a Pushbot text goes out: today's limit, then its parts. */
-export async function chargeText(
-  agencyId: string,
-  body: string,
-  key?: string,
-): Promise<Charge> {
-  const parts = textParts(body);
-  if (
-    !(await allow(
-      usageKey("texts", "org", agencyId),
-      LIMITS.textsPerOrganisation,
-      DAY,
-    ))
-  ) {
-    await record(agencyId, "sms_out", parts, "LIMITED");
-    return { ok: false, reason: "limit", message: LIMIT_MESSAGES.texts };
-  }
-  return spendCredits(agencyId, "sms_out", parts, key);
 }
 
 export interface AllowanceView {
@@ -241,25 +266,16 @@ export async function allowanceView(
   return res?.status === 200 ? res.json : null;
 }
 
-/** Whether a Pushbot can start texting: false only when the Allowance is enforced and can't pay. */
-export async function canSpend(
-  agencyId: string,
-): Promise<{ ok: true } | { ok: false; message: string }> {
-  const view = await allowanceView(agencyId);
-  if (!view || !view.enforced) return { ok: true };
-  if (!view.covered)
-    return {
-      ok: false,
-      message:
-        "Pushbot texts need a plan. An admin can choose one in Aultrum Workspace under Allowance.",
-    };
-  if (view.balance <= 0 && !view.autoTopUp)
-    return {
-      ok: false,
-      message:
-        "Your organisation's credits have run out. An admin can top up in Aultrum Workspace under Allowance.",
-    };
-  return { ok: true };
+/** How often each daily count has been used today. */
+async function usedToday(keys: string[], now = new Date()) {
+  const from = Math.floor(now.getTime() / (DAY * 1000)) * DAY * 1000;
+  const rows = keys.length
+    ? await prisma.rateLimit.findMany({ where: { key: { in: keys } } })
+    : [];
+  return (key: string) => {
+    const row = rows.find((r) => r.key === key);
+    return row?.windowStart.getTime() === from ? row.count : 0;
+  };
 }
 
 /** How much of today's limits has been used, for the Credits page. */
@@ -268,26 +284,14 @@ export async function usageToday(
   userId: string,
   now = new Date(),
 ) {
-  const windowStart = new Date(
-    Math.floor(now.getTime() / (DAY * 1000)) * DAY * 1000,
+  const count = await usedToday(
+    [
+      usageKey("assist", "user", userId),
+      usageKey("assist", "org", agencyId),
+      usageKey("texts", "org", agencyId),
+    ],
+    now,
   );
-  const rows = await prisma.rateLimit.findMany({
-    where: {
-      key: {
-        in: [
-          usageKey("assist", "user", userId),
-          usageKey("assist", "org", agencyId),
-          usageKey("texts", "org", agencyId),
-        ],
-      },
-    },
-  });
-  const count = (key: string) => {
-    const row = rows.find((r) => r.key === key);
-    return row && row.windowStart.getTime() === windowStart.getTime()
-      ? row.count
-      : 0;
-  };
   return {
     assistMine: {
       used: count(usageKey("assist", "user", userId)),

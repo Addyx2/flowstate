@@ -9,7 +9,7 @@
 import type { PushbotCampaign } from "@prisma/client";
 
 import { recordAudit, type AuditActor } from "./audit";
-import { canSpend, spendCredits } from "./credits";
+import { spend, spent } from "./credits";
 import { prisma } from "./db";
 import { sendEmail } from "./email";
 import { fmtRange, fullName } from "./format";
@@ -134,8 +134,8 @@ export async function startCampaign(
     })
   )
     return { ok: false, error: "Already filling this shift by text." };
-  const credits = await canSpend(agencyId);
-  if (!credits.ok) return { ok: false, error: credits.message };
+  const refusal = await spent(agencyId, "sms_out");
+  if (refusal) return { ok: false, error: refusal.message };
   const bot = await pushbotFor(agencyId);
   const campaign = await prisma.pushbotCampaign.create({
     data: {
@@ -392,7 +392,7 @@ export async function handleInbound(
     },
   });
   // A text received costs a credit, but is always handled: a carer's YES or an emergency never waits on credits (D65).
-  await spendCredits(bot.agencyId, "sms_in", 1, providerId ?? undefined);
+  await spend(bot.agencyId, "sms_in", 1, providerId ?? undefined);
 
   // Safety first: any hint of an emergency gets 999, and the office is told.
   if (looksLikeEmergency(body)) {

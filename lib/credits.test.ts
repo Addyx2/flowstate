@@ -8,9 +8,8 @@ import { after, before, test } from "node:test";
 import { prisma } from "@/lib/db";
 
 import {
-  chargeAssist,
-  CreditsRefused,
-  spendCredits,
+  spend,
+  spent,
   textParts,
 } from "./credits";
 import { handleInbound } from "./pushbots";
@@ -38,6 +37,24 @@ let pushbotId = "";
 before(async () => {
   aid = createServer(async (req, res) => {
     res.setHeader("Content-Type", "application/json");
+    if (req.method === "GET" && req.url?.startsWith("/api/v1/allowance?")) {
+      if (mode === "down") {
+        res.statusCode = 503;
+        return res.end("{}");
+      }
+      return res.end(
+        JSON.stringify({
+          enforced: true,
+          covered: true,
+          autoTopUp: false,
+          balance: mode === "refuse" ? 0 : 7,
+          prices: [
+            { action: "assist_turn", credits: 5 },
+            { action: "sms_out", credits: 5 },
+          ],
+        }),
+      );
+    }
     if (req.method === "POST" && req.url === "/api/v1/allowance/spend") {
       spends.push(JSON.parse(await read(req)));
       if (mode === "down") {
@@ -89,56 +106,62 @@ test("long texts are charged by part", () => {
 });
 
 test(
-  "a spend is charged, refused when the Allowance is empty, and never blocks when Aultrum ID is down",
+  "spent() asks and takes nothing; spend() charges once it's done; neither blocks when Aultrum ID is down",
   { skip },
   async () => {
     mode = "ok";
-    assert.deepEqual(await spendCredits(agencyId, "assist_turn", 1, "k1"), {
-      ok: true,
-      enforced: true,
-    });
+    assert.equal(await spent(agencyId, "assist_turn"), null);
+    assert.equal(spends.length, 0, "asking costs nothing");
+    await spend(agencyId, "assist_turn", 1, "k1");
     assert.equal(
       spends.at(-1)?.key,
       `${agencyId}:k1`,
       "keys are per organisation, so a retry is charged once",
     );
+    assert.equal(
+      (await spent(agencyId, "sms_out", 2))?.reason,
+      "empty",
+      "two parts cost more than is left",
+    );
     mode = "refuse";
-    const refused = await spendCredits(agencyId, "assist_turn");
-    assert.equal(refused.ok, false);
+    assert.equal((await spent(agencyId, "assist_turn"))?.reason, "empty");
+    await spend(agencyId, "assist_turn");
     mode = "down";
-    assert.deepEqual(await spendCredits(agencyId, "assist_turn"), {
-      ok: true,
-      enforced: false,
-    });
+    assert.equal(await spent(agencyId, "assist_turn"), null);
+    await spend(agencyId, "assist_turn");
     const outcomes = (
       await prisma.creditUse.findMany({
         where: { agencyId },
         orderBy: { createdAt: "asc" },
       })
     ).map((u) => u.outcome);
-    assert.deepEqual(outcomes, ["CHARGED", "REFUSED", "UNREACHABLE"]);
+    assert.deepEqual(outcomes, [
+      "CHARGED",
+      "REFUSED",
+      "REFUSED",
+      "UNPAID",
+      "UNREACHABLE",
+    ]);
   },
 );
 
-test(
-  "Assist stops at a person's daily limit, and when credits run out",
-  { skip },
-  async () => {
-    mode = "ok";
-    const userId = `credits-user-${Date.now()}`;
-    await chargeAssist(agencyId, userId);
-    await chargeAssist(agencyId, userId);
-    await assert.rejects(
-      chargeAssist(agencyId, userId),
-      (e) => e instanceof CreditsRefused && e.reason === "limit",
-    );
-    mode = "refuse";
-    await assert.rejects(
-      chargeAssist(agencyId, `${userId}-2`),
-      (e) => e instanceof CreditsRefused && e.reason === "empty",
-    );
-  },
-);
+test("Assist stops at a person's daily limit", { skip }, async () => {
+  mode = "ok";
+  const userId = `credits-user-${Date.now()}`;
+  for (let i = 0; i < 2; i++) {
+    assert.equal(await spent(agencyId, "assist_turn", 1, userId), null);
+    await spend(agencyId, "assist_turn", 1, undefined, userId);
+  }
+  assert.equal(
+    (await spent(agencyId, "assist_turn", 1, userId))?.reason,
+    "limit",
+  );
+  assert.equal(
+    await spent(agencyId, "assist_turn", 1, `${userId}-2`),
+    null,
+    "someone else can still ask",
+  );
+});
 
 test(
   "no credits: a text isn't sent, but a text received is still answered",

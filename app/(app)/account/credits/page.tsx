@@ -8,12 +8,13 @@ import { CheckoutButton } from "./CheckoutButton";
 export const metadata = { title: "Plan and credits" };
 export const dynamic = "force-dynamic";
 
-const ACTION_LABEL: Record<string, string> = { sms_out: "Pushbot texts sent", sms_in: "Pushbot texts received", assist_turn: "Assist answers" };
+const ACTION_LABEL: Record<string, string> = { sms_out: "Pushbot texts sent", sms_in: "Pushbot texts received", assist_turn: "Assist answers", number_month: "Pushbot numbers, by the month" };
 const OUTCOME: Record<string, { label: string; tone: "ok" | "info" | "warn" | "bad" | "muted" }> = {
   CHARGED: { label: "Charged", tone: "ok" },
   NOT_ENFORCED: { label: "Not charged yet", tone: "info" },
   UNREACHABLE: { label: "Not charged (Aultrum ID unreachable)", tone: "muted" },
   REFUSED: { label: "Refused: no credits", tone: "bad" },
+  UNPAID: { label: "Used after credits ran out", tone: "warn" },
   LIMITED: { label: "Stopped by today's limit", tone: "warn" },
 };
 

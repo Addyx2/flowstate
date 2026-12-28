@@ -5,7 +5,7 @@
 import { prisma } from "./db";
 import type { Provider } from "./ai";
 import { MAX_HISTORY, runAssist } from "./assist";
-import { chargeAssist } from "./credits";
+import { CreditsRefused, spend, spent } from "./credits";
 
 /** The person's own rules (Associate directives), which Assist follows in their chats. */
 export async function userRules(userId: string): Promise<string[]> {
@@ -192,7 +192,8 @@ export async function sendMessage(
   ].slice(-(MAX_HISTORY - 1));
 
   // Each answer spends from the organisation's credits, within today's limits (D65).
-  await chargeAssist(user.agencyId, user.id);
+  const refusal = await spent(user.agencyId, "assist_turn", 1, user.id);
+  if (refusal) throw new CreditsRefused(refusal.reason, refusal.message);
   const reply = await runAssist(user.agencyId, user.id, history, providers, {
     readOnly: opts.readOnly,
     rules: await userRules(user.id),
@@ -200,6 +201,7 @@ export async function sendMessage(
       (existing ? chatMode(existing.mode) : (opts.mode ?? "ASSIST")) ===
       "ASSOCIATE",
   });
+  await spend(user.agencyId, "assist_turn", 1, undefined, user.id);
   const answer: StoredTurn = {
     role: "assistant",
     text: reply.text,
