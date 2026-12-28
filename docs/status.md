@@ -111,7 +111,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
-| 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Shared demo sign-in kept in production; repository made private (D85); released to `main` |
+| 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Shared demo sign-in kept in production (D85); released to `main`. The founder is making the repository private in GitHub |
 | 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Tenurage patterns ported: AI providers (D78), action registry and UK times (D79), spend guard (D80), texting rules, reminders and numbers (D81), inbox and setup steps (D82), Gateway action endpoint (D83), a demo per admin (D84); Elements → Elements add-on |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D77: Plan and credits page (plans, active carers, Increased Allowance, Persona Credits top-ups); daily carer report to Aultrum ID. Needs Aultrum ID's `claude/flowstate-allowance` branch live, then Stripe |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D76: Persona simplified — one ask box with Add, "Needs you today" in the first screen, Persona panel on phones, full-page chats, tickable tasks on Rounds, clearer Routines and watches; unsent messages are kept |

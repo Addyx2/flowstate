@@ -1062,5 +1062,5 @@ D73 and D74 where they differ:
   Supersedes the last point of D84; each admin's own demo is unchanged.
 - That organisation isn't a D84 demo: with Twilio on and a number added, its
   texts would be real. Close the sign-in or change its password before then.
-- The repository becomes private. Its earlier contents were public, so still
+- The founder will make the repository private. Its contents have been public, so still
   keep secrets, customer names and prices out of it.
