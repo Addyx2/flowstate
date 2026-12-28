@@ -6,6 +6,7 @@ import { recordAudit } from "../audit";
 import { isOfficeRole } from "../permissions";
 import type { Action, Ctx, Outcome } from "./action";
 import { caseActions } from "./cases";
+import { pushbotActions } from "./pushbots";
 import { roundActions } from "./rounds";
 import { shiftActions } from "./shifts";
 
@@ -16,6 +17,7 @@ export const ACTIONS: Record<string, Action> = {
   ...shiftActions,
   ...caseActions,
   ...roundActions,
+  ...pushbotActions,
 };
 
 const actionNamed = (name: string) =>

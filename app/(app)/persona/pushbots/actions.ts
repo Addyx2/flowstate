@@ -4,11 +4,15 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { FormState } from "@/components/ActionForm";
+import { runAction } from "@/lib/actions";
+import { formInput } from "@/lib/actions/schema";
 import { recordAudit } from "@/lib/audit";
 import { requireAdmin, requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { cancelCampaign, pushbotFor, startCampaign } from "@/lib/pushbots";
-import { toE164 } from "@/lib/sms";
+import { provisionNumber } from "@/lib/pushbot-number";
+import { cancelCampaign, pushbotFor } from "@/lib/pushbots";
+import { senderProblem } from "@/lib/sender-id";
+import { displayPhone, toE164 } from "@/lib/sms";
 
 const PATH = "/persona/pushbots";
 
@@ -17,18 +21,46 @@ export async function startFilling(
   formData: FormData,
 ): Promise<FormState> {
   const user = await requireOffice();
-  const result = await startCampaign(
-    user.agencyId,
-    String(formData.get("shiftId") ?? ""),
+  const result = await runAction("fill_by_text", formInput(formData), {
     user,
-  );
+    via: "form",
+  });
+  revalidatePath(PATH);
+  return result.ok ? { ok: result.message } : { error: result.error };
+}
+
+/** Texts a carer something the office wrote; their answer comes back to whoever sent it. */
+export async function sendCarerText(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireOffice();
+  const result = await runAction("text_carer", formInput(formData), {
+    user,
+    via: "form",
+  });
+  revalidatePath(PATH);
+  return result.ok ? { ok: `${result.message}.` } : { error: result.error };
+}
+
+export async function buyNumber(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireAdmin();
+  if (formData.get("agree") !== "on")
+    return { error: "Tick the box to agree to the monthly charge." };
+  const bot = await pushbotFor(user.agencyId);
+  const result = await provisionNumber(bot.id);
   revalidatePath(PATH);
   if (!result.ok) return { error: result.error };
-  return {
-    ok: result.offered
-      ? `Offered to ${result.offered} carer${result.offered === 1 ? "" : "s"}.`
-      : "Nobody could be offered it.",
-  };
+  await recordAudit(user, {
+    action: "pushbot.number",
+    summary: `Bought ${displayPhone(result.number)} for ${bot.name}`,
+    targetType: "Pushbot",
+    targetId: bot.id,
+  });
+  return { ok: `${bot.name}'s number is ${displayPhone(result.number)}.` };
 }
 
 export async function stopFilling(formData: FormData): Promise<void> {
@@ -47,6 +79,12 @@ const settings = z.object({
   number: z.string().trim().max(20).optional(),
   waveSize: z.coerce.number().int().min(1).max(20),
   waveGapMins: z.coerce.number().int().min(15).max(240),
+  reminders: z.literal("on").optional(),
+  reminderAt: z
+    .string()
+    .regex(/^(0[89]|1\d):[0-5]\d$/, "Reminders go between 8am and 8pm."),
+  textAs: z.enum(["name", "number"]),
+  senderId: z.string().trim().max(20).optional(),
 });
 
 export async function saveSettings(
@@ -62,7 +100,15 @@ export async function saveSettings(
       error:
         "That number doesn't look right. Use the full number, e.g. +44 7700 900123.",
     };
+  const senderId = parsed.data.senderId || null;
+  const problem = senderId && senderProblem(senderId, user.agency.name);
+  if (problem) return { error: problem };
   const bot = await pushbotFor(user.agencyId);
+  // A bought number is changed by Aultrum, not by typing over it.
+  if (bot.numberSid && number !== bot.number)
+    return {
+      error: `${bot.name}'s number was bought through Flowstate, so it can't be changed here.`,
+    };
   if (
     number &&
     (await prisma.pushbot.findFirst({ where: { number, id: { not: bot.id } } }))
@@ -78,6 +124,10 @@ export async function saveSettings(
       number,
       waveSize: parsed.data.waveSize,
       waveGapMins: parsed.data.waveGapMins,
+      reminders: parsed.data.reminders === "on",
+      reminderAt: parsed.data.reminderAt,
+      textAs: parsed.data.textAs,
+      senderId,
     },
   });
   await recordAudit(user, {

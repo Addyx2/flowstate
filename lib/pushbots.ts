@@ -5,24 +5,41 @@
 // The first carer to reply YES is booked through bookShift, under the same
 // rules as the buttons; everyone else still holding the offer is told it's
 // gone. If nobody takes it, the next wave goes out after a gap. When there's
-// nobody left, or the shift is about to start, the office is emailed.
+// nobody left, or the shift is about to start, the office is told.
+//
+// The rules for every text (D81): only between 8am and 8pm UK time; shift
+// details only, never care details; anything that changes data waits for YES
+// and its code; and an answer to something the office wrote goes back to
+// whoever wrote it.
 import type { PushbotCampaign } from "@prisma/client";
 
 import { recordAudit, type AuditActor } from "./audit";
 import { spend, spent } from "./credits";
+import { careDetail } from "./care-detail";
 import { prisma } from "./db";
-import { sendEmail } from "./email";
-import { fmtRange, fullName } from "./format";
+import { fmtDay, fmtRange, fmtTime, fullName } from "./format";
+import { sendToInbox } from "./inbox";
+import { payForNumbers } from "./pushbot-number";
 import { bookShift, offerDeclined, suggestCarers } from "./shifts";
 import {
+  cantMakeIt,
+  displayPhone,
   EMERGENCY_REPLY,
   looksLikeEmergency,
   optOutWord,
   parseOfferReply,
   sendText,
+  sendWaiting,
+  smsConfigured,
   toE164,
 } from "./sms";
-import { absoluteUrl } from "./url";
+import {
+  addDays,
+  londonDay,
+  londonTime,
+  nextTextingTime,
+  textingHours,
+} from "./time";
 
 export const KEEP_TEXT_DAYS = 90;
 /** A wave isn't sent this close to the start; the office is told instead. */
@@ -46,16 +63,19 @@ export async function pushbotFor(agencyId: string) {
   );
 }
 
-/** Four digits, not already in use on another open offer to the same carer. */
-async function offerCode(carerId: string): Promise<string> {
-  const used = new Set(
-    (
-      await prisma.shiftOffer.findMany({
-        where: { carerId, status: "OFFERED" },
-        select: { code: true },
-      })
-    ).map((o) => o.code),
-  );
+/** Four digits, not already in use on anything else open for the same carer. */
+async function freeCode(carerId: string): Promise<string> {
+  const [offers, asked] = await Promise.all([
+    prisma.shiftOffer.findMany({
+      where: { carerId, status: "OFFERED" },
+      select: { code: true },
+    }),
+    prisma.textRequest.findMany({
+      where: { carerId, usedAt: null },
+      select: { code: true },
+    }),
+  ]);
+  const used = new Set([...offers, ...asked].map((o) => o.code));
   for (;;) {
     const code = String(1000 + Math.floor(Math.random() * 9000));
     if (!used.has(code)) return code;
@@ -108,13 +128,15 @@ export async function candidates(agencyId: string, shiftId: string) {
 }
 
 export type StartResult =
-  | { ok: true; campaignId: string; offered: number }
+  /** `from`: too early or late to text, so the first ones go then. */
+  | { ok: true; campaignId: string; offered: number; from: Date | null }
   | { ok: false; error: string };
 
 export async function startCampaign(
   agencyId: string,
   shiftId: string,
   by: AuditActor,
+  now = new Date(),
 ): Promise<StartResult> {
   const shift = await prisma.shift.findFirst({
     where: { id: shiftId, agencyId },
@@ -123,10 +145,17 @@ export async function startCampaign(
   if (!shift) return { ok: false, error: "Shift not found." };
   if (shift.status !== "OPEN" || shift.carerId)
     return { ok: false, error: "Only an open shift can be filled." };
-  if (shift.startAt.getTime() - Date.now() < CUTOFF_MINS * 60_000)
+  if (shift.startAt.getTime() - now.getTime() < CUTOFF_MINS * 60_000)
     return {
       ok: false,
       error: "That shift starts too soon to fill by text. Ring round instead.",
+    };
+  const from = nextTextingTime(now);
+  if (shift.startAt.getTime() - from.getTime() < CUTOFF_MINS * 60_000)
+    return {
+      ok: false,
+      error:
+        "Texts only go out between 8am and 8pm, and that shift starts before then. Ring round instead.",
     };
   if (
     await prisma.pushbotCampaign.findFirst({
@@ -144,6 +173,7 @@ export async function startCampaign(
       startedById: by.id,
       waveSize: clamp(bot.waveSize, 1, 20),
       waveGapMins: clamp(bot.waveGapMins, 15, 240),
+      nextWaveAt: from > now ? from : null,
     },
   });
   await recordAudit(by, {
@@ -152,12 +182,20 @@ export async function startCampaign(
     targetType: "Shift",
     targetId: shift.id,
   });
-  const offered = await runWave(campaign);
-  return { ok: true, campaignId: campaign.id, offered };
+  if (from > now)
+    return { ok: true, campaignId: campaign.id, offered: 0, from };
+  const offered = await runWave(campaign, now);
+  return { ok: true, campaignId: campaign.id, offered, from: null };
 }
 
 /** Offers the shift to the next few carers. Returns how many were offered. */
-async function runWave(campaign: PushbotCampaign): Promise<number> {
+async function runWave(
+  campaign: PushbotCampaign,
+  now: Date,
+): Promise<number> {
+  const nextWaveAt = nextTextingTime(
+    new Date(now.getTime() + campaign.waveGapMins * 60_000),
+  );
   const shift = await prisma.shift.findUnique({
     where: { id: campaign.shiftId },
     include: { package: true, agency: true },
@@ -175,14 +213,14 @@ async function runWave(campaign: PushbotCampaign): Promise<number> {
       await prisma.pushbotCampaign.update({
         where: { id: campaign.id },
         data: {
-          nextWaveAt: new Date(Date.now() + campaign.waveGapMins * 60_000),
+          nextWaveAt,
         },
       });
     return 0;
   }
   const area = shift.package.postcode?.split(" ")[0]?.toUpperCase();
   for (const c of next) {
-    const code = await offerCode(c.carerId);
+    const code = await freeCode(c.carerId);
     const offer = await prisma.shiftOffer.create({
       data: {
         agencyId: campaign.agencyId,
@@ -193,20 +231,25 @@ async function runWave(campaign: PushbotCampaign): Promise<number> {
         note: c.why,
       },
     });
-    await sendText({
+    await sendText(
+      {
       agencyId: campaign.agencyId,
       to: c.phone!,
       carerId: c.carerId,
       offerId: offer.id,
+      needsReply: true,
+      expiresAt: shift.startAt,
       body: `${shift.agency.name}: a shift ${fmtRange(shift.startAt, shift.endAt)} at ${shift.package.name}${area ? ` (${area})` : ""}. Reply YES ${code} to take it or NO ${code}. First to reply gets it. Text STOP to stop these texts.`,
-    });
+      },
+      now,
+    );
   }
   await prisma.pushbotCampaign.update({
     where: { id: campaign.id },
     data: {
       wave: { increment: 1 },
       offersSent: { increment: next.length },
-      nextWaveAt: new Date(Date.now() + campaign.waveGapMins * 60_000),
+      nextWaveAt,
     },
   });
   return next.length;
@@ -244,6 +287,8 @@ async function finish(campaign: PushbotCampaign, outcome: Outcome) {
         to: phone,
         carerId: o.carerId,
         offerId: o.id,
+        needsReply: true,
+        expiresAt: shift.startAt,
         body: `${shift.agency.name}: the shift ${end(label)} is no longer available. Thanks, no need to reply.`,
       });
   }
@@ -252,25 +297,16 @@ async function finish(campaign: PushbotCampaign, outcome: Outcome) {
       outcome === "exhausted"
         ? "Pushbots has offered it to everyone who could take it, and nobody has."
         : "It's about to start and nobody has taken it.";
-    await tellOffice(
-      campaign.agencyId,
-      `Not filled: ${label}`,
-      `${why}\n\nShift: ${label}\nSee it: ${await absoluteUrl("/persona/pushbots")}\n\nThe Pushbots page shows who was offered it, and why others weren't.`,
-    );
+    await sendToInbox(campaign.agencyId, {
+      key: `fill:${shift.id}`,
+      from: "pushbots",
+      title: `Not filled: ${label}`,
+      body: `${why} The Pushbots page shows who was offered it, and why others weren't.`,
+      href: "/persona/pushbots",
+      urgent: true,
+      email: "office",
+    });
   }
-}
-
-async function tellOffice(agencyId: string, subject: string, text: string) {
-  const office = await prisma.user.findMany({
-    where: {
-      agencyId,
-      role: { in: ["ADMIN", "COORDINATOR"] },
-      deactivatedAt: null,
-    },
-    select: { email: true },
-  });
-  for (const u of office)
-    await sendEmail({ to: u.email, subject, text }).catch(() => undefined);
 }
 
 export async function cancelCampaign(
@@ -307,14 +343,14 @@ export async function tickCampaigns(now = new Date()) {
         await finish(c, "cancelled");
       else if (c.shift.startAt.getTime() - now.getTime() < CUTOFF_MINS * 60_000)
         await finish(c, "expired");
-      else if (c.nextWaveAt && c.nextWaveAt <= now) {
+      else if (c.nextWaveAt && c.nextWaveAt <= now && textingHours(now)) {
         // Claim the wave, so two servers ticking at once don't both send it.
         const claimed = await prisma.pushbotCampaign.updateMany({
           where: { id: c.id, nextWaveAt: c.nextWaveAt },
           data: { nextWaveAt: null },
         });
         if (claimed.count === 1) {
-          await runWave(c);
+          await runWave(c, now);
           waves++;
         }
       }
@@ -327,7 +363,152 @@ export async function tickCampaigns(now = new Date()) {
       createdAt: { lt: new Date(now.getTime() - KEEP_TEXT_DAYS * 86_400_000) },
     },
   });
-  return { running: running.length, waves };
+  const waiting = await sendWaiting(now);
+  const reminders = await sendReminders(now);
+  await payForNumbers(now);
+  return { running: running.length, waves, waiting, reminders };
+}
+
+// ── Reminders ────────────────────────────────────────────────────────────
+
+/**
+ * The day before, one text a carer with all of tomorrow's visits: when the
+ * first starts and the last ends. Only from a Pushbot that's on with a number.
+ */
+export async function sendReminders(
+  now = new Date(),
+  agencyId?: string,
+): Promise<number> {
+  if (!textingHours(now) || !smsConfigured()) return 0;
+  const today = londonDay(now);
+  const day = addDays(today, 1);
+  const bots = await prisma.pushbot.findMany({
+    where: { agencyId, enabled: true, reminders: true, number: { not: null } },
+    include: { agency: { select: { name: true } } },
+  });
+  let sent = 0;
+  for (const bot of bots) {
+    if (now < londonTime(today, bot.reminderAt)!) continue;
+    const shifts = await prisma.shift.findMany({
+      where: {
+        agencyId: bot.agencyId,
+        status: "BOOKED",
+        startAt: {
+          gte: londonTime(day)!,
+          lt: londonTime(addDays(day, 1))!,
+        },
+        carer: {
+          status: "ACTIVE",
+          smsOptOutAt: null,
+          phone: { not: null },
+          reminders: { none: { day } },
+        },
+      },
+      include: { carer: true, package: true },
+      orderBy: { startAt: "asc" },
+    });
+    const byCarer = new Map<string, typeof shifts>();
+    for (const s of shifts)
+      byCarer.set(s.carerId!, [...(byCarer.get(s.carerId!) ?? []), s]);
+    for (const [carerId, theirs] of byCarer) {
+      if (sent >= 60) return sent; // the rest go with the next tick
+      const phone = toE164(theirs[0]!.carer!.phone);
+      if (!phone) continue;
+      // Claimed first, so two servers can't both send it.
+      const { count } = await prisma.shiftReminder.createMany({
+        data: [{ agencyId: bot.agencyId, carerId, day }],
+        skipDuplicates: true,
+      });
+      if (!count) continue;
+      const first = theirs[0]!;
+      const last = theirs.reduce((a, b) => (b.endAt > a.endAt ? b : a));
+      const what =
+        theirs.length === 1
+          ? `${fmtTime(first.startAt)} to ${fmtTime(first.endAt)} at ${first.package.name}`
+          : `${theirs.length} visits, the first at ${fmtTime(first.startAt)} (${first.package.name}), the last ending ${fmtTime(last.endAt)}`;
+      await sendText(
+        {
+          agencyId: bot.agencyId,
+          to: phone,
+          carerId,
+          expiresAt: first.startAt,
+          body: `${bot.agency.name}: a reminder that you're booked tomorrow, ${fmtDay(first.startAt)}: ${end(what)} Reply if you can't make it.`,
+        },
+        now,
+      );
+      sent++;
+    }
+  }
+  return sent;
+}
+
+// ── A text from the office ───────────────────────────────────────────────
+
+export type TextResult =
+  | { ok: true; message: string }
+  | { ok: false; error: string };
+
+/** Texts a carer something the office wrote. Their answer goes back to whoever wrote it. */
+export async function textCarer(
+  by: { id: string; agencyId: string },
+  carerId: string,
+  message: string,
+  now = new Date(),
+): Promise<TextResult> {
+  const carer = await prisma.carer.findFirst({
+    where: { id: carerId, agencyId: by.agencyId, status: { not: "INACTIVE" } },
+    include: { agency: { select: { name: true } } },
+  });
+  if (!carer) return { ok: false, error: "Carer not found." };
+  const said = message.trim();
+  if (!said) return { ok: false, error: "Write the text." };
+  const care = careDetail(said);
+  if (care)
+    return {
+      ok: false,
+      error: `Texts carry shift details only. Take out "${care}" and use your care-records system for that.`,
+    };
+  const phone = toE164(carer.phone);
+  if (!phone)
+    return { ok: false, error: `${fullName(carer)} has no mobile number.` };
+  if (carer.smsOptOutAt)
+    return { ok: false, error: `${fullName(carer)} has turned texts off.` };
+  const status = await sendText(
+    {
+      agencyId: by.agencyId,
+      to: phone,
+      carerId: carer.id,
+      sentById: by.id,
+      needsReply: true,
+      body: `${carer.agency.name}: ${said}`,
+    },
+    now,
+  );
+  switch (status) {
+    case "SENT":
+      return { ok: true, message: `Texted ${fullName(carer)}` };
+    case "WAITING":
+      return {
+        ok: true,
+        message: `Text to ${fullName(carer)} goes at 8am: texts only go out between 8am and 8pm`,
+      };
+    case "NO_CREDIT":
+      return {
+        ok: false,
+        error:
+          "It wasn't sent: your organisation is out of credits or at today's limit.",
+      };
+    case "NOT_SENT":
+      return {
+        ok: false,
+        error: "It wasn't sent: Pushbot is off or has no number yet.",
+      };
+    default:
+      return {
+        ok: false,
+        error: "The phone network didn't accept it. Try again, or ring them.",
+      };
+  }
 }
 
 const LAST_TICK = "pushbots-last-tick";
@@ -386,7 +567,10 @@ export async function handleInbound(
       carerId: carer?.id ?? null,
       direction: "IN",
       phone,
-      body: body.slice(0, 640),
+      // Care details aren't kept, even when someone texts them in (docs/scope.md).
+      body: careDetail(body)
+        ? "[Not kept: it may hold care details]"
+        : body.slice(0, 640),
       status: "RECEIVED",
       providerId,
     },
@@ -396,11 +580,15 @@ export async function handleInbound(
 
   // Safety first: any hint of an emergency gets 999, and the office is told.
   if (looksLikeEmergency(body)) {
-    await tellOffice(
-      bot.agencyId,
-      `Urgent: a text to ${bot.name} may be about an emergency`,
-      `${carer ? fullName(carer) : "Someone"} (${phone}) texted ${bot.name}:\n\n"${body.slice(0, 500)}"\n\nThey were told to ring 999. Please call them back now.`,
-    );
+    await sendToInbox(bot.agencyId, {
+      key: `emergency:${providerId ?? `${phone}:${Date.now()}`}`,
+      from: "pushbots",
+      title: `A text to ${bot.name} may be about an emergency`,
+      body: `${carer ? fullName(carer) : "Someone"} (${displayPhone(phone)}) texted.${careDetail(body) ? "" : ` They said: "${body.slice(0, 500)}"`} They were told to ring 999. Please call them back now.`,
+      href: "/persona/pushbots",
+      urgent: true,
+      email: "office",
+    });
     return EMERGENCY_REPLY;
   }
   if (!carer) return null; // not one of this organisation's carers
@@ -416,30 +604,51 @@ export async function handleInbound(
       : "Texts from this number are back on. Text STOP at any time to stop them.";
   }
 
+  if (careDetail(body)) {
+    await sendToInbox(bot.agencyId, {
+      key: `text:${phone}`,
+      from: "pushbots",
+      title: `Ring ${fullName(carer)}`,
+      body: "They texted something that may hold care details, so it wasn't kept. They've been asked to ring the office.",
+      href: `/workforce/directory/${carer.id}`,
+    });
+    return "Please don't text care details: we haven't kept that one. Ring the office about it, or use your care-records system.";
+  }
+
   const answer = parseOfferReply(body);
   if (!answer)
-    return `Sorry, ${bot.name} only understands YES or NO with the code from an offer. For anything else, please call the office.`;
-  const open = await prisma.shiftOffer.findMany({
-    where: { carerId: carer.id, status: "OFFERED" },
-    include: { shift: { include: { package: true } } },
-    orderBy: { offeredAt: "desc" },
+    return cantMakeIt(body)
+      ? askToComeOff(bot.agencyId, carer, body)
+      : passOn(bot.agencyId, carer, phone, body);
+  // Nothing changes on a bare YES: the code says exactly what they're agreeing to.
+  if (!answer.code) {
+    const waiting = await prisma.shiftOffer.findFirst({
+      where: { carerId: carer.id, status: "OFFERED" },
+    });
+    return waiting
+      ? "Please reply YES or NO with the 4-digit code from the offer you mean."
+      : passOn(bot.agencyId, carer, phone, body);
+  }
+  const asked = await prisma.textRequest.findFirst({
+    where: {
+      carerId: carer.id,
+      code: answer.code,
+      usedAt: null,
+      expiresAt: { gt: new Date() },
+    },
   });
-  const offer = answer.code
-    ? open.find((o) => o.code === answer.code)
-    : open.length === 1
-      ? open[0]
-      : undefined;
+  if (asked) return decideComeOff(bot.agencyId, carer, asked, answer.accept);
+  const offer = await prisma.shiftOffer.findFirst({
+    where: { carerId: carer.id, status: "OFFERED", code: answer.code },
+    include: { shift: { include: { package: true } } },
+  });
   if (!offer) {
-    if (answer.code) {
-      const old = await prisma.shiftOffer.findFirst({
-        where: { carerId: carer.id, code: answer.code },
-        orderBy: { offeredAt: "desc" },
-      });
-      if (old) return "Sorry, that shift has already been filled.";
-    }
-    return open.length > 1
-      ? "You have more than one offer: reply YES or NO with the code from the one you mean."
-      : "There's no open offer for you right now.";
+    const old = await prisma.shiftOffer.findFirst({
+      where: { carerId: carer.id, code: answer.code },
+    });
+    return old
+      ? "Sorry, that shift has already been filled."
+      : "That code isn't one of yours, or it's run out. Check the text it came in, or ring the office.";
   }
   const label = `${fmtRange(offer.shift.startAt, offer.shift.endAt)} at ${offer.shift.package.name}`;
 
@@ -465,11 +674,15 @@ export async function handleInbound(
     });
     if (filled)
       return "Sorry, that shift has just been filled. Thanks for answering.";
-    await tellOffice(
-      bot.agencyId,
-      `Couldn't book ${fullName(carer)} by text`,
-      `${fullName(carer)} said yes to ${label}, but they couldn't be booked: ${result.error}.`,
-    );
+    await sendToInbox(bot.agencyId, {
+      key: `offer:${offer.id}`,
+      from: "pushbots",
+      title: `Couldn't book ${fullName(carer)} by text`,
+      body: `They said yes to ${label}, but they couldn't be booked: ${result.error}.`,
+      href: "/shifts/open",
+      urgent: true,
+      email: "office",
+    });
     return "Sorry, we couldn't book you for that one. The office will be in touch.";
   }
   await prisma.shiftOffer.update({
@@ -492,4 +705,148 @@ export async function handleInbound(
     : null;
   if (campaign) await finish(campaign, "filled");
   return `You're booked: ${end(label)} Thanks! It's in your Aultrum carer app.`;
+}
+
+type TextingCarer = { id: string; firstName: string; lastName: string };
+const theirName = (c: TextingCarer) => `${c.firstName} ${c.lastName}`;
+
+/** Their answer to something the office wrote goes to whoever wrote it, for a week. Anything else is for anyone in the office. */
+async function passOn(
+  agencyId: string,
+  carer: TextingCarer,
+  phone: string,
+  body: string,
+): Promise<string> {
+  const last = await prisma.smsMessage.findFirst({
+    where: {
+      agencyId,
+      phone,
+      direction: "OUT",
+      sentById: { not: null },
+      createdAt: { gte: new Date(Date.now() - 7 * 86_400_000) },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  const asker = last
+    ? await prisma.user.findFirst({
+        where: { id: last.sentById!, agencyId, deactivatedAt: null },
+      })
+    : null;
+  await sendToInbox(agencyId, {
+    key: `text:${phone}`,
+    from: "pushbots",
+    title: `${theirName(carer)} ${asker ? "answered your text" : "texted the office"}`,
+    body: `"${body.trim().slice(0, 640)}"${last && asker ? `\n\nYou wrote: "${last.body}"` : ""}`,
+    href: `/workforce/directory/${carer.id}`,
+    userId: asker?.id ?? null,
+  });
+  return `Thanks, we've passed that on to ${asker ? asker.name.split(" ")[0] : "the office"}.`;
+}
+
+/** The booked visits on the next day they're working, from now to the end of tomorrow. */
+async function nextDay(agencyId: string, carerId: string) {
+  const now = new Date();
+  const shifts = await prisma.shift.findMany({
+    where: {
+      agencyId,
+      carerId,
+      status: "BOOKED",
+      startAt: { gt: now, lt: londonTime(addDays(londonDay(now), 2))! },
+    },
+    include: { package: true },
+    orderBy: { startAt: "asc" },
+  });
+  const day = shifts[0] && londonDay(shifts[0].startAt);
+  return shifts.filter((s) => londonDay(s.startAt) === day);
+}
+
+/** "I can't make it": the office hears at once, and YES with the code asks for the visits to be covered. */
+async function askToComeOff(
+  agencyId: string,
+  carer: TextingCarer,
+  body: string,
+): Promise<string> {
+  const shifts = await nextDay(agencyId, carer.id);
+  const first = shifts[0];
+  const what = !first
+    ? ""
+    : shifts.length === 1
+      ? `${fmtRange(first.startAt, first.endAt)} at ${first.package.name}`
+      : `your ${shifts.length} visits from ${fmtTime(first.startAt)} on ${fmtDay(first.startAt)}`;
+  await sendToInbox(agencyId, {
+    key: `cover:${carer.id}`,
+    from: "pushbots",
+    title: `${theirName(carer)} may not be able to work`,
+    body: `"${body.trim().slice(0, 640)}"${first ? `\n\nTheir next: ${what.replace(/^your /, "")}. They're still booked.` : ""}`,
+    href: `/workforce/directory/${carer.id}`,
+    urgent: true,
+    email: "office",
+  });
+  if (!first)
+    return "Thanks, we've told the office. We can't see a visit booked for you today or tomorrow.";
+  const code = await freeCode(carer.id);
+  await prisma.textRequest.create({
+    data: {
+      agencyId,
+      carerId: carer.id,
+      code,
+      shiftIds: shifts.map((s) => s.id),
+      expiresAt: first.startAt,
+    },
+  });
+  return `We've told the office. To ask to come off ${end(what)} Reply YES ${code}, or NO ${code}. You're still booked until they confirm.`;
+}
+
+async function decideComeOff(
+  agencyId: string,
+  carer: TextingCarer,
+  asked: { id: string; shiftIds: string[] },
+  accept: boolean,
+): Promise<string> {
+  const claimed = await prisma.textRequest.updateMany({
+    where: { id: asked.id, usedAt: null },
+    data: { usedAt: new Date() },
+  });
+  if (!claimed.count) return "Thanks, we already have that.";
+  if (!accept) return "OK, you're still booked. Thanks for telling us.";
+  // Only what's still theirs, and once each.
+  const shifts = await prisma.shift.findMany({
+    where: {
+      id: { in: asked.shiftIds },
+      agencyId,
+      carerId: carer.id,
+      status: "BOOKED",
+      requests: {
+        none: { carerId: carer.id, kind: "SWAP", status: "PENDING" },
+      },
+    },
+  });
+  await prisma.shiftRequest.createMany({
+    data: shifts.map((s) => ({
+      agencyId,
+      carerId: carer.id,
+      kind: "SWAP" as const,
+      shiftId: s.id,
+      note: "Asked by text",
+    })),
+  });
+  await recordAudit(
+    { id: null, email: null, agencyId },
+    {
+      action: "pushbot.request",
+      summary: `${theirName(carer)} asked by text to come off ${shifts.length} visit${shifts.length === 1 ? "" : "s"}`,
+      targetType: "Carer",
+      targetId: carer.id,
+    },
+  );
+  await sendToInbox(agencyId, {
+    key: `cover:${carer.id}`,
+    from: "pushbots",
+    title: `${theirName(carer)} asked to come off ${shifts.length} visit${shifts.length === 1 ? "" : "s"}`,
+    body: "Approve it in Requests and the visits open again, ready to fill. They're still booked until you do.",
+    href: "/shifts/requests",
+    urgent: true,
+    email: "nobody",
+  });
+  return "Thanks, the office has your request. You're still booked until they confirm.";
 }

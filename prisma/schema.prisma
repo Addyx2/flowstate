@@ -141,6 +141,7 @@ model Agency {
   payers           Payer[]
   rateCards        RateCard[]
   contracts        Contract[]
+  inbox            InboxItem[]
   roundTasks       RoundTask[]
 }
 
@@ -179,6 +180,7 @@ model User {
   incidentsReported Incident[]           @relation("IncidentReporter")
   incidentEntries   IncidentEntry[]
   roundEntries      RoundEntry[]
+  inbox             InboxItem[]
   roundTasks        RoundTask[]
 }
 
@@ -222,18 +224,20 @@ model Carer {
   gender         String?
   createdAt      DateTime    @default(now())
 
-  checks    Check[]
-  teams     TeamMember[]
-  shifts    Shift[]
-  requests  ShiftRequest[]
-  praise    Praise[]
-  signals   Signal[]
-  links     Link[]
-  rotaLines RotaLine[]
-  offers    ShiftOffer[]
-  cases     CarerCase[]
-  comments  CarerComment[]
-  incidents Incident[]
+  checks       Check[]
+  teams        TeamMember[]
+  shifts       Shift[]
+  requests     ShiftRequest[]
+  praise       Praise[]
+  signals      Signal[]
+  links        Link[]
+  rotaLines    RotaLine[]
+  offers       ShiftOffer[]
+  cases        CarerCase[]
+  comments     CarerComment[]
+  reminders    ShiftReminder[]
+  textRequests TextRequest[]
+  incidents    Incident[]
 
   @@index([agencyId])
 }
@@ -656,18 +660,29 @@ model Directive {
 /// An organisation's Pushbot (D36): texts carers shift offers from a number of
 /// its own and reads their replies.
 model Pushbot {
-  id          String   @id @default(cuid())
-  agencyId    String   @unique
-  agency      Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  name        String   @default("Pushbot")
+  id              String    @id @default(cuid())
+  agencyId        String    @unique
+  agency          Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  name            String    @default("Pushbot")
   /// Off: nothing is texted.
-  enabled     Boolean  @default(true)
-  waveSize    Int      @default(5)
-  waveGapMins Int      @default(15)
+  enabled         Boolean   @default(true)
+  waveSize        Int       @default(5)
+  waveGapMins     Int       @default(15)
   /// The number it texts from (E.164), on Flowstate's Twilio account.
-  number      String?  @unique
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  number          String?   @unique
+  /// Bought through Twilio's API (D81). Without a sid, the number was typed in by hand.
+  numberSid       String?
+  numberStatus    String    @default("none") // none | buying | active | failed
+  numberError     String?
+  numberTriedAt   DateTime?
+  numberPaidMonth String? // "2027-01", the last month charged
+  /// Texts nobody has to answer come from the organisation's name.
+  textAs          String    @default("name") // name | number
+  senderId        String?   @db.VarChar(11)
+  reminders       Boolean   @default(true)
+  reminderAt      String    @default("17:00") // the day before, UK time
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }
 
 /// Filling one open shift by text, a few carers at a time (D36).
@@ -719,9 +734,9 @@ model ShiftOffer {
 
 /// Texts to and from the Pushbot. Kept 90 days (D36).
 model SmsMessage {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   agencyId   String
-  agency     Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  agency     Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   carerId    String?
   offerId    String?
   direction  String // OUT | IN
@@ -730,7 +745,13 @@ model SmsMessage {
   /// SENT | FAILED | RECEIVED | NOT_SENT (texting isn't set up, or the Pushbot is off) | NO_CREDIT (out of credits or over today's limit, D65)
   status     String
   providerId String?
-  createdAt  DateTime @default(now())
+  /// Who in the office wrote it: the answer goes back to them.
+  sentById   String?
+  /// WAITING for 8am: when it goes, and when it's too late to be any use.
+  dueAt      DateTime?
+  expiresAt  DateTime?
+  needsReply Boolean   @default(false)
+  createdAt  DateTime  @default(now())
 
   @@index([agencyId, createdAt])
   @@index([phone, createdAt])
@@ -738,6 +759,56 @@ model SmsMessage {
 
 /// An Element (Gateway or Peak) switched on for an organisation (D37). It runs
 /// in the Elements console (Canvas); this is its installation there.
+/// One reminder a carer a day, however many visits they have (D81).
+model ShiftReminder {
+  id        String   @id @default(cuid())
+  agencyId  String
+  carerId   String
+  carer     Carer    @relation(fields: [carerId], references: [id], onDelete: Cascade)
+  day       String // "2027-01-05"
+  createdAt DateTime @default(now())
+
+  @@unique([carerId, day])
+}
+
+/// Something a carer asked for by text, held until they text YES and the code (D81).
+model TextRequest {
+  id        String    @id @default(cuid())
+  agencyId  String
+  carerId   String
+  carer     Carer     @relation(fields: [carerId], references: [id], onDelete: Cascade)
+  code      String
+  shiftIds  String[]
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([carerId, usedAt])
+}
+
+/// Something for a person to handle, put here by sendToInbox (D82).
+model InboxItem {
+  id       String    @id @default(cuid())
+  agencyId String
+  agency   Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  /// Sending the same key again updates the item, and opens it if it was done.
+  key      String
+  source   String // pushbots | associate | gateway | peak | office
+  title    String    @db.VarChar(160)
+  body     String    @default("")
+  href     String?
+  urgent   Boolean   @default(false)
+  /// Who it's for. Null is anyone in the office.
+  userId   String?
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  doneAt   DateTime?
+  doneById String?
+  sentAt   DateTime  @default(now())
+
+  @@unique([agencyId, key])
+  @@index([agencyId, doneAt])
+}
+
 model ElementInstall {
   id             String   @id @default(cuid())
   agencyId       String

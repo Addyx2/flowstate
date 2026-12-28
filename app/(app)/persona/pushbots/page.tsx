@@ -25,10 +25,17 @@ import {
   maybeTick,
   pushbotFor,
 } from "@/lib/pushbots";
+import { senderFrom } from "@/lib/sender-id";
 import { displayPhone, smsConfigured } from "@/lib/sms";
 import { absoluteUrl } from "@/lib/url";
 
-import { saveSettings, startFilling, stopFilling } from "./actions";
+import {
+  buyNumber,
+  saveSettings,
+  sendCarerText,
+  startFilling,
+  stopFilling,
+} from "./actions";
 
 export const metadata = { title: "Pushbots" };
 export const dynamic = "force-dynamic";
@@ -64,7 +71,7 @@ export default async function PushbotsPage() {
   await maybeTick();
   const bot = await pushbotFor(user.agencyId);
   const now = new Date();
-  const [running, recent, open, texts] = await Promise.all([
+  const [running, recent, open, texts, carers] = await Promise.all([
     prisma.pushbotCampaign.findMany({
       where: { agencyId: user.agencyId, status: "RUNNING" },
       include: {
@@ -103,6 +110,16 @@ export default async function PushbotsPage() {
       orderBy: { createdAt: "desc" },
       take: 30,
     }),
+    prisma.carer.findMany({
+      where: {
+        agencyId: user.agencyId,
+        status: { not: "INACTIVE" },
+        smsOptOutAt: null,
+        phone: { not: null },
+      },
+      select: { id: true, firstName: true, lastName: true },
+      orderBy: { firstName: "asc" },
+    }),
   ]);
   const previews = await Promise.all(
     open.map((s) => candidates(user.agencyId, s.id)),
@@ -131,7 +148,7 @@ export default async function PushbotsPage() {
       <PageHeader
         eyebrow="PERSONA // PUSHBOTS"
         title="Pushbots"
-        intro="Fill open shifts by text. The best-placed carers are asked a few at a time, and the first to reply YES is booked."
+        intro="Fill open shifts by text. The best-placed carers are asked a few at a time, and the first to reply YES with their code is booked. Texts go out between 8am and 8pm, and carry shift details only."
       />
 
       {!live ? (
@@ -140,7 +157,7 @@ export default async function PushbotsPage() {
             ? `${bot.name} is switched off: nothing is texted.`
             : !smsConfigured()
               ? "Texting isn't switched on yet, so nothing is sent. Each text is recorded below as it would have gone out."
-              : `${bot.name} has no number yet. An admin adds it in Settings below.`}
+              : `${bot.name} has no number yet. An admin gets it one below.`}
         </p>
       ) : null}
 
@@ -173,7 +190,9 @@ export default async function PushbotsPage() {
                   </p>
                   <p className="text-[13px] text-muted">
                     Wave {c.wave}, {c.offersSent} offered
-                    {c.nextWaveAt
+                    {c.wave === 0 && c.nextWaveAt
+                      ? ` · the first texts go ${when.format(c.nextWaveAt)}`
+                      : c.nextWaveAt
                       ? ` · next wave ${when.format(c.nextWaveAt)} if nobody takes it`
                       : " · waiting for answers"}
                   </p>
@@ -349,7 +368,9 @@ export default async function PushbotsPage() {
                         ? "Sent"
                         : t.status === "FAILED"
                           ? "Failed"
-                          : t.status === "NO_CREDIT"
+                          : t.status === "WAITING"
+                            ? "Goes at 8am"
+                            : t.status === "NO_CREDIT"
                             ? "No credits"
                             : "Not sent"}
                     </Badge>
@@ -373,7 +394,54 @@ export default async function PushbotsPage() {
           </Table>
         </section>
 
-        <aside>
+        <aside className="space-y-4">
+          <Card className="p-5">
+            <Label>Text a carer</Label>
+            <ActionForm action={sendCarerText} submit="Send text">
+              <Field label="To">
+                <select name="carerId" required className={inputClass}>
+                  {carers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {fullName(c)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Text">
+                <textarea
+                  name="message"
+                  rows={3}
+                  maxLength={400}
+                  required
+                  placeholder="Can you start at 7.30 on Friday?"
+                  className={inputClass}
+                />
+              </Field>
+              <p className="text-[12px] text-muted">
+                Shift details only, never anything about someone&apos;s care.
+                Their answer comes to your inbox.
+              </p>
+            </ActionForm>
+          </Card>
+          {user.role === "ADMIN" && !bot.number ? (
+            <Card className="p-5">
+              <Label>Get a number</Label>
+              <p className="mb-3 text-[13px] text-muted">
+                {bot.name} gets a UK mobile number of its own, so carers can
+                reply. It uses credits every month; Plan and credits has the
+                price.
+              </p>
+              {bot.numberError ? (
+                <p className="mb-3 text-[13px] text-warn">{bot.numberError}</p>
+              ) : null}
+              <ActionForm action={buyNumber} submit="Get a number">
+                <label className="flex items-start gap-2 text-[14px] text-ink">
+                  <input type="checkbox" name="agree" className="mt-1" /> I
+                  agree to the monthly charge in credits
+                </label>
+              </ActionForm>
+            </Card>
+          ) : null}
           <Card className="p-5">
             <Label>Settings</Label>
             {user.role === "ADMIN" ? (
@@ -394,9 +462,16 @@ export default async function PushbotsPage() {
                   />{" "}
                   Switched on
                 </label>
-                <Field label="Its number (from Flowstate's Twilio account)">
+                <Field
+                  label={
+                    bot.numberSid
+                      ? "Its number"
+                      : "Its number, if Aultrum has given you one"
+                  }
+                >
                   <input
                     name="number"
+                    readOnly={!!bot.numberSid}
                     defaultValue={bot.number ? displayPhone(bot.number) : ""}
                     placeholder="+44 7700 900123"
                     className={inputClass}
@@ -424,6 +499,47 @@ export default async function PushbotsPage() {
                     />
                   </Field>
                 </div>
+                <label className="flex items-center gap-2 text-[14px] text-ink">
+                  <input
+                    type="checkbox"
+                    name="reminders"
+                    defaultChecked={bot.reminders}
+                  />{" "}
+                  Remind carers the day before
+                </label>
+                <Field label="Reminders go at">
+                  <input
+                    name="reminderAt"
+                    type="time"
+                    min="08:00"
+                    max="19:59"
+                    defaultValue={bot.reminderAt}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Reminders come from">
+                  <select
+                    name="textAs"
+                    defaultValue={bot.textAs}
+                    className={inputClass}
+                  >
+                    <option value="name">Your organisation&apos;s name</option>
+                    <option value="number">{bot.name}&apos;s number</option>
+                  </select>
+                </Field>
+                <Field label="Name shown (up to 11 characters)">
+                  <input
+                    name="senderId"
+                    maxLength={11}
+                    defaultValue={bot.senderId ?? ""}
+                    placeholder={senderFrom(user.agency.name) ?? ""}
+                    className={inputClass}
+                  />
+                </Field>
+                <p className="text-[12px] text-faint">
+                  Nobody can reply to a name, so those texts say which number to
+                  text. Offers always come from the number.
+                </p>
               </ActionForm>
             ) : (
               <p className="text-[14px] text-muted">
@@ -431,8 +547,8 @@ export default async function PushbotsPage() {
                 An admin can change this.
               </p>
             )}
-            {user.role === "ADMIN" ? (
-              <Details summary="Connecting the number">
+            {user.role === "ADMIN" && !bot.numberSid ? (
+              <Details summary="Connecting a number by hand">
                 <p className="text-[13px] text-muted">
                   In Twilio, set the number&apos;s &ldquo;A message comes
                   in&rdquo; webhook (HTTP POST) to:

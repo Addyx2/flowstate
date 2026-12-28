@@ -1,11 +1,17 @@
 // Texting for Pushbots (D36): numbers, Twilio, and reading replies.
 // Twilio is used when TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN are set and the
 // organisation's Pushbot has a number; otherwise each text is recorded as
-// NOT_SENT, so the page shows exactly what would have gone out.
+// NOT_SENT, so the page shows exactly what would have gone out. Every text
+// goes through sendText, which keeps to 8am to 8pm UK time (D81).
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { spend, spent, textParts } from "./credits";
 import { prisma } from "./db";
+import { fromName, senderOf, wantsReply } from "./sender-id";
+import { nextTextingTime, textingHours } from "./time";
+import { sendSms, smsConfigured, TwilioError } from "./twilio";
+
+export { smsConfigured } from "./twilio";
 
 // ── Phone numbers (from Pleasant) ────────────────────────────────────────
 
@@ -55,6 +61,12 @@ export function parseOfferReply(
   };
 }
 
+/** "I can't make it", "won't be able to do tomorrow". */
+export const cantMakeIt = (body: string): boolean =>
+  /\b(can'?t|cannot|can not|won'?t|unable to|not able to|not going to)\b.{0,30}\b(make|do|work|come|cover|manage|be (there|in|able))\b|\b(off sick|calling in sick|need covering?|find cover)\b/i.test(
+    body.replace(/\u2019/g, "'"),
+  );
+
 /** STOP / START (and the other words carriers treat the same way). */
 export function optOutWord(body: string): "stop" | "start" | null {
   const w = body
@@ -81,10 +93,6 @@ export const EMERGENCY_REPLY =
   "If someone is in danger or seriously unwell, ring 999 now (or NHS 111 for urgent advice). This number can't call for help. We've told the office.";
 
 // ── Twilio ───────────────────────────────────────────────────────────────
-
-export function smsConfigured(): boolean {
-  return !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN);
-}
 
 export function twilioSignature(
   authToken: string,
@@ -135,74 +143,108 @@ export function twiml(message?: string | null): Response {
   );
 }
 
-export type TextStatus = "SENT" | "FAILED" | "NOT_SENT" | "NO_CREDIT";
+/** WAITING: it's outside 8am to 8pm, so it goes at the next 8am. */
+export type TextStatus =
+  | "SENT"
+  | "FAILED"
+  | "NOT_SENT"
+  | "NO_CREDIT"
+  | "WAITING";
 
-/** Texts one person from the organisation's Pushbot, and logs it. */
-export async function sendText(input: {
+export interface NewText {
   agencyId: string;
   to: string;
   body: string;
   carerId?: string | null;
   offerId?: string | null;
-}): Promise<TextStatus> {
+  /** Who in the office wrote it: the answer goes back to them. */
+  sentById?: string | null;
+  /** It asks for an answer, so it comes from the number, not the name. */
+  needsReply?: boolean;
+  /** Held overnight, it's no use after this. */
+  expiresAt?: Date | null;
+}
+
+const TALKING_MS = 7 * 86_400_000;
+
+/** Sends one text now: checks credits, picks the name or the number, and charges once it's gone. */
+async function deliver(
+  t: Pick<NewText, "agencyId" | "to" | "body" | "needsReply">,
+): Promise<{ status: TextStatus; body: string; providerId: string | null }> {
+  const bot = await prisma.pushbot.findUnique({
+    where: { agencyId: t.agencyId },
+    include: { agency: { select: { name: true } } },
+  });
+  const out = (
+    status: TextStatus,
+    body = t.body,
+    providerId: string | null = null,
+  ) => ({ status, body, providerId });
+  if (!smsConfigured() || !bot?.enabled || !bot.number) return out("NOT_SENT");
+  const refusal = await spent(t.agencyId, "sms_out", textParts(t.body));
+  if (refusal) return out("NO_CREDIT");
+  const sent = async (from: string, body: string) => {
+    const { sid } = await sendSms(from, t.to, body);
+    await spend(t.agencyId, "sms_out", textParts(body), sid);
+    return out("SENT", body, sid ?? null);
+  };
+  try {
+    // Someone who's been texting us this week is answered from the number they know.
+    const name =
+      bot.textAs === "name" &&
+      !t.needsReply &&
+      !wantsReply(t.body) &&
+      !(await prisma.smsMessage.findFirst({
+        where: {
+          agencyId: t.agencyId,
+          phone: t.to,
+          direction: "IN",
+          createdAt: { gte: new Date(Date.now() - TALKING_MS) },
+        },
+        select: { id: true },
+      }))
+        ? senderOf(bot.senderId, bot.agency.name)
+        : null;
+    if (name)
+      try {
+        return await sent(
+          name,
+          fromName(t.body, bot.agency.name, displayPhone(bot.number)),
+        );
+      } catch (error) {
+        // Turned down, so nothing went and the number still works. Anything less clear might have been sent.
+        if (
+          !(error instanceof TwilioError) ||
+          error.status < 400 ||
+          error.status >= 500
+        )
+          throw error;
+        console.error("sms: name refused", name, error.message);
+      }
+    return await sent(bot.number, t.body);
+  } catch (error) {
+    console.error("sms: send failed", error);
+    return out("FAILED");
+  }
+}
+
+/**
+ * Texts one person from the organisation's Pushbot, and logs it. Outside 8am
+ * to 8pm UK time it waits for the next 8am.
+ */
+export async function sendText(
+  input: NewText,
+  now = new Date(),
+): Promise<TextStatus> {
+  const body = input.body.slice(0, 640);
   const bot = await prisma.pushbot.findUnique({
     where: { agencyId: input.agencyId },
   });
-  const body = input.body.slice(0, 640);
-  let status: TextStatus = "NOT_SENT";
-  let providerId: string | null = null;
-  // Each text spends from the organisation's credits, within today's limit (D65).
-  const refusal =
-    smsConfigured() && bot?.enabled && bot.number
-      ? await spent(input.agencyId, "sms_out", textParts(body))
-      : null;
-  if (refusal) {
-    status = "NO_CREDIT";
-    console.log(
-      JSON.stringify({
-        event: "sms_not_sent",
-        agencyId: input.agencyId,
-        reason: refusal.reason,
-      }),
-    );
-  } else if (smsConfigured() && bot?.enabled && bot.number) {
-    try {
-      const sid = process.env.TWILIO_ACCOUNT_SID!;
-      const res = await fetch(
-        `https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Basic ${Buffer.from(`${sid}:${process.env.TWILIO_AUTH_TOKEN}`).toString("base64")}`,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: new URLSearchParams({
-            To: input.to,
-            From: bot.number,
-            Body: body,
-          }),
-          signal: AbortSignal.timeout(10_000),
-        },
-      );
-      const json = (await res.json().catch(() => ({}))) as {
-        sid?: string;
-        message?: string;
-      };
-      status = res.ok ? "SENT" : "FAILED";
-      providerId = json.sid ?? null;
-      if (res.ok)
-        await spend(
-          input.agencyId,
-          "sms_out",
-          textParts(body),
-          json.sid ?? undefined,
-        );
-      else console.error("sms: twilio refused", res.status, json.message);
-    } catch (error) {
-      console.error("sms: send failed", error);
-      status = "FAILED";
-    }
-  }
+  const hold =
+    smsConfigured() && !!bot?.enabled && !!bot.number && !textingHours(now);
+  const result = hold
+    ? { status: "WAITING" as const, body, providerId: null }
+    : await deliver({ ...input, body });
   await prisma.smsMessage.create({
     data: {
       agencyId: input.agencyId,
@@ -210,10 +252,54 @@ export async function sendText(input: {
       offerId: input.offerId ?? null,
       direction: "OUT",
       phone: input.to,
-      body,
-      status,
-      providerId,
+      body: result.body,
+      status: result.status,
+      providerId: result.providerId,
+      sentById: input.sentById ?? null,
+      needsReply: input.needsReply ?? false,
+      dueAt: hold ? nextTextingTime(now) : null,
+      expiresAt: input.expiresAt ?? null,
     },
   });
-  return status;
+  return result.status;
+}
+
+/** Sends the texts held overnight, once it's 8am. Each is claimed first, so it can't go twice. */
+export async function sendWaiting(
+  now = new Date(),
+  agencyId?: string,
+): Promise<number> {
+  if (!textingHours(now)) return 0;
+  const waiting = await prisma.smsMessage.findMany({
+    where: { status: "WAITING", dueAt: { lte: now }, agencyId },
+    orderBy: { dueAt: "asc" },
+    take: 50,
+  });
+  let gone = 0;
+  for (const t of waiting) {
+    const claimed = await prisma.smsMessage.updateMany({
+      where: { id: t.id, status: "WAITING" },
+      data: { status: "FAILED" },
+    });
+    if (!claimed.count) continue;
+    const stopped = t.carerId
+      ? await prisma.carer.findFirst({
+          where: { id: t.carerId, smsOptOutAt: { not: null } },
+          select: { id: true },
+        })
+      : null;
+    const late = t.expiresAt && t.expiresAt <= now;
+    const result =
+      stopped || late
+        ? { status: "NOT_SENT" as const, body: t.body, providerId: null }
+        : await deliver({
+            agencyId: t.agencyId,
+            to: t.phone,
+            body: t.body,
+            needsReply: t.needsReply,
+          });
+    await prisma.smsMessage.update({ where: { id: t.id }, data: result });
+    if (result.status === "SENT") gone++;
+  }
+  return gone;
 }

@@ -16,6 +16,8 @@ import {
   validTwilioSignature,
 } from "./sms";
 
+import { londonDay, londonTime } from "./time";
+
 const skip = !process.env.DATABASE_URL;
 after(() => prisma.$disconnect());
 
@@ -130,7 +132,9 @@ test(
     });
 
     try {
-      const started = await startCampaign(agencyId, shift.id, admin);
+      // Midday, so the texts can go whatever time the tests run.
+      const noon = londonTime(londonDay(new Date()), "12:00")!;
+      const started = await startCampaign(agencyId, shift.id, admin, noon);
       assert.equal(started.ok, true);
       const offers = await prisma.shiftOffer.findMany({
         where: { shiftId: shift.id },
@@ -153,7 +157,7 @@ test(
           (t) => t.status === "NOT_SENT" && /Reply YES \d{4}/.test(t.body),
         ),
       );
-      assert.deepEqual(await startCampaign(agencyId, shift.id, admin), {
+      assert.deepEqual(await startCampaign(agencyId, shift.id, admin, noon), {
         ok: false,
         error: "Already filling this shift by text.",
       });
@@ -161,6 +165,11 @@ test(
       // B says no with the code; A says yes with theirs.
       const offerA = mine.find((o) => o.carerId === a.id)!;
       const offerB = mine.find((o) => o.carerId === b.id)!;
+      assert.match(
+        (await handleInbound(bot.id, "+447700900901", "YES", null))!,
+        /4-digit code/,
+        "a bare YES books nothing",
+      );
       assert.match(
         (await handleInbound(
           bot.id,
@@ -201,7 +210,7 @@ test(
           `YES ${offerB.code}`,
           null,
         ))!,
-        /already been filled|no open offer/,
+        /already been filled/,
       );
       assert.equal(
         await prisma.signal.count({
@@ -259,6 +268,9 @@ test(
             },
           ],
         },
+      });
+      await prisma.inboxItem.deleteMany({
+        where: { agencyId, body: { contains: tag } },
       });
       await prisma.signal.deleteMany({
         where: { carerId: { in: [a.id, b.id, noPhone.id] } },
