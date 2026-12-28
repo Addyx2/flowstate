@@ -6,6 +6,7 @@ import { recordAudit } from "@/lib/audit";
 import { requireAdmin } from "@/lib/auth";
 import { checkoutUrl } from "@/lib/billing";
 import { prisma } from "@/lib/db";
+import { NOT_IN_DEMO } from "@/lib/demo/is";
 import { absoluteUrl } from "@/lib/url";
 
 export interface BillingState {
@@ -15,6 +16,7 @@ export interface BillingState {
 /** Opens Stripe Checkout for a plan or a top-up. */
 export async function openCheckout(_prev: BillingState, form: FormData): Promise<BillingState> {
   const me = await requireAdmin();
+  if (me.agency.demoForId) return { error: NOT_IN_DEMO };
   const plan = String(form.get("plan") ?? "");
   const pack = String(form.get("pack") ?? "");
   if (!plan && !pack) return { error: "Choose a plan or an amount." };

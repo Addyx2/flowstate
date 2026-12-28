@@ -4,6 +4,7 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "./db";
+import { closeInbox, sendToInbox } from "./inbox";
 
 export interface ElementsWebhook {
   id: string;
@@ -86,6 +87,8 @@ export async function handleElementsWebhook(
   });
   if (!install)
     return { ok: false, status: 404, error: "Unknown installation" };
+  const needs = attention(event);
+  let closed: string[] = [];
   try {
     await prisma.$transaction(async (tx) => {
       await tx.elementEvent.create({
@@ -94,19 +97,26 @@ export async function handleElementsWebhook(
           eventId: event.id,
           type: event.type,
           data: event.data as Prisma.InputJsonValue,
-          ...attention(event),
+          ...needs,
         },
       });
       // A closed conversation no longer needs a person.
       const conversationId = str(event.data.conversationId);
       if (event.type === "gateway.call.completed" && conversationId) {
+        const waiting = {
+          agencyId,
+          type: "gateway.handover.requested",
+          resolvedAt: null,
+          data: { path: ["conversationId"], equals: conversationId },
+        };
+        closed = (
+          await tx.elementEvent.findMany({
+            where: waiting,
+            select: { eventId: true },
+          })
+        ).map((e) => e.eventId);
         await tx.elementEvent.updateMany({
-          where: {
-            agencyId,
-            type: "gateway.handover.requested",
-            resolvedAt: null,
-            data: { path: ["conversationId"], equals: conversationId },
-          },
+          where: waiting,
           data: { resolvedAt: new Date(), resolvedBy: "Closed in Gateway" },
         });
       }
@@ -119,6 +129,18 @@ export async function handleElementsWebhook(
     )
       return { ok: true, duplicate: true };
     throw error;
+  }
+  for (const id of closed) await closeInbox(agencyId, `element:${id}`);
+  if (needs.needsAttention) {
+    const module = event.type.startsWith("peak.") ? "peak" : "gateway";
+    await sendToInbox(agencyId, {
+      key: `element:${event.id}`,
+      from: module,
+      title: describe(event.type, event.data),
+      href: `/elements/${module}`,
+      urgent: needs.urgent,
+      email: needs.urgent ? "office" : "nobody",
+    });
   }
   return { ok: true };
 }

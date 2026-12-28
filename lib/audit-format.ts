@@ -24,11 +24,11 @@ export const AUDIT_AREAS = [
   { key: "notes", label: "Notepads", prefixes: ["note"] },
   { key: "associate", label: "Associate", prefixes: ["routine", "directive"] },
   { key: "pushbots", label: "Pushbots", prefixes: ["pushbot"] },
-  { key: "elements", label: "Elements", prefixes: ["element"] },
+  { key: "elements", label: "Elements add-ons", prefixes: ["element"] },
   {
     key: "office",
     label: "Office",
-    prefixes: ["invoice", "payroll", "bid", "payer", "contract", "ratecard"],
+    prefixes: ["inbox", "invoice", "payroll", "bid", "payer", "contract", "ratecard"],
   },
   { key: "supply", label: "Supply", prefixes: ["supply"] },
   { key: "integrations", label: "Integrations", prefixes: ["integration"] },

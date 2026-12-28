@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { openMyDemo } from "@/app/(app)/demo/actions";
 import { logoutAction } from "@/app/login/actions";
 import { openCommandPalette } from "@/components/CommandPalette";
 import {
@@ -47,7 +48,7 @@ const itemClass = (active: boolean) =>
 
 const STORAGE_KEY = "flowstate.sidebar.group";
 
-type SidebarUser = { name: string; role: string; agency: string };
+type SidebarUser = { name: string; role: string; agency: string; /** In their own demo. */ demo: boolean };
 
 const CHEVRON = "M6 9l6 6 6-6";
 const COLLAPSE_ICON = "M4 4h16v16H4zM9 4v16M15 10l-2 2 2 2";
@@ -216,6 +217,17 @@ function SidebarBody({
               {user.agency}
             </p>
           </div>
+          {user.role === "ADMIN" && !user.demo ? (
+            <form action={openMyDemo}>
+              <button
+                type="submit"
+                title="Open a demo organisation of your own, with made-up people"
+                className="text-[12px] text-side-muted hover:text-side-ink"
+              >
+                Demo
+              </button>
+            </form>
+          ) : null}
           <form action={logoutAction}>
             <button
               type="submit"

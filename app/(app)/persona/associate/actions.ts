@@ -12,6 +12,7 @@ import { recordAudit } from "@/lib/audit";
 import { rapportLevel } from "@/lib/qualifiers";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { closeInbox } from "@/lib/inbox";
 import { allow } from "@/lib/rate-limit";
 import { toE164 } from "@/lib/sms";
 import { nextRun, type Cadence } from "@/lib/schedule";
@@ -194,6 +195,7 @@ export async function rewatch(formData: FormData): Promise<void> {
       seenAt: null,
     },
   });
+  await closeInbox(user.agencyId, `watch:${w.id}`);
   await recordAudit(user, {
     action: "directive.rewatch",
     summary: `Watching again: "${text}"`,
@@ -209,6 +211,7 @@ export async function markSeen(formData: FormData): Promise<void> {
     where: { id: String(formData.get("id") ?? ""), userId: user.id },
     data: { seenAt: new Date() },
   });
+  await closeInbox(user.agencyId, `watch:${String(formData.get("id") ?? "")}`);
   done();
   revalidatePath("/watchboard");
 }

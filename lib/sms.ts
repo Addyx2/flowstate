@@ -7,6 +7,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { spend, spent, textParts } from "./credits";
 import { prisma } from "./db";
+import { isDemo } from "./demo/is";
 import { fromName, senderOf, wantsReply } from "./sender-id";
 import { nextTextingTime, textingHours } from "./time";
 import { sendSms, smsConfigured, TwilioError } from "./twilio";
@@ -180,6 +181,8 @@ async function deliver(
     body = t.body,
     providerId: string | null = null,
   ) => ({ status, body, providerId });
+  // A demo (D84) shows what would have gone, and nothing leaves.
+  if (await isDemo(t.agencyId)) return out("SENT");
   if (!smsConfigured() || !bot?.enabled || !bot.number) return out("NOT_SENT");
   const refusal = await spent(t.agencyId, "sms_out", textParts(t.body));
   if (refusal) return out("NO_CREDIT");
@@ -241,7 +244,7 @@ export async function sendText(
     where: { agencyId: input.agencyId },
   });
   const hold =
-    smsConfigured() && !!bot?.enabled && !!bot.number && !textingHours(now);
+    smsConfigured() && !!bot?.enabled && !!bot.number && !textingHours(now) && !(await isDemo(input.agencyId));
   const result = hold
     ? { status: "WAITING" as const, body, providerId: null }
     : await deliver({ ...input, body });

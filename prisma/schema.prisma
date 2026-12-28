@@ -142,6 +142,9 @@ model Agency {
   rateCards        RateCard[]
   contracts        Contract[]
   inbox            InboxItem[]
+  /// Someone's own demo, and whose (D84). Nothing in it reaches anyone.
+  demoForId        String?              @unique
+  demoFor          User?                @relation("Demo", fields: [demoForId], references: [id], onDelete: Cascade)
   roundTasks       RoundTask[]
 }
 
@@ -181,6 +184,7 @@ model User {
   incidentEntries   IncidentEntry[]
   roundEntries      RoundEntry[]
   inbox             InboxItem[]
+  demo              Agency?              @relation("Demo")
   roundTasks        RoundTask[]
 }
 

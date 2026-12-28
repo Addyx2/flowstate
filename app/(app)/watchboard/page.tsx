@@ -7,7 +7,8 @@ import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtRange, fmtTime, fullName, hoursBetween, startOfWeek } from "@/lib/format";
 import { computeLayers } from "@/lib/qualifiers";
-import { elementsOn } from "@/lib/elements-flag";
+import { inboxCount, inboxFor } from "@/lib/inbox";
+import { daySummary, setupSteps } from "@/lib/setup";
 import { AskAssistButton } from "@/components/assist/AssistPanel";
 import { NoteSlider } from "@/components/notes";
 import { notesFor } from "@/lib/notes";
@@ -31,14 +32,8 @@ export default async function WatchboardPage() {
   const from56 = new Date(today.getTime() - 55 * DAY);
   const recentNotes = await notesFor(user, "all", 8);
 
-  const firedWatches = await prisma.directive.count({ where: { userId: user.id, kind: "WATCH", status: "TRIGGERED", seenAt: null } });
-  const elementWaiting = await prisma.elementEvent.groupBy({ by: ["urgent"], where: { agencyId: user.agencyId, needsAttention: true, resolvedAt: null }, _count: true });
-  const elementCount = elementWaiting.reduce((n, g) => n + g._count, 0);
-  const elementUrgent = elementWaiting.find((g) => g.urgent)?._count ?? 0;
-  const topElement = elementCount
-    ? await prisma.elementEvent.findFirst({ where: { agencyId: user.agencyId, needsAttention: true, resolvedAt: null }, orderBy: [{ urgent: "desc" }, { createdAt: "desc" }], select: { type: true } })
-    : null;
-  const elementHref = `/elements/${topElement?.type.startsWith("peak.") ? "peak" : "gateway"}`;
+  const [inbox, waiting, steps] = await Promise.all([inboxFor(user, 3), inboxCount(user), setupSteps(user)]);
+  const left = steps.filter((x) => !x.done);
   const [todayShifts, week, recent, signals, openSoon, requests, layers] = await Promise.all([
     prisma.shift.findMany({ where: { agencyId: a, startAt: { gte: today, lt: new Date(today.getTime() + DAY) }, status: { in: ["BOOKED", "SUPPLIED", "COMPLETED"] } }, include: { package: true, carer: true }, orderBy: { startAt: "asc" } }),
     prisma.shift.findMany({ where: { agencyId: a, startAt: { gte: monday, lt: new Date(monday.getTime() + 7 * DAY) }, status: { not: "CANCELLED" } }, include: { package: true } }),
@@ -90,30 +85,59 @@ export default async function WatchboardPage() {
   return (
     <Page>
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-serif text-[36px] leading-tight tracking-[-0.01em] md:text-[42px]">{user.agency.name}&rsquo;s Watchboard</h1>
+        <div>
+          <h1 className="font-serif text-[36px] leading-tight tracking-[-0.01em] md:text-[42px]">{user.agency.name}&rsquo;s Watchboard</h1>
+          <p className="mt-1 text-[16px] text-muted">{daySummary({ visits: todayShifts.length, open: openSoon.length, inbox: waiting, stepsLeft: left.length })}</p>
+        </div>
         <div className="flex gap-2">
           <AskAssistButton className={buttonClass} />
         </div>
       </header>
 
-      {elementCount && elementsOn() ? (
-        <Link href={elementHref} className={`mb-3 flex items-center gap-3 rounded-2xl border px-5 py-4 text-[14px] text-ink ${elementUrgent ? "border-bad/40 bg-bad-soft hover:border-bad" : "border-line bg-card hover:border-faint"}`}>
-          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[12px] text-white ${elementUrgent ? "bg-bad" : "bg-ink"}`}>{elementCount}</span>
-          <span>
-            {elementUrgent ? `${elementUrgent} urgent: ` : ""}
-            {elementCount === 1 ? "Gateway or Peak has something for you." : `Gateway and Peak have ${elementCount} things for you.`} <span className="text-accent">See them →</span>
-          </span>
-        </Link>
+      {left.length ? (
+        <Card className="mb-3 p-5">
+          <h2 className="mb-3 text-[17px] font-medium">Finish setting up</h2>
+          <ul className="space-y-2 text-[14px]">
+            {steps.map((x) => (
+              <li key={x.key} className="flex items-center gap-3">
+                <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] ${x.done ? "border-ok bg-ok text-white" : "border-faint"}`}>
+                  {x.done ? "✓" : ""}
+                </span>
+                {x.done ? (
+                  <span className="text-muted">
+                    {x.title}
+                    <span className="sr-only"> (done)</span>
+                  </span>
+                ) : (
+                  <Link href={x.href} className="text-accent hover:underline">
+                    {x.title}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
       ) : null}
 
-      {firedWatches ? (
-        <Link href="/persona/associate" className="mb-3 flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent-soft px-5 py-4 text-[14px] text-ink hover:border-accent">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent text-[12px] text-white">{firedWatches}</span>
-          <span>
-            {firedWatches === 1 ? "Something you asked Associate to watch for has happened." : `${firedWatches} things you asked Associate to watch for have happened.`}{" "}
-            <span className="text-accent">See them →</span>
-          </span>
-        </Link>
+      {waiting ? (
+        <Card className="mb-3 p-5">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="text-[17px] font-medium">Inbox</h2>
+            <Link href="/watchboard/inbox" className="text-[13px] text-accent hover:underline">
+              {waiting > inbox.length ? `See all ${waiting}` : "Open inbox"}
+            </Link>
+          </div>
+          <ul className="space-y-2 text-[14px]">
+            {inbox.map((i) => (
+              <li key={i.id} className="flex items-start gap-3">
+                {i.urgent ? <Badge tone="bad">Urgent</Badge> : null}
+                <Link href="/watchboard/inbox" className="min-w-0 hover:underline">
+                  {i.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
       ) : null}
 
       <Link href="#qualifiers" className="mb-6 flex items-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-[14px] text-ink hover:border-faint">

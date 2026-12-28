@@ -17,10 +17,11 @@ import { recordAudit, type AuditActor } from "./audit";
 import { spend, spent } from "./credits";
 import { careDetail } from "./care-detail";
 import { prisma } from "./db";
+import { textingFrom } from "./demo/is";
 import { fmtDay, fmtRange, fmtTime, fullName } from "./format";
 import { sendToInbox } from "./inbox";
 import { payForNumbers } from "./pushbot-number";
-import { bookShift, offerDeclined, suggestCarers } from "./shifts";
+import { askToComeOff, bookShift, offerDeclined, suggestCarers } from "./shifts";
 import {
   cantMakeIt,
   displayPhone,
@@ -37,7 +38,6 @@ import {
   addDays,
   londonDay,
   londonTime,
-  nextTextingTime,
   textingHours,
 } from "./time";
 
@@ -150,7 +150,7 @@ export async function startCampaign(
       ok: false,
       error: "That shift starts too soon to fill by text. Ring round instead.",
     };
-  const from = nextTextingTime(now);
+  const from = await textingFrom(agencyId, now);
   if (shift.startAt.getTime() - from.getTime() < CUTOFF_MINS * 60_000)
     return {
       ok: false,
@@ -193,7 +193,8 @@ async function runWave(
   campaign: PushbotCampaign,
   now: Date,
 ): Promise<number> {
-  const nextWaveAt = nextTextingTime(
+  const nextWaveAt = await textingFrom(
+    campaign.agencyId,
     new Date(now.getTime() + campaign.waveGapMins * 60_000),
   );
   const shift = await prisma.shift.findUnique({
@@ -343,7 +344,7 @@ export async function tickCampaigns(now = new Date()) {
         await finish(c, "cancelled");
       else if (c.shift.startAt.getTime() - now.getTime() < CUTOFF_MINS * 60_000)
         await finish(c, "expired");
-      else if (c.nextWaveAt && c.nextWaveAt <= now && textingHours(now)) {
+      else if (c.nextWaveAt && c.nextWaveAt <= now && (await textingFrom(c.agencyId, now)) <= now) {
         // Claim the wave, so two servers ticking at once don't both send it.
         const claimed = await prisma.pushbotCampaign.updateMany({
           where: { id: c.id, nextWaveAt: c.nextWaveAt },
@@ -383,7 +384,13 @@ export async function sendReminders(
   const today = londonDay(now);
   const day = addDays(today, 1);
   const bots = await prisma.pushbot.findMany({
-    where: { agencyId, enabled: true, reminders: true, number: { not: null } },
+    where: {
+      agencyId,
+      enabled: true,
+      reminders: true,
+      number: { not: null },
+      agency: { demoForId: null },
+    },
     include: { agency: { select: { name: true } } },
   });
   let sent = 0;
@@ -618,7 +625,7 @@ export async function handleInbound(
   const answer = parseOfferReply(body);
   if (!answer)
     return cantMakeIt(body)
-      ? askToComeOff(bot.agencyId, carer, body)
+      ? offerToComeOff(bot.agencyId, carer, body)
       : passOn(bot.agencyId, carer, phone, body);
   // Nothing changes on a bare YES: the code says exactly what they're agreeing to.
   if (!answer.code) {
@@ -761,7 +768,7 @@ async function nextDay(agencyId: string, carerId: string) {
 }
 
 /** "I can't make it": the office hears at once, and YES with the code asks for the visits to be covered. */
-async function askToComeOff(
+async function offerToComeOff(
   agencyId: string,
   carer: TextingCarer,
   body: string,
@@ -809,32 +816,18 @@ async function decideComeOff(
   });
   if (!claimed.count) return "Thanks, we already have that.";
   if (!accept) return "OK, you're still booked. Thanks for telling us.";
-  // Only what's still theirs, and once each.
-  const shifts = await prisma.shift.findMany({
-    where: {
-      id: { in: asked.shiftIds },
-      agencyId,
-      carerId: carer.id,
-      status: "BOOKED",
-      requests: {
-        none: { carerId: carer.id, kind: "SWAP", status: "PENDING" },
-      },
-    },
-  });
-  await prisma.shiftRequest.createMany({
-    data: shifts.map((s) => ({
-      agencyId,
-      carerId: carer.id,
-      kind: "SWAP" as const,
-      shiftId: s.id,
-      note: "Asked by text",
-    })),
-  });
+  const n = await askToComeOff(
+    agencyId,
+    carer.id,
+    asked.shiftIds,
+    "Asked by text",
+  );
+  if (!n) return "Thanks, the office already has that.";
   await recordAudit(
     { id: null, email: null, agencyId },
     {
       action: "pushbot.request",
-      summary: `${theirName(carer)} asked by text to come off ${shifts.length} visit${shifts.length === 1 ? "" : "s"}`,
+      summary: `${theirName(carer)} asked by text to come off ${n} visit${n === 1 ? "" : "s"}`,
       targetType: "Carer",
       targetId: carer.id,
     },
@@ -842,7 +835,7 @@ async function decideComeOff(
   await sendToInbox(agencyId, {
     key: `cover:${carer.id}`,
     from: "pushbots",
-    title: `${theirName(carer)} asked to come off ${shifts.length} visit${shifts.length === 1 ? "" : "s"}`,
+    title: `${theirName(carer)} asked to come off ${n} visit${n === 1 ? "" : "s"}`,
     body: "Approve it in Requests and the visits open again, ready to fill. They're still booked until you do.",
     href: "/shifts/requests",
     urgent: true,

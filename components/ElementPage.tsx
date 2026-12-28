@@ -99,8 +99,8 @@ export async function ElementPage({
     return (
       <Page>
         <PageHeader
-          eyebrow={`ELEMENTS // ${el.name.toUpperCase()}`}
-          title={el.name}
+          eyebrow={`ELEMENTS ADD-ON // ${el.name.toUpperCase()}`}
+          title={el.title}
           intro={el.what}
         />
         <div className="grid gap-5 lg:grid-cols-2">
@@ -153,8 +153,8 @@ export async function ElementPage({
   return (
     <Page>
       <PageHeader
-        eyebrow={`ELEMENTS // ${el.name.toUpperCase()}`}
-        title={el.name}
+        eyebrow={`ELEMENTS ADD-ON // ${el.name.toUpperCase()}`}
+        title={el.title}
         intro={el.what}
         actions={
           admin ? (

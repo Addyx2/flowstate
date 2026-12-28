@@ -7,12 +7,12 @@ Carers don't see this: they use the Aultrum carer app (D10).
 
 ## Three lists, side by side
 
-Each category (Workforce, Packages, Shifts, Supply, Office, Persona, Elements,
-Account) shows its icon; its pages sit under it, indented, without icons (D29).
+Each category (Workforce, Packages, Shifts, Supply, Office, Persona, Elements
+add-on, Account) shows its icon; its pages sit under it, indented, without icons (D29).
 
 **Watchboard** stands on its own at the top of the sidebar, above the toggle,
 so it's one click away whichever list is open (D25). A toggle below it
-switches between three lists: **Flowstate · Persona · Elements**. The sidebar
+switches between three lists: **Flowstate · Persona · Elements add-on**. The sidebar
 opens on the list the current page belongs to, otherwise the last one used.
 **Account** is pinned at the bottom under every list.
 
@@ -61,16 +61,16 @@ beside the page (D27).
 | Pushbots | `/persona/pushbots` | The agency's texting bot for carers and office staff |
 | Associate | `/persona/associate` | Routines, each user's directives, and qualifying Packages or workforces |
 
-### Elements — add-ons run on Canvas
+### Elements add-on — runs on Canvas
 
 _Hidden while the pilot runs (D54): set `NEXT_PUBLIC_ELEMENTS_ON=1` to show this list._
 
 | Item | Route | Purpose |
 |---|---|---|
-| Gateway | `/elements/gateway` | Always-on contact centre. Built in Canvas; Flowstate only connects to it by API |
+| Gateway reception | `/elements/gateway` | The AI reception: calls, texts and web chat. Built in Canvas; Flowstate only connects to it by API |
 | Peak | `/elements/peak` | Recognition and rewards; its praise feeds the Rapport layer |
 
-`/elements` is the hub for all Elements.
+`/elements` is the hub for all Elements add-ons.
 
 ### Account (pinned)
 

@@ -1,7 +1,7 @@
 import { ElementPage } from "@/components/ElementPage";
 import { requireOffice } from "@/lib/auth";
 
-export const metadata = { title: "Gateway" };
+export const metadata = { title: "Gateway reception" };
 export const dynamic = "force-dynamic";
 
 export default async function GatewayPage() {

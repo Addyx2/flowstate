@@ -7,6 +7,7 @@ import { recordAudit } from "@/lib/audit";
 import { removeMembership, reportMembership } from "@/lib/aultrum-id";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { NOT_IN_DEMO } from "@/lib/demo/is";
 import { passwordLinkEmail, sendEmail } from "@/lib/email";
 import { issuePasswordLink } from "@/lib/password";
 import { absoluteUrl } from "@/lib/url";
@@ -64,6 +65,7 @@ export async function addMember(
   formData: FormData,
 ): Promise<OrgState> {
   const admin = await requireAdmin();
+  if (admin.agency.demoForId) return { error: NOT_IN_DEMO };
   const parsed = memberSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const existing = await prisma.user.findUnique({
@@ -111,6 +113,7 @@ export async function passwordLinkFor(
   formData: FormData,
 ): Promise<OrgState> {
   const admin = await requireAdmin();
+  if (admin.agency.demoForId) return { error: NOT_IN_DEMO };
   const user = await prisma.user.findFirst({
     where: {
       id: String(formData.get("userId") ?? ""),
@@ -146,6 +149,7 @@ export async function passwordLinkFor(
 
 export async function changeRole(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
+  if (admin.agency.demoForId) return;
   const role = roleSchema.safeParse(formData.get("role"));
   const user = await prisma.user.findFirst({
     where: {
@@ -182,6 +186,7 @@ export async function changeRole(formData: FormData): Promise<void> {
 
 export async function setActive(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
+  if (admin.agency.demoForId) return;
   const active = formData.get("active") === "yes";
   const user = await prisma.user.findFirst({
     where: {
@@ -240,6 +245,7 @@ export async function setRequireTwoStep(
   formData: FormData,
 ): Promise<OrgState> {
   const admin = await requireAdmin();
+  if (admin.agency.demoForId) return { error: NOT_IN_DEMO };
   const on = formData.get("on") === "yes";
   // You can only require what you've used yourself, so you can't lock yourself out.
   if (on && !admin.lastTwoStepAt)

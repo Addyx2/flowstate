@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { productApiJson } from "./aultrum-id";
 import { prisma } from "./db";
+import { demoHome } from "./demo/is";
 import { allow } from "./rate-limit";
 
 // Credits and usage limits (D65). Everything that costs Aultrum money (a
@@ -138,6 +139,10 @@ export async function spent(
   quantity = 1,
   userId?: string | null,
 ): Promise<Refusal | null> {
+  // A demo's AI comes out of its owner's own organisation; nothing else in it is real (D84).
+  const home = await demoHome(agencyId);
+  if (home && action !== "assist_turn") return null;
+  agencyId = home ?? agencyId;
   const limits = limitsOn(agencyId, action, userId);
   const used = await usedToday(limits.map((l) => l.key));
   const over = limits.find((l) => used(l.key) >= l.limit);
@@ -189,6 +194,9 @@ export async function spend(
   userId?: string | null,
 ): Promise<void> {
   try {
+    const home = await demoHome(agencyId);
+    if (home && action !== "assist_turn") return;
+    agencyId = home ?? agencyId;
     for (const l of limitsOn(agencyId, action, userId))
       await allow(l.key, l.limit, DAY);
     const res = await productApiJson<{

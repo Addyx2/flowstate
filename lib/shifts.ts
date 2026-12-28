@@ -4,6 +4,7 @@ import type { SignalKind } from "@prisma/client";
 
 import { bestCheck, expiryState } from "./checks";
 import { prisma } from "./db";
+import { closeInbox } from "./inbox";
 import { fmtRange, fullName } from "./format";
 import { genderFit, preferenceWords } from "./gender";
 import { milesBetween } from "./geo";
@@ -115,6 +116,7 @@ export async function bookShift(
     shift.id,
     `The shift ${fmtRange(shift.startAt, shift.endAt)} has been covered. Thank you, no need to answer.`,
   );
+  await closeInbox(agencyId, `fill:${shift.id}`);
   return {
     ok: true,
     message: `${fullName(carer)} booked ${fmtRange(shift.startAt, shift.endAt)} at ${shift.package.name}`,
@@ -303,6 +305,14 @@ export async function decideRequest(
       decidedAt: new Date(),
     },
   });
+  if (
+    req.kind === "SWAP" &&
+    !(await prisma.shiftRequest.findFirst({
+      where: { carerId: req.carerId, kind: "SWAP", status: "PENDING" },
+      select: { id: true },
+    }))
+  )
+    await closeInbox(agencyId, `cover:${req.carerId}`);
   const what =
     req.kind === "TIME_OFF"
       ? "time off"
@@ -546,4 +556,38 @@ export async function suggestCarers(
       (a.blockers.length ? 1 : 0) - (b.blockers.length ? 1 : 0) ||
       b.score - a.score,
   );
+}
+
+/**
+ * A carer asks to come off booked visits, by text or through Gateway. They
+ * stay booked until the office approves it in Requests. Only visits still
+ * theirs and still to come, and once each. Returns how many were asked about.
+ */
+export async function askToComeOff(
+  agencyId: string,
+  carerId: string,
+  shiftIds: string[],
+  note: string,
+): Promise<number> {
+  const shifts = await prisma.shift.findMany({
+    where: {
+      id: { in: shiftIds },
+      agencyId,
+      carerId,
+      status: "BOOKED",
+      startAt: { gt: new Date() },
+      requests: { none: { carerId, kind: "SWAP", status: "PENDING" } },
+    },
+    select: { id: true },
+  });
+  const { count } = await prisma.shiftRequest.createMany({
+    data: shifts.map((s) => ({
+      agencyId,
+      carerId,
+      kind: "SWAP" as const,
+      shiftId: s.id,
+      note,
+    })),
+  });
+  return count;
 }

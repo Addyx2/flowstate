@@ -4,6 +4,7 @@
 // every month, so nothing buys one by itself.
 import { spend, spent } from "./credits";
 import { prisma } from "./db";
+import { isDemo, NOT_IN_DEMO } from "./demo/is";
 import { londonDay } from "./time";
 import { buyUkMobile, smsConfigured, ukMobileBundle } from "./twilio";
 import { absoluteUrl } from "./url";
@@ -21,6 +22,7 @@ export async function provisionNumber(
     include: { agency: { select: { name: true } } },
   });
   if (bot.number) return { ok: true, number: bot.number };
+  if (await isDemo(bot.agencyId)) return { ok: false, error: NOT_IN_DEMO };
   if (!smsConfigured())
     return { ok: false, error: "Texting isn't switched on for Flowstate yet." };
   const refusal = await spent(bot.agencyId, "number_month");

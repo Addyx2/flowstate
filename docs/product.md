@@ -12,7 +12,7 @@ Flowstate is in **beta** (D52): keep it simple and explainable.
 
 | Who | What they get |
 |---|---|
-| **Coordinators** (agency office) | Flowstate list (Workforce, Shifts, Supply, Watchboard, Office), Persona, Elements, Account — see `spec/navigation.md` |
+| **Coordinators** (agency office) | Flowstate list (Workforce, Shifts, Supply, Watchboard, Office), Persona, Elements add-on, Account — see `spec/navigation.md` |
 | **Carers** | The shared **Aultrum carer app**, also used by Pleasant carers. Flowstate feeds it through Carer API v1 (D10) |
 | **Key persons** (family) | A praise link (`spec/links.md`). No account in v1 |
 | **Care receivers** | Nothing in v1 |

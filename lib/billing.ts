@@ -58,6 +58,7 @@ export async function reportCarers(
 export async function reportAllCarers(budgetMs = 10_000, now = new Date()) {
   const stopAt = Date.now() + budgetMs;
   const agencies = await prisma.agency.findMany({
+    where: { demoForId: null },
     select: { id: true, name: true },
   });
   let reported = 0;

@@ -1,6 +1,8 @@
 // Transactional email through Resend (ported from Pleasant). Without
 // RESEND_API_KEY nothing is sent and callers show the link to copy instead.
 
+import { isDemo } from "./demo/is";
+
 export interface EmailResult {
   delivered: boolean;
 }
@@ -9,9 +11,13 @@ export async function sendEmail(input: {
   to: string;
   subject: string;
   text: string;
+  /** Who it's sent for: a demo (D84) emails nobody. */
+  agencyId?: string;
 }): Promise<EmailResult> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return { delivered: false };
+  if (!key || input.to.endsWith(".invalid")) return { delivered: false };
+  if (input.agencyId && (await isDemo(input.agencyId)))
+    return { delivered: false };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

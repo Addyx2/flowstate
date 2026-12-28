@@ -6,17 +6,20 @@ import type { FormState } from "@/components/ActionForm";
 import { recordAudit } from "@/lib/audit";
 import { requireAdmin, requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { NOT_IN_DEMO } from "@/lib/demo/is";
 import { ELEMENTS, ElementsError, installElement, isElementModule, uninstallElement } from "@/lib/elements";
 import { elementsOn } from "@/lib/elements-flag";
+import { closeInbox } from "@/lib/inbox";
 import { syncGatewayDirectory } from "@/lib/elements-sync";
 
 const path = (module: string) => `/elements/${module}`;
 
 export async function switchOn(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireAdmin();
-  if (!elementsOn()) return { error: "Elements are not available during the pilot." };
+  if (user.agency.demoForId) return { error: NOT_IN_DEMO };
+  if (!elementsOn()) return { error: "Elements add-ons aren't available during the pilot." };
   const module = formData.get("module");
-  if (!isElementModule(module)) return { error: "Unknown Element." };
+  if (!isElementModule(module)) return { error: "Unknown Elements add-on." };
   if (await prisma.elementInstall.findUnique({ where: { agencyId_module: { agencyId: user.agencyId, module } } })) return { ok: "It's already on." };
   try {
     const installationId = await installElement({ id: user.agencyId, name: user.agency.name }, module);
@@ -52,7 +55,11 @@ export async function resendPeople(_prev: FormState): Promise<FormState> {
 
 export async function markDone(formData: FormData): Promise<void> {
   const user = await requireOffice();
-  await prisma.elementEvent.updateMany({ where: { id: String(formData.get("id") ?? ""), agencyId: user.agencyId, resolvedAt: null }, data: { resolvedAt: new Date(), resolvedBy: user.name } });
+  const id = String(formData.get("id") ?? "");
+  const event = await prisma.elementEvent.findFirst({ where: { id, agencyId: user.agencyId, resolvedAt: null } });
+  if (!event) return;
+  await prisma.elementEvent.update({ where: { id }, data: { resolvedAt: new Date(), resolvedBy: user.name } });
+  await closeInbox(user.agencyId, `element:${event.eventId}`);
   revalidatePath("/elements", "layout");
   revalidatePath("/watchboard");
 }

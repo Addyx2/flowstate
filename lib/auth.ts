@@ -87,8 +87,23 @@ export const getSessionUser = cache(async () => {
   if (!session) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.userId },
-    include: { agency: true },
+    include: {
+      agency: {
+        include: {
+          demoFor: { select: { sessionVersion: true, deactivatedAt: true } },
+        },
+      },
+    },
   });
+  // A demo's only sign-in is its owner's, so it ends when theirs does (D84).
+  const owner = user?.agency.demoFor;
+  if (
+    user?.agency.demoForId &&
+    (!owner ||
+      owner.deactivatedAt ||
+      owner.sessionVersion !== session.version)
+  )
+    return null;
   if (!user || user.deactivatedAt || user.sessionVersion !== session.version)
     return null;
   return user;

@@ -18,13 +18,15 @@ import { elementsOn } from "./elements-flag";
 import { defaultOrigin } from "./url";
 
 export type ElementModule = "gateway" | "peak";
-export const ELEMENTS: Record<ElementModule, { name: string; what: string }> = {
+export const ELEMENTS: Record<ElementModule, { name: string; title: string; what: string }> = {
   gateway: {
     name: "Gateway",
-    what: "An AI receptionist that answers calls, texts and web chat, takes every enquiry and message, and passes them to you. It makes no arrangements itself; anyone who may be in danger is told to ring 999 and a person is alerted.",
+    title: "Gateway reception",
+    what: "Your AI reception. It answers calls, texts and web chat, takes every enquiry and message, and passes them to you. It makes no arrangements itself; anyone who may be in danger is told to ring 999 and a person is alerted.",
   },
   peak: {
     name: "Peak",
+    title: "Peak",
     what: "Recognition that pays: points for completed visits, on-time check-ins and praise, with streaks and rewards your managers approve. Every point is in a ledger.",
   },
 };
@@ -68,19 +70,19 @@ async function call(
     });
   } catch {
     throw new ElementsError(
-      "Elements can't be reached right now. Try again in a minute.",
+      "The Elements add-on can't be reached right now. Try again in a minute.",
     );
   }
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (res.status === 401)
     throw new ElementsError(
-      "Flowstate isn't connected to Elements yet. In the Elements console, open Systems and connect Flowstate by its key.",
+      "Flowstate isn't connected to its Elements add-ons yet. In the Elements console, open Systems and connect Flowstate by its key.",
     );
   if (!res.ok)
     throw new ElementsError(
       typeof json.error === "string"
         ? json.error
-        : `Elements answered ${res.status}`,
+        : `The Elements add-on answered ${res.status}`,
     );
   return json;
 }
@@ -94,7 +96,7 @@ export async function installElement(
     body: { module, tenantId: agency.id, tenantName: agency.name },
   });
   if (typeof json.id !== "string")
-    throw new ElementsError("Elements didn't return an installation");
+    throw new ElementsError("The Elements add-on didn't return an installation");
   return json.id;
 }
 
@@ -119,7 +121,7 @@ export async function elementScreenUrl(
     body: { installationId, user },
   });
   if (typeof json.url !== "string")
-    throw new ElementsError("Elements didn't return a screen");
+    throw new ElementsError("The Elements add-on didn't return a screen");
   return json.url;
 }
 

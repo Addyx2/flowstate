@@ -39,7 +39,7 @@ CI (`.github/workflows/ci.yml`) runs all of these against a real Postgres.
 ## Layout
 
 ```
-app/(app)/            coordinator app (sidebar: Flowstate · Persona · Elements, Account)
+app/(app)/            coordinator app (sidebar: Flowstate · Persona · Elements add-on, Account)
   workforce/          Directory, Onboarding, Teams (Packages)
   shifts/             Rotas, Open, Manage, Request
   watchboard/         today + the four Aultrum Layers as cards

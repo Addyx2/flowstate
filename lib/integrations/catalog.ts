@@ -98,11 +98,11 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
   },
   {
     key: "gateway",
-    name: "Gateway (Elements)",
+    name: "Gateway reception (Elements add-on)",
     category: "aultrum",
     availability: "live",
     description:
-      "The AI receptionist in Aultrum Elements. Switch it on under Elements: it learns your carers and key persons, and its enquiries and messages come back here.",
+      "Your AI reception, an Elements add-on. Switch it on under Elements add-on: it learns your carers and key persons, and its enquiries and messages come back here.",
   },
   {
     key: "pleasant-supply",
@@ -114,11 +114,11 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
   },
   {
     key: "peak",
-    name: "Peak (Elements)",
+    name: "Peak (Elements add-on)",
     category: "aultrum",
     availability: "live",
     description:
-      "Recognition and rewards in Aultrum Elements. Switch it on under Elements: check-ins, completed visits and praise score points.",
+      "Recognition and rewards, an Elements add-on. Switch it on under Elements add-on: check-ins, completed visits and praise score points.",
   },
   careRecords("birdie", "Birdie"),
   careRecords("pass", "PASS (EveryLIFE)"),

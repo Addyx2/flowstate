@@ -16,6 +16,7 @@ import {
   Table,
   Td,
 } from "@/components/ui";
+import { replyAs } from "@/app/(app)/demo/actions";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
@@ -140,7 +141,8 @@ export default async function PushbotsPage() {
       })
     ).map((c) => [c.id, fullName(c)]),
   );
-  const live = smsConfigured() && bot.enabled && !!bot.number;
+  const demo = !!user.agency.demoForId;
+  const live = demo || (smsConfigured() && bot.enabled && !!bot.number);
   const webhook = await absoluteUrl(`/api/webhooks/pushbot/${bot.id}`);
 
   return (
@@ -395,6 +397,35 @@ export default async function PushbotsPage() {
         </section>
 
         <aside className="space-y-4">
+          {demo ? (
+            <Card className="border-accent/40 p-5">
+              <Label>Reply as a carer</Label>
+              <p className="mb-3 text-[13px] text-muted">
+                Only in your demo: play the carer and see what happens. To take
+                a shift, answer YES with the code from their text.
+              </p>
+              <ActionForm action={replyAs} submit="Reply as them">
+                <Field label="Carer">
+                  <select name="carerId" required className={inputClass}>
+                    {carers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {fullName(c)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Their text">
+                  <input
+                    name="text"
+                    maxLength={300}
+                    required
+                    placeholder="YES 4821"
+                    className={inputClass}
+                  />
+                </Field>
+              </ActionForm>
+            </Card>
+          ) : null}
           <Card className="p-5">
             <Label>Text a carer</Label>
             <ActionForm action={sendCarerText} submit="Send text">
@@ -423,7 +454,7 @@ export default async function PushbotsPage() {
               </p>
             </ActionForm>
           </Card>
-          {user.role === "ADMIN" && !bot.number ? (
+          {user.role === "ADMIN" && !bot.number && !demo ? (
             <Card className="p-5">
               <Label>Get a number</Label>
               <p className="mb-3 text-[13px] text-muted">

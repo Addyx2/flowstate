@@ -169,7 +169,10 @@ test(
   async () => {
     mode = "refuse";
     assert.equal(
-      await sendText({ agencyId, to: "+447700900123", body: "Test offer" }),
+      await sendText(
+        { agencyId, to: "+447700900123", body: "Test offer" },
+        new Date("2026-06-10T12:00:00Z"), // in texting hours
+      ),
       "NO_CREDIT",
     );
     const reply = await handleInbound(

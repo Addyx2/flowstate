@@ -16,6 +16,7 @@ import { CreditsRefused } from "./credits";
 import { bestCheck, daysUntil, STATUTORY } from "./checks";
 import { prisma } from "./db";
 import { sendEmail } from "./email";
+import { sendToInbox } from "./inbox";
 import { fmtRange, fullName } from "./format";
 import { isOfficeRole } from "./permissions";
 import { rapportLevel, rapportPairs } from "./qualifiers";
@@ -147,7 +148,12 @@ export async function runDue(
   const started = Date.now();
   const now = options.now ?? new Date();
   const due = await prisma.routine.findMany({
-    where: { enabled: true, nextRunAt: { lte: now } },
+    // A demo's routines only run when someone presses the button: nobody asked to pay for them.
+    where: {
+      enabled: true,
+      nextRunAt: { lte: now },
+      agency: { demoForId: null },
+    },
     orderBy: { nextRunAt: "asc" },
     take: options.limit ?? 5,
   });
@@ -362,6 +368,15 @@ export async function checkWatches(now = new Date()): Promise<string[]> {
     });
     // Always shown in Flowstate (the Watchboard); the organisation chooses the other channels (D70).
     const link = await absoluteUrl("/persona/associate");
+    await sendToInbox(w.agencyId, {
+      key: `watch:${w.id}`,
+      from: "associate",
+      title: note,
+      body: `You asked: "${w.text}"`,
+      href: "/persona/associate",
+      userId: w.userId,
+      email: "nobody", // its own email is below, when the organisation wants one
+    });
     if (w.user.agency.notifyEmail && w.user.email) {
       await sendEmail({
         to: w.user.email,

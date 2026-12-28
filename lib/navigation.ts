@@ -19,7 +19,7 @@ export type NavGroup = "flowstate" | "persona" | "elements";
 export const NAV_GROUPS: { id: NavGroup; label: string }[] = [
   { id: "flowstate" as const, label: "Flowstate" },
   { id: "persona" as const, label: "Persona" },
-  { id: "elements" as const, label: "Elements" },
+  { id: "elements" as const, label: "Elements add-on" },
 ].filter((g) => g.id !== "elements" || elementsOn()); // hidden in the pilot (D54)
 
 export interface NavSection {
@@ -223,15 +223,15 @@ const ALL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: "Elements",
+    title: "Elements add-on",
     group: "elements",
     icon: "M4 5h4a1 1 0 0 1 1 1v2a2 2 0 0 0 4 0V6a1 1 0 0 1 1-1h4v4h-2a2 2 0 0 0 0 4h2v4h-4a1 1 0 0 1-1-1v-2a2 2 0 0 0-4 0v2a1 1 0 0 1-1 1H4z",
     items: [
       {
         href: "/elements/gateway",
-        label: "Gateway",
+        label: "Gateway reception",
         purpose:
-          "Always-on contact centre, built in Canvas and connected by API.",
+          "Your AI reception: answers calls, texts and web chat, and passes everything to you.",
         built: true,
       },
       {

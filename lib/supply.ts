@@ -102,6 +102,7 @@ export async function sendRequests(
     if (a.email) {
       emailed = (
         await sendEmail({
+          agencyId,
           to: a.email,
           subject: `${shift.agency.name}: can you cover a shift ${when}?`,
           text: `Hello${a.contactName ? ` ${a.contactName}` : ""},\n\n${shift.agency.name} needs ${shift.jobRole?.name ?? "a care worker"} for ${when} in ${postcodeArea(shift.package.postcode)}.\n\nCan you cover it? Answer here (no account needed):\n${url}\n\nThe link closes when the shift starts. Thank you.`,
@@ -158,6 +159,7 @@ export async function recordAnswer(
     const link = await absoluteUrl("/supply/manage");
     for (const u of office) {
       await sendEmail({
+        agencyId: req.agencyId,
         to: u.email,
         subject: `${req.supplyAgency.name} can cover ${label}`,
         text: `${req.supplyAgency.name} offered ${answer.worker} for ${label}.\n\nConfirm it in Flowstate: ${link}`,
@@ -249,6 +251,7 @@ async function closeOthers(
   for (const o of others)
     if (o.supplyAgency.email)
       await sendEmail({
+        agencyId: others[0]!.agencyId,
         to: o.supplyAgency.email,
         subject: note.split(":")[0]!,
         text: note,
@@ -361,6 +364,7 @@ export async function cancelBooking(
   ]);
   if (req.supplyAgency.email)
     await sendEmail({
+      agencyId,
       to: req.supplyAgency.email,
       subject: `${req.shift.agency.name}: booking cancelled`,
       text: `${req.shift.agency.name} no longer needs ${req.workerName ?? "your worker"} for ${label}. Sorry for the change.`,
