@@ -33,7 +33,7 @@ Documentation is part of the change, not a follow-up.
 - **Label it beta** (D52). Keep it simple and explainable.
 - **Emergencies:** any voice or text agent tells the person to ring 999 (or NHS
   111) and hands over to a human. It never triages or claims to dispatch help.
-- **This repository is public.** No secrets, customer names, prospect lists,
+- **Treat this repository as public** (D85): it was until 28 Dec 2026. No secrets, customer names, prospect lists,
   pricing or other business material in code or docs.
 - **Sign-in is Aultrum ID.** Don't build a separate identity system.
 

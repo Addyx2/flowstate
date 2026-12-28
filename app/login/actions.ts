@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { recordAudit } from "@/lib/audit";
 import { SESSION_COOKIE, setSessionCookie, verifyPassword } from "@/lib/auth";
-import { LOCKOUT_MINUTES, MAX_FAILED_LOGINS, sharedDemoRefused } from "@/lib/constants";
+import { LOCKOUT_MINUTES, MAX_FAILED_LOGINS } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { isOfficeRole } from "@/lib/permissions";
 import { allow, callerIp } from "@/lib/rate-limit";
@@ -32,7 +32,6 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   const parsed = loginSchema.safeParse({ email: typedEmail, password: formData.get("password") });
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Check your details and try again");
 
-  if (sharedDemoRefused(parsed.data.email)) return fail("The shared demo has closed. Sign in to your own account and choose Demo.");
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() }, include: { agency: { select: { requireTwoStep: true } } } });
   if (!user) {
     await verifyPassword(parsed.data.password, DUMMY_HASH);

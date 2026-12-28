@@ -1056,3 +1056,11 @@ D73 and D74 where they differ:
   credits. "Reply as a carer" plays the other side.
 - The shared `@flowstate.demo` sign-ins no longer work in production: their
   password is in this public repository. They stay for local work and previews.
+
+### D85 — The shared demo sign-in stays for now; the repository goes private (28 Dec 2026)
+- As the founder chose, `@flowstate.demo` keeps working in production.
+  Supersedes the last point of D84; each admin's own demo is unchanged.
+- That organisation isn't a D84 demo: with Twilio on and a number added, its
+  texts would be real. Close the sign-in or change its password before then.
+- The repository becomes private. Its earlier contents were public, so still
+  keep secrets, customer names and prices out of it.

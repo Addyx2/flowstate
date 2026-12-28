@@ -23,7 +23,7 @@ npm run db:seed          # demo agency: Northfield Home Care
 npm run dev              # http://localhost:3000
 ```
 
-Local sign-ins, refused in production (password `flowstate123`): `admin@flowstate.demo` (Admin),
+Demo sign-ins (password `flowstate123`): `admin@flowstate.demo` (Admin),
 `coordinator@flowstate.demo` (Coordinator).
 
 ## Checks
