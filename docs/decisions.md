@@ -1064,3 +1064,8 @@ D73 and D74 where they differ:
   texts would be real. Close the sign-in or change its password before then.
 - The founder will make the repository private. Its contents have been public, so still
   keep secrets, customer names and prices out of it.
+
+### D86 — The shared demo sign-in is closed (28 Dec 2026)
+- As the founder chose, `@flowstate.demo` no longer opens anything in
+  production, by password, Aultrum ID or an existing session. Supersedes the
+  first two points of D85. It still works locally and on previews.

@@ -51,7 +51,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Plan, Persona Credits and usage limits | `/account/credits`, `lib/billing.ts`, `lib/credits.ts` | **Done** (D65, D77) — Pushbot texts and Assist spend Aultrum ID Allowance credits; daily limits; needs Aultrum ID's `claude/flowstate-allowance` branch merged and deployed to be charged |
 | Preferred carer gender | `lib/gender.ts`, Package page, carer profile | **Done** (D64) — Packages and residents/patients prefer a female or male carer; suggestions and readiness respect it |
-| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 139 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
+| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 140 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
 
 ## Deployed
 
@@ -71,7 +71,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 1. **In Canvas (founder):** ~~connect Flowstate by key and trust it under
    Aultrum → Aultrum ID, then switch Peak on in Elements~~ — done 3 Dec 2026.
    Checked live: coordinators and carers both see Peak.
-2. **Shared demo sign-in** still works in production (D85). Close it before Twilio is switched on.
+2. **Shared demo sign-in** is closed in production (D86); admins use Demo in the sidebar.
    **Infrastructure:** Vercel on a paid plan; check production `DATABASE_URL` is Neon's pooled address (builds already use the direct one).
    **Settings on Vercel:** `ANTHROPIC_API_KEY` (Assist), `CRON_SECRET` and
    `APP_URL` (Associate), Twilio (Pushbots), `RESEND_API_KEY` (email),
@@ -111,6 +111,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Shared demo sign-in closed in production (D86) |
 | 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Shared demo sign-in kept in production (D85); released to `main`. The founder is making the repository private in GitHub |
 | 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Tenurage patterns ported: AI providers (D78), action registry and UK times (D79), spend guard (D80), texting rules, reminders and numbers (D81), inbox and setup steps (D82), Gateway action endpoint (D83), a demo per admin (D84); Elements → Elements add-on |
 | 24 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D77: Plan and credits page (plans, active carers, Increased Allowance, Persona Credits top-ups); daily carer report to Aultrum ID. Needs Aultrum ID's `claude/flowstate-allowance` branch live, then Stripe |

@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { SESSION_COOKIE } from "./constants";
+import { SESSION_COOKIE, sharedDemoRefused } from "./constants";
 import { prisma } from "./db";
 import { canAccess, isOfficeRole } from "./permissions";
 
@@ -95,6 +95,8 @@ export const getSessionUser = cache(async () => {
       },
     },
   });
+  // Closed however they got in, and for anyone still signed in with it.
+  if (user && sharedDemoRefused(user.email)) return null;
   // A demo's only sign-in is its owner's, so it ends when theirs does (D84).
   const owner = user?.agency.demoFor;
   if (
