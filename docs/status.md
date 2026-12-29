@@ -51,7 +51,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Plan, Persona Credits and usage limits | `/account/credits`, `lib/billing.ts`, `lib/credits.ts` | **Done** (D65, D77) — Pushbot texts and Assist spend Aultrum ID Allowance credits; daily limits; needs Aultrum ID's `claude/flowstate-allowance` branch merged and deployed to be charged |
 | Preferred carer gender | `lib/gender.ts`, Package page, carer profile | **Done** (D64) — Packages and residents/patients prefer a female or male carer; suggestions and readiness respect it |
-| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 140 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
+| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 145 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
 
 ## Deployed
 
@@ -111,6 +111,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Rotas rebuilt as a calendar: week, day timeline, repeating week, side panel (D87) |
 | 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Shared demo sign-in closed in production (D86) |
 | 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Shared demo sign-in kept in production (D85); released to `main`. The founder is making the repository private in GitHub |
 | 28 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Tenurage patterns ported: AI providers (D78), action registry and UK times (D79), spend guard (D80), texting rules, reminders and numbers (D81), inbox and setup steps (D82), Gateway action endpoint (D83), a demo per admin (D84); Elements → Elements add-on |

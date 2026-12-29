@@ -43,7 +43,7 @@ beside the page (D27).
 | | Teams | `/workforce/teams` | The care team around each **Package**. A Package is a care receiver **or** a care home |
 | **Packages** (D59, D60) | All packages | `/packages` (filter `?type=<slug>`, search `?q=`); one Package at `/packages/<id>` | Every Package in one list; its type is a column and can be changed. Care homes have **Residents**, hospices **Patients**: logistics only |
 | | By category | `/packages/categories` | The same Packages grouped by type, with counts |
-| **Shifts** | Rotas | `/shifts/rotas` | The weekly rota and repeating patterns. _Wording not yet confirmed_ |
+| **Shifts** | Rotas | `/shifts/rotas` | A calendar of shifts by week or day, and the week that repeats (D87). _Wording not yet confirmed_ |
 | | Open | `/shifts/open` | Shifts nobody is booked on yet. _Wording not yet confirmed_ |
 | | Manage | `/shifts/manage` | All shifts: create, change, cancel. _Wording not yet confirmed_ |
 | | Request | `/shifts/requests` | Requests from carers: shifts they want, swaps, time off |

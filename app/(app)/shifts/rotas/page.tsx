@@ -1,148 +1,89 @@
-import { ActionForm } from "@/components/ActionForm";
-import { Card, Details, Empty, Field, inputClass, Label, Page, PageHeader } from "@/components/ui";
-import { requireOffice } from "@/lib/auth";
-import { prisma } from "@/lib/db";
-import { fullName } from "@/lib/format";
+import Link from "next/link";
 
-import { addRotaLineAction, createRotaAction, generateAction, removeRotaLineAction } from "../actions";
+import { cn, inputClass, PageHeader } from "@/components/ui";
+import { requireOffice } from "@/lib/auth";
+import { agencyBankHolidays } from "@/lib/integrations/bank-holidays";
+import { addDays, londonDay, londonMonday, londonTime } from "@/lib/time";
+
+import { Legend } from "./Block";
+import { loadCalendar } from "./data";
+import { Day } from "./Day";
+import { AddPanel, ShiftPanel } from "./Panel";
+import { Pattern } from "./Pattern";
+import { dayLabel, href, type Params, readView } from "./view";
+import { Week } from "./Week";
 
 export const metadata = { title: "Rotas" };
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function Switch({ label, options }: { label: string; options: { label: string; href: string; on: boolean }[] }) {
+  return (
+    <nav aria-label={label} className="inline-flex rounded-lg border border-line bg-card p-0.5">
+      {options.map((o) => (
+        <Link key={o.label} href={o.href} scroll={false} prefetch={false} aria-current={o.on ? "page" : undefined} className={cn("rounded-md px-3 py-1.5 text-[13px] transition", o.on ? "bg-ink text-white" : "text-muted hover:text-ink")}>
+          {o.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
-export default async function RotasPage() {
+const STEP = "rounded-lg border border-line bg-card px-3 py-1.5 text-[13px] text-ink transition hover:border-faint";
+
+export default async function RotasPage({ searchParams }: { searchParams: Promise<Params> }) {
   const user = await requireOffice();
-  const [rotas, packages, carers, roles] = await Promise.all([
-    prisma.rota.findMany({
-      where: { agencyId: user.agencyId, active: true },
-      include: { package: true, lines: { include: { carer: true, jobRole: true }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }] } },
-      orderBy: { package: { name: "asc" } },
-    }),
-    prisma.package.findMany({ where: { agencyId: user.agencyId, active: true }, orderBy: { name: "asc" } }),
-    prisma.carer.findMany({ where: { agencyId: user.agencyId, status: "ACTIVE" }, orderBy: { firstName: "asc" } }),
-    prisma.jobRole.findMany({ where: { agencyId: user.agencyId } }),
-  ]);
+  const sp = await searchParams;
+  const v = readView(sp);
+  const monday = londonMonday(londonTime(v.date, "12:00")!);
+  const days = v.view === "day" ? [v.date] : Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const step = v.view === "day" ? 1 : 7;
+  const [cal, holidays] = v.view === "pattern" ? [null, null] : await Promise.all([loadCalendar(user.agencyId, days, v), agencyBankHolidays(user.agencyId)]);
+  const open = cal?.shifts.filter((s) => s.status === "OPEN").length ?? 0;
+  const clashing = cal?.clash.size ?? 0;
+  const range = v.view === "day" ? dayLabel(v.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : `${dayLabel(days[0]!, { day: "numeric", month: "short" })} – ${dayLabel(days[6]!, { day: "numeric", month: "short", year: "numeric" })}`;
 
   return (
-    <Page>
-      <PageHeader
-        eyebrow="SHIFTS // ROTAS"
-        title="Rotas"
-        intro="Each Package's repeating week. Generate a week and Flowstate books the usual carer where they're clear to work, and leaves the rest open."
-        actions={
-          <ActionForm action={generateAction} submit="Generate next week for all">
-            <input type="hidden" name="rotaId" value="all" />
-            <input type="hidden" name="week" value="1" />
-          </ActionForm>
-        }
-      />
-      {rotas.length === 0 ? <Empty>No rotas yet.</Empty> : null}
-      <div className="space-y-4">
-        {rotas.map((r) => (
-          <Card key={r.id}>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-[13px] text-muted">{r.package.name}</p>
-                <p className="-mt-1 font-serif text-[21px]">{r.name}</p>
-              </div>
-              <div className="flex gap-2">
-                <ActionForm action={generateAction} submit="This week" quiet>
-                  <input type="hidden" name="rotaId" value={r.id} />
-                  <input type="hidden" name="week" value="0" />
-                </ActionForm>
-                <ActionForm action={generateAction} submit="Next week" quiet>
-                  <input type="hidden" name="rotaId" value={r.id} />
-                  <input type="hidden" name="week" value="1" />
-                </ActionForm>
-              </div>
-            </div>
-            <div className="grid gap-1 sm:grid-cols-7">
-              {DAYS.map((d, i) => (
-                <div key={d} className="border border-divider p-2">
-                  <p className="text-[12px] text-muted">{d}</p>
-                  {r.lines
-                    .filter((l) => l.weekday === i)
-                    .map((l) => (
-                      // "Remove" shows only when pointing at (or tabbing to) this visit.
-                      <div key={l.id} className="group mt-1 rounded px-1 -mx-1 text-xs hover:bg-hover">
-                        <span className="text-ink">
-                          {l.startTime}–{l.endTime}
-                        </span>
-                        <span className="block text-muted">{l.carer ? fullName(l.carer) : "open"}</span>
-                        <form action={removeRotaLineAction}>
-                          <input type="hidden" name="lineId" value={l.id} />
-                          <button className="text-[11px] text-faint opacity-0 transition-opacity hover:text-bad focus:opacity-100 group-hover:opacity-100">Remove</button>
-                        </form>
-                      </div>
-                    ))}
-                </div>
-              ))}
-            </div>
-            <div className="mt-3">
-              <Details summary="Add to this rota">
-                <ActionForm action={addRotaLineAction} submit="Add" quiet>
-                  <input type="hidden" name="rotaId" value={r.id} />
-                  <div className="grid gap-3 sm:grid-cols-5">
-                    <Field label="Day">
-                      <select name="weekday" className={inputClass}>
-                        {DAYS.map((d, i) => (
-                          <option key={d} value={i}>
-                            {d}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field label="Start">
-                      <input name="startTime" type="time" required className={inputClass} />
-                    </Field>
-                    <Field label="End">
-                      <input name="endTime" type="time" required className={inputClass} />
-                    </Field>
-                    <Field label="Role">
-                      <select name="jobRoleId" className={inputClass}>
-                        <option value="">—</option>
-                        {roles.map((x) => (
-                          <option key={x.id} value={x.id}>
-                            {x.name}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field label="Usual carer">
-                      <select name="carerId" className={inputClass}>
-                        <option value="">Leave open</option>
-                        {carers.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {fullName(c)}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                  </div>
-                </ActionForm>
-              </Details>
-            </div>
-          </Card>
-        ))}
-        <Details summary="New rota">
-          <ActionForm action={createRotaAction} submit="Create rota">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Package">
-                <select name="packageId" className={inputClass}>
-                  {packages.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Name">
-                <input name="name" required className={inputClass} placeholder="e.g. Morning and evening visits" />
-              </Field>
-            </div>
-          </ActionForm>
-        </Details>
+    <div className="mx-auto max-w-[1680px] px-4 py-8 md:px-8">
+      <PageHeader eyebrow="SHIFTS // ROTAS" title="Rotas" />
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Switch
+          label="View"
+          options={(["week", "day", "pattern"] as const).map((x) => ({ label: { week: "Week", day: "Day", pattern: "Repeating week" }[x], href: href(v, { view: x }), on: v.view === x }))}
+        />
+        {cal ? <Switch label="Rows" options={(["carer", "package"] as const).map((x) => ({ label: { carer: "Carers", package: "Packages" }[x], href: href(v, { by: x, q: undefined }), on: v.by === x }))} /> : null}
+        <form action="/shifts/rotas" className="flex w-full items-center gap-2 sm:w-auto">
+          <input type="hidden" name="view" value={v.view} />
+          <input type="hidden" name="by" value={v.by} />
+          {cal ? <input key={v.date} type="date" name="date" defaultValue={v.date} aria-label="Go to date" className={cn(inputClass, "!w-[9.5rem] shrink-0 !py-1.5")} /> : null}
+          <input key={`q${v.q}`} type="search" name="q" defaultValue={v.q} placeholder={cal && v.by === "carer" ? "Find a carer" : "Find a Package"} aria-label="Find" className={cn(inputClass, "min-w-0 flex-1 !py-1.5 sm:!w-40 sm:flex-none")} />
+          <button className={STEP}>Go</button>
+        </form>
       </div>
-    </Page>
+      {cal && holidays ? (
+        <>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <Link href={href(v, { date: addDays(v.date, -step) })} aria-label={`Previous ${v.view}`} className={STEP}>←</Link>
+            <Link href={href(v, { date: londonDay() })} className={STEP}>Today</Link>
+            <Link href={href(v, { date: addDays(v.date, step) })} aria-label={`Next ${v.view}`} className={STEP}>→</Link>
+            <h2 className="font-serif text-[21px] max-sm:order-last max-sm:w-full sm:mx-2">{range}</h2>
+            <p className="text-[13px] text-muted max-sm:order-last max-sm:-mt-2 max-sm:w-full">
+              {cal.shifts.length} shift{cal.shifts.length === 1 ? "" : "s"}
+              {open ? <span className="text-warn"> · {open} open</span> : null}
+              {clashing ? <span className="text-bad"> · {clashing} clashing</span> : null}
+            </p>
+            <Link href={href(v, { add: v.view === "day" || days.includes(londonDay()) ? (v.view === "day" ? v.date : londonDay()) : days[0] })} scroll={false} className="ml-auto rounded-lg bg-ink px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-black">
+              Add a shift
+            </Link>
+          </div>
+          {v.view === "day" ? <Day cal={cal} day={v.date} v={v} openId={sp.shift} /> : <Week cal={cal} days={days} v={v} holidays={holidays.days} openId={sp.shift} />}
+          <div className="mt-3">
+            <Legend />
+          </div>
+        </>
+      ) : (
+        <Pattern agencyId={user.agencyId} v={v} sp={sp} />
+      )}
+      {cal && sp.shift ? <ShiftPanel agencyId={user.agencyId} id={sp.shift} v={v} /> : null}
+      {cal && !sp.shift && sp.add && londonTime(sp.add) ? <AddPanel agencyId={user.agencyId} day={sp.add} carerId={sp.carer} packageId={sp.package} v={v} /> : null}
+    </div>
   );
 }

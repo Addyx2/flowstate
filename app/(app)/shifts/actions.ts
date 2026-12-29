@@ -35,6 +35,15 @@ export async function cancelAction(formData: FormData): Promise<void> {
   await act("cancel_shift", { by: "AGENCY", ...formInput(formData) });
 }
 
+/** The rota panel's versions say what happened, or why not. */
+export async function unassignInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return act("unassign_shift", formInput(formData));
+}
+
+export async function cancelInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return act("cancel_shift", formInput(formData));
+}
+
 export async function createShiftAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return act("create_shift", formInput(formData));
 }
@@ -80,6 +89,9 @@ export async function addRotaLineAction(_prev: FormState, formData: FormData): P
   if (!parsed.success) return { error: "Check the day and times" };
   const rota = await prisma.rota.findFirst({ where: { id: parsed.data.rotaId, agencyId: user.agencyId } });
   if (!rota) return { error: "Rota not found" };
+  const { carerId, jobRoleId } = parsed.data;
+  if (carerId && !(await prisma.carer.findFirst({ where: { id: carerId, agencyId: user.agencyId } }))) return { error: "Carer not found" };
+  if (jobRoleId && !(await prisma.jobRole.findFirst({ where: { id: jobRoleId, agencyId: user.agencyId } }))) return { error: "Job role not found" };
   await prisma.rotaLine.create({ data: { ...parsed.data, jobRoleId: parsed.data.jobRoleId || null, carerId: parsed.data.carerId || null } });
   return saved(user, "rota.line", "Added to the rota");
 }
@@ -87,8 +99,8 @@ export async function addRotaLineAction(_prev: FormState, formData: FormData): P
 export async function removeRotaLineAction(formData: FormData): Promise<void> {
   const user = await requireOffice();
   const id = String(formData.get("lineId") ?? "");
-  const line = await prisma.rotaLine.findFirst({ where: { id, rota: { agencyId: user.agencyId } } });
+  const line = await prisma.rotaLine.findFirst({ where: { id, rota: { agencyId: user.agencyId } }, include: { rota: true } });
   if (!line) return;
   await prisma.rotaLine.delete({ where: { id } });
-  refresh();
+  await saved(user, "rota.line_removed", `Removed ${line.startTime}–${line.endTime} from the rota "${line.rota.name}"`);
 }

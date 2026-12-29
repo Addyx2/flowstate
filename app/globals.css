@@ -48,6 +48,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Approved time off on the rota calendar. */
+.calendar-off {
+  background-image: repeating-linear-gradient(135deg, var(--color-subtle) 0 6px, transparent 6px 12px);
+}
+
 /* Section titles inside cards read in sentence case whatever they were written as. */
 .label-title {
   text-transform: lowercase;

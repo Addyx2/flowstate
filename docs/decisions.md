@@ -1069,3 +1069,16 @@ D73 and D74 where they differ:
 - As the founder chose, `@flowstate.demo` no longer opens anything in
   production, by password, Aultrum ID or an existing session. Supersedes the
   first two points of D85. It still works locally and on previews.
+
+### D87 — Rotas is a calendar (29 Dec 2026)
+- **Week** (days across, carers or Packages down), **Day** (a timeline by the
+  hour) and **Repeating week** (each Package's usual visits, which real shifts
+  are made from). All in `app/(app)/shifts/rotas`, days and times in UK time.
+- Each block shows its time, who, where, the role and how it stands. Open
+  shifts, clashes, missed check-ins and approved time off stand out in words
+  as well as colour. Cancelled shifts stay in Manage.
+- Choosing a block opens a side panel to book, hand over, reopen or cancel.
+  These are the same actions as everywhere else (D79), so the same rules
+  apply. Where things sit is worked out in `lib/calendar.ts`.
+- No dragging yet: a carer is changed from the panel, which says who can't
+  work it and why. Changing a shift's time is still cancel and add.

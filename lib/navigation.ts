@@ -94,7 +94,7 @@ const ALL_SECTIONS: NavSection[] = [
       {
         href: "/shifts/rotas",
         label: "Rotas",
-        purpose: "The weekly rota and repeating patterns.",
+        purpose: "A calendar of shifts by week or day, and the week that repeats.",
         built: true,
       },
       {
@@ -350,7 +350,7 @@ export const QUICK_ACTIONS: {
   },
   {
     label: "Generate a week from rotas",
-    href: "/shifts/rotas",
+    href: "/shifts/rotas?view=pattern",
     keywords: "rota pattern schedule week",
   },
   {
