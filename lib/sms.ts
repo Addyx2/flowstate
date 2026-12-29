@@ -275,7 +275,7 @@ export async function sendWaiting(
   if (!textingHours(now)) return 0;
   const waiting = await prisma.smsMessage.findMany({
     where: { status: "WAITING", dueAt: { lte: now }, agencyId },
-    orderBy: { dueAt: "asc" },
+    orderBy: [{ dueAt: "asc" }, { createdAt: "asc" }],
     take: 50,
   });
   let gone = 0;

@@ -11,6 +11,7 @@ import { Day } from "./Day";
 import { Board } from "./Board";
 import { AddPanel, ShiftPanel } from "./Panel";
 import { Pattern } from "./Pattern";
+import { Texts } from "./Texts";
 import { dayLabel, href, type Params, readView } from "./view";
 import { Week } from "./Week";
 
@@ -83,6 +84,7 @@ export default async function RotasPage({ searchParams }: { searchParams: Promis
       ) : (
         <Pattern agencyId={user.agencyId} v={v} sp={sp} />
       )}
+      {cal ? <Texts demo={!!user.agency.demoForId} /> : null}
       {cal && sp.shift ? <ShiftPanel agencyId={user.agencyId} id={sp.shift} v={v} /> : null}
       {cal && !sp.shift && sp.add && londonTime(sp.add) ? <AddPanel agencyId={user.agencyId} day={sp.add} carerId={sp.carer} packageId={sp.package} v={v} /> : null}
     </div>

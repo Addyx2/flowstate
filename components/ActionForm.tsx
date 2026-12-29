@@ -2,11 +2,15 @@
 
 import { useActionState } from "react";
 
+import type { DraftText } from "@/lib/shift-texts";
+
 import { buttonClass, cn, ghostButtonClass } from "./ui";
 
 export interface FormState {
   error?: string;
   ok?: string;
+  /** Carers a shift change affects, with a text ready for each (D89). */
+  texts?: DraftText[];
 }
 
 /** A form bound to a server action that returns { error } or { ok }. */

@@ -2,10 +2,12 @@
 
 import { useRef, useState, useTransition } from "react";
 
+import type { FormState } from "@/components/ActionForm";
 import { buttonClass, ghostButtonClass } from "@/components/ui";
 import { dropTimes } from "@/lib/calendar";
 
 import { dropShiftAction } from "../actions";
+import { offerTexts } from "./Texts";
 
 interface Held {
   id: string;
@@ -78,8 +80,9 @@ export function Board({ by, children }: { by: "carer" | "package"; children: Rea
   function confirm() {
     if (!move) return;
     start(async () => {
-      const r = await dropShiftAction(move.input).catch(() => ({ ok: undefined, error: "That didn't go through. Check your connection and try again." }));
+      const r = await dropShiftAction(move.input).catch((): FormState => ({ error: "That didn't go through. Check your connection and try again." }));
       setMove(null);
+      if (!r.error && offerTexts(r)) return;
       setSaid(r.error ? { text: r.error, bad: true } : { text: r.ok ?? "Moved." });
     });
   }

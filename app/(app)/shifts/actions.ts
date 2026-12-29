@@ -9,6 +9,7 @@ import { formInput } from "@/lib/actions/schema";
 import { recordAudit } from "@/lib/audit";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { readShift, shiftTexts } from "@/lib/shift-texts";
 
 function refresh() {
   for (const p of ["/shifts/rotas", "/shifts/open", "/shifts/manage", "/shifts/requests", "/watchboard", "/workforce/teams"]) revalidatePath(p, "layout");
@@ -21,6 +22,26 @@ async function act(name: string, input: Record<string, unknown>): Promise<FormSt
   if (!result.ok) return { error: result.error };
   refresh();
   return { ok: result.message };
+}
+
+/** The same, with a text ready for each carer it affects. */
+async function actAndOffer(name: string, input: Record<string, unknown>): Promise<FormState> {
+  const { agencyId } = await requireOffice();
+  const id = String(input.shiftId ?? "");
+  const before = await readShift(agencyId, id);
+  const result = await act(name, input);
+  return result.error ? result : { ...result, texts: await shiftTexts(agencyId, before, await readShift(agencyId, id)) };
+}
+
+/** Sends one of those texts, as the office worded it. */
+export async function textAboutShiftAction(input: { carerId: string; message: string }): Promise<FormState> {
+  const user = await requireOffice();
+  const result = await runAction("text_carer", input, { user, via: "form" });
+  return result.ok ? { ok: result.message } : { error: result.error };
+}
+
+export async function bookInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return actAndOffer("book_shift", formInput(formData));
 }
 
 export async function bookAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -37,20 +58,20 @@ export async function cancelAction(formData: FormData): Promise<void> {
 
 /** The rota panel's versions say what happened, or why not. */
 export async function unassignInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  return act("unassign_shift", formInput(formData));
+  return actAndOffer("unassign_shift", formInput(formData));
 }
 
 export async function cancelInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  return act("cancel_shift", formInput(formData));
+  return actAndOffer("cancel_shift", formInput(formData));
 }
 
 export async function moveInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  return act("move_shift", formInput(formData));
+  return actAndOffer("move_shift", formInput(formData));
 }
 
 /** A shift dropped somewhere else on the calendar. */
 export async function dropShiftAction(input: { shiftId: string; date: string; start: string; end: string; carerId?: string }): Promise<FormState> {
-  return act("move_shift", input);
+  return actAndOffer("move_shift", input);
 }
 
 export async function createShiftAction(_prev: FormState, formData: FormData): Promise<FormState> {

@@ -1098,3 +1098,14 @@ D73 and D74 where they differ:
   that week again doesn't add it twice.
 - Dragging: another day, another time (quarter hours, on Day), another carer, or
   onto Open shifts. It asks before moving. Touch screens use the panel.
+
+### D89 — After a shift changes, a text is ready for each carer (29 Dec 2026)
+- Moving, handing over, taking someone off or cancelling from the rota offers
+  a drafted text to each carer it affects (`lib/shift-texts.ts`). A hand-over
+  has two: the new carer and the old one.
+- Nothing is sent by itself. The office reads it, can change it, and sends it
+  with `text_carer`, so hours, opt-outs, credits and the care-detail check
+  apply, and an answer goes back to whoever sent it.
+- Where someone can't be texted (no mobile, texts off, not set up, or before
+  8am), it says why so they can be rung. Supersedes D88's point that the
+  office is only reminded.

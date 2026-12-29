@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 
 import { runAction, type Actor } from "./actions";
 import { prisma } from "./db";
+import { readShift, shiftTexts } from "./shift-texts";
 import { generateFromRota } from "./shifts";
 import { londonTime } from "./time";
 
@@ -107,4 +108,31 @@ test("making the week again doesn't put a moved shift back", { skip }, async () 
   assert.ok((await move(s!.id, "2030-08-07", "10:00", "11:00")).ok);
   await generateFromRota(me.agencyId, rota.id, "2030-08-05");
   assert.equal(await prisma.shift.count({ where: { rotaId: rota.id } }), 1);
+});
+
+test("whoever can't be texted comes with the reason, so they're rung", { skip }, async () => {
+  const keys = ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN"] as const;
+  const was = keys.map((k) => process.env[k]);
+  const s = await make("2030-09-03", "06:00", "07:00", carers[0]);
+  const before = await readShift(me.agencyId, s.id);
+  assert.ok((await move(s.id, "2030-09-03", "07:00", "08:00", carers[1])).ok);
+  const after = await readShift(me.agencyId, s.id);
+  const fresh = async (x: typeof before) => ({ ...x!, carer: await prisma.carer.findUnique({ where: { id: x!.carerId! } }) });
+  const why = async (now: Date) => (await shiftTexts(me.agencyId, await fresh(before), await fresh(after), now)).map((t) => t.problem);
+  const noon = at("2030-09-01", "12:00");
+  try {
+    for (const k of keys) delete process.env[k];
+    assert.match((await why(noon))[0]!, /set up/);
+    for (const k of keys) process.env[k] = "test";
+    await prisma.pushbot.create({ data: { agencyId: me.agencyId, enabled: true, number: `+4477009${String(Date.now()).slice(-5)}` } });
+    assert.match((await why(noon))[0]!, /no mobile/);
+    await prisma.carer.updateMany({ where: { agencyId: me.agencyId }, data: { phone: "07700 900123" } });
+    assert.deepEqual(await why(noon), [undefined, undefined]);
+    // The evening before, a text would only go at 8am, once it's started.
+    assert.match((await why(at("2030-09-02", "21:00")))[0]!, /from 8am/);
+    await prisma.carer.update({ where: { id: carers[1] }, data: { smsOptOutAt: new Date() } });
+    assert.match((await why(noon))[0]!, /texts off/);
+  } finally {
+    keys.forEach((k, i) => (was[i] === undefined ? delete process.env[k] : (process.env[k] = was[i])));
+  }
 });
