@@ -1114,3 +1114,23 @@ D73 and D74 where they differ:
 - Booking on Open, and unassigning or cancelling on Manage, show the same card
   (`Texts` and `ShiftForm` in `app/(app)/shifts`). Adding a new shift doesn't:
   that's planning, and the day-before reminder covers it. Assist doesn't yet.
+
+### D91 — The decision log: what Persona learns from (29 Dec 2026)
+- As the founder put it, Persona stands on the Aultrum Layers (the philosophy
+  of good coordination) and on evidence of what works. The log is the evidence,
+  so its page is in Persona (`/persona/decisions`), while the recording happens
+  in the booking rules (`lib/shifts.ts`), whichever way someone is booked.
+- Each time a person chooses someone for a shift, a `Decision` keeps the first
+  five carers who were clear, with why; who was chosen and where they came; how
+  it was booked; and how the booking ended. How it went is worked out from the
+  shift (`outcomeOf`), not stored.
+- Not logged: shifts made from a repeating week or an import (nobody is choosing
+  then), and shifts covered by an agency worker.
+- Booking someone who wasn't suggested first asks why, once, and can be skipped.
+  The reasons are a fixed list with no free text, so care detail can't get in.
+- It informs people. It changes no suggestion, ranks nobody, and doesn't record
+  which coordinator decided (the audit log does that).
+- Kept two years, and deleted with the carer. It stays inside the organisation:
+  using it to train a model, or across organisations, needs contract terms, a
+  data-protection assessment and a new decision first.
+- Recording never blocks a booking: if it fails, the booking stands.

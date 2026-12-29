@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import type { AskWhy } from "@/lib/decision-words";
 import type { DraftText } from "@/lib/shift-texts";
 
 import { buttonClass, cn, ghostButtonClass } from "./ui";
@@ -11,6 +12,8 @@ export interface FormState {
   ok?: string;
   /** Carers a shift change affects, with a text ready for each (D89). */
   texts?: DraftText[];
+  /** Someone other than the first suggestion was booked (D91). */
+  why?: AskWhy;
 }
 
 /** A form bound to a server action that returns { error } or { ok }. */

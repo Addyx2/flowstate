@@ -58,6 +58,7 @@ beside the page (D27).
 | Item | Route | Purpose |
 |---|---|---|
 | Assist | `/persona/assist` | AI assistant that answers and does work, with confirmation |
+| Decisions | `/persona/decisions` | Who was suggested for each shift, who was chosen, why, and how it went (D91) |
 | Pushbots | `/persona/pushbots` | The agency's texting bot for carers and office staff |
 | Associate | `/persona/associate` | Routines, each user's directives, and qualifying Packages or workforces |
 

@@ -670,6 +670,7 @@ export async function handleInbound(
 
   const result = await bookShift(bot.agencyId, offer.shiftId, carer.id, {
     viaOffer: true,
+    via: "text",
   });
   if (!result.ok) {
     const filled = (

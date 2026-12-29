@@ -37,8 +37,8 @@ export const shiftActions: Record<string, Action> = {
         ? `Book ${fullName(c)} on ${fmtRange(s.startAt, s.endAt)} at ${s.package.name}`
         : null;
     },
-    run: async (i, { user }) => {
-      const r = await bookShift(user.agencyId, i.shiftId, i.carerId);
+    run: async (i, { user, via }) => {
+      const r = await bookShift(user.agencyId, i.shiftId, i.carerId, { via });
       return r.ok ? { ...r, id: i.shiftId } : r;
     },
   },
@@ -87,7 +87,7 @@ export const shiftActions: Record<string, Action> = {
             : "";
       return `Move ${fmtRange(s.startAt, s.endAt)} at ${s.package.name} to ${i.date} ${i.start}–${i.end}${who}`;
     },
-    run: async (i, { user }) => {
+    run: async (i, { user, via }) => {
       const startAt = londonTime(i.date, i.start);
       const endAt = londonTime(
         i.end <= i.start ? addDays(i.date, 1) : i.date,
@@ -99,7 +99,7 @@ export const shiftActions: Record<string, Action> = {
         startAt,
         endAt,
         carerId: i.carerId === "open" ? null : i.carerId,
-      });
+      }, undefined, via);
       return r.ok ? { ...r, id: i.shiftId } : r;
     },
   },
@@ -146,7 +146,7 @@ export const shiftActions: Record<string, Action> = {
         ? `Create a shift at ${p.name} on ${i.date} ${i.start}–${i.end}${c ? ` for ${fullName(c)}` : ", left open"}`
         : null;
     },
-    run: async (i, { user }) => {
+    run: async (i, { user, via }) => {
       const startAt = londonTime(i.date, i.start);
       const endAt = londonTime(
         i.end <= i.start ? addDays(i.date, 1) : i.date,
@@ -167,6 +167,7 @@ export const shiftActions: Record<string, Action> = {
         endAt,
         jobRoleId: i.jobRoleId ?? null,
         carerId: i.carerId ?? null,
+        via,
       });
       return r.ok ? { ok: true, message: r.message, id: r.shiftId } : r;
     },

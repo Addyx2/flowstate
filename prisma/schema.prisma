@@ -146,6 +146,7 @@ model Agency {
   demoForId        String?              @unique
   demoFor          User?                @relation("Demo", fields: [demoForId], references: [id], onDelete: Cascade)
   roundTasks       RoundTask[]
+  decisions        Decision[]
 }
 
 model User {
@@ -240,6 +241,8 @@ model Carer {
   cases        CarerCase[]
   comments     CarerComment[]
   reminders    ShiftReminder[]
+  decisions    Decision[]
+  suggested    DecisionOption[]
   textRequests TextRequest[]
   incidents    Incident[]
 
@@ -293,6 +296,7 @@ model Package {
   invoices   Invoice[]
   members    PackageMember[]
   incidents  Incident[]
+  decisions  Decision[]
   contracts  Contract[]
 
   @@index([agencyId])
@@ -390,6 +394,7 @@ model Shift {
   offers         ShiftOffer[]
   invoiceLines   InvoiceLine[]
   supplyRequests SupplyRequest[]
+  decisions      Decision[]
   incidents      Incident[]
 
   @@index([agencyId, startAt])
@@ -506,6 +511,57 @@ model Signal {
   at        DateTime   @default(now())
 
   @@index([agencyId, carerId, packageId])
+}
+
+/// Someone was put on a shift: who Flowstate suggested then, who was chosen, why,
+/// and how the booking ended (D91). Reasons come from a fixed list, never free text.
+model Decision {
+  id         String    @id @default(cuid())
+  agencyId   String
+  agency     Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  shiftId    String
+  shift      Shift     @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  packageId  String
+  package    Package   @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  carerId    String
+  carer      Carer     @relation(fields: [carerId], references: [id], onDelete: Cascade)
+  /// How it was booked: form, assist, text or request.
+  via        String
+  /// The shift's times when it was decided.
+  startAt    DateTime
+  endAt      DateTime
+  /// Where the chosen carer came among those clear to work it. Empty if they weren't clear.
+  rank       Int?
+  clearCount Int
+  reason     String?
+  /// Set when the booking stops being theirs: see ENDED in lib/decisions.ts.
+  endedHow   String?
+  endedAt    DateTime?
+  createdAt  DateTime  @default(now())
+
+  options DecisionOption[]
+
+  @@index([agencyId, createdAt])
+  @@index([shiftId])
+  @@index([carerId])
+  @@index([packageId])
+}
+
+/// A carer as suggested at the time: the first few who were clear, and whoever was chosen.
+model DecisionOption {
+  id         String   @id @default(cuid())
+  decisionId String
+  decision   Decision @relation(fields: [decisionId], references: [id], onDelete: Cascade)
+  carerId    String
+  carer      Carer    @relation(fields: [carerId], references: [id], onDelete: Cascade)
+  rank       Int?
+  score      Int
+  rapport    String
+  reasons    String[]
+  blockers   String[]
+
+  @@index([decisionId])
+  @@index([carerId])
 }
 
 model AuditEvent {

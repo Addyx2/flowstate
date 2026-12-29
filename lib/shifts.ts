@@ -4,6 +4,7 @@ import type { SignalKind } from "@prisma/client";
 
 import { bestCheck, expiryState } from "./checks";
 import { prisma } from "./db";
+import { endDecision, LATE_AFTER_MINS, recordDecision, type Ended } from "./decisions";
 import { closeInbox } from "./inbox";
 import { fmtRange, fullName } from "./format";
 import { genderFit, preferenceWords } from "./gender";
@@ -26,8 +27,6 @@ import { addDays, londonTime } from "./time";
 export type Result =
   | { ok: true; message: string }
   | { ok: false; error: string };
-
-const LATE_AFTER_MINS = 10;
 
 async function signal(
   agencyId: string,
@@ -74,7 +73,11 @@ export async function bookShift(
   agencyId: string,
   shiftId: string,
   carerId: string,
-  opts: { viaOffer?: boolean } = {},
+  opts: {
+    viaOffer?: boolean;
+    /** How it was booked, for the decision log (D91). "rota" isn't logged: nobody is choosing. */
+    via?: string;
+  } = {},
 ): Promise<Result> {
   const shift = await prisma.shift.findFirst({
     where: { id: shiftId, agencyId },
@@ -106,6 +109,11 @@ export async function bookShift(
     where: { id: shift.id },
     data: { carerId, status: "BOOKED" },
   });
+  if (shift.carerId !== carerId) {
+    if (shift.carerId) await endDecision(shift.id, "HANDED_OVER");
+    if (opts.via !== "rota")
+      await recordDecision(shift.id, opts.via ?? "form", () => suggestCarers(agencyId, shift.id));
+  }
   if (opts.viaOffer) {
     await signal(agencyId, "OFFER_ACCEPTED", carerId, shift.packageId);
     // Picked up an open shift: counts towards Peak's Passionboard goals (D47).
@@ -127,6 +135,7 @@ export async function bookShift(
 export async function unassignShift(
   agencyId: string,
   shiftId: string,
+  how: Ended = "TAKEN_OFF",
 ): Promise<Result> {
   const shift = await prisma.shift.findFirst({
     where: { id: shiftId, agencyId, status: "BOOKED" },
@@ -137,6 +146,7 @@ export async function unassignShift(
     where: { id: shift.id },
     data: { carerId: null, status: "OPEN" },
   });
+  await endDecision(shift.id, how);
   return {
     ok: true,
     message: `${fmtRange(shift.startAt, shift.endAt)} at ${shift.package.name} is open again`,
@@ -152,6 +162,7 @@ export async function moveShift(
   shiftId: string,
   to: { startAt: Date; endAt: Date; carerId?: string | null },
   now = new Date(),
+  via = "form",
 ): Promise<Result> {
   const shift = await prisma.shift.findFirst({
     where: { id: shiftId, agencyId },
@@ -169,7 +180,7 @@ export async function moveShift(
     if (shift.checkInAt)
       return { ok: false, error: "The carer has already checked in" };
     return carerId
-      ? bookShift(agencyId, shiftId, carerId)
+      ? bookShift(agencyId, shiftId, carerId, { via })
       : unassignShift(agencyId, shiftId);
   }
 
@@ -242,6 +253,11 @@ export async function moveShift(
       error: "Someone changed that shift just now. Look again.",
     };
 
+  if (carerId !== shift.carerId) {
+    if (shift.carerId) await endDecision(shift.id, carerId ? "HANDED_OVER" : "TAKEN_OFF");
+    if (carerId) await recordDecision(shift.id, via, () => suggestCarers(agencyId, shift.id, now));
+  }
+
   // A carer who said no to the old time can be offered the new one.
   // (The texts themselves stay in the log.)
   await prisma.shiftOffer.deleteMany({ where: { shiftId } });
@@ -301,6 +317,7 @@ export async function cancelShift(
     where: { id: shift.id },
     data: { status: "CANCELLED", cancelledBy: by },
   });
+  await endDecision(shift.id, by === "CARER" ? "CARER_CANCELLED" : "CANCELLED");
   await releaseShift(
     shift.id,
     `The shift ${fmtRange(shift.startAt, shift.endAt)} has been cancelled. Thank you, no need to answer.`,
@@ -322,6 +339,7 @@ export async function createShift(
     endAt: Date;
     jobRoleId?: string | null;
     carerId?: string | null;
+    via?: string;
   },
 ): Promise<Result & { shiftId?: string }> {
   if (!(input.endAt > input.startAt))
@@ -343,7 +361,7 @@ export async function createShift(
     },
   });
   if (input.carerId) {
-    const booked = await bookShift(agencyId, shift.id, input.carerId);
+    const booked = await bookShift(agencyId, shift.id, input.carerId, { via: input.via });
     if (!booked.ok)
       return {
         ok: true,
@@ -405,7 +423,7 @@ export async function generateFromRota(
     });
     created++;
     if (line.carerId) {
-      const booked = await bookShift(agencyId, shift.id, line.carerId);
+      const booked = await bookShift(agencyId, shift.id, line.carerId, { via: "rota" });
       if (!booked.ok) left++;
     } else left++;
   }
@@ -432,11 +450,12 @@ export async function decideRequest(
     if (req.kind === "SHIFT" && req.shift) {
       const booked = await bookShift(agencyId, req.shift.id, req.carerId, {
         viaOffer: true,
+        via: "request",
       });
       if (!booked.ok) return booked;
     }
     if (req.kind === "SWAP" && req.shift) {
-      await unassignShift(agencyId, req.shift.id);
+      await unassignShift(agencyId, req.shift.id, "SWAPPED");
       await signal(agencyId, "SWAP_OFF", req.carerId, req.shift.packageId);
     }
   }

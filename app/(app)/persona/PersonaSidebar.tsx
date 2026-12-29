@@ -123,6 +123,11 @@ const PAGES = [
     label: "Routines and watches",
     d: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
   },
+  {
+    href: "/persona/decisions",
+    label: "Decisions",
+    d: "M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9",
+  },
   { href: "/persona/pushbots", label: "Pushbots", d: "M4 5h16v11H8l-4 4z" },
 ];
 

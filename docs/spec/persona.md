@@ -14,6 +14,11 @@ Elements (see `spec/navigation.md`).
 | **Qualifiers** | A tab on every Object, and the Watchboard's Layer cards (D66) | The Aultrum Layers in full: each layer's score, what it flagged and why, for every carer and Package |
 | **Associate** | `/persona` — Persona's home (D71); chats at `/persona/c/[id]`; also the panel's switch | The manager: active care coordination. "How can I help you today?" above **Care today** (visits done, under way, not checked in, late, open in 48 hours, and what needs someone, each with Ask Associate). It orders the day and proposes a plan you confirm. **Rounds** (`/persona/rounds`, D74) is the history of what Associate has done for you: changes you confirmed, routine runs, close watches that came true, tasks done. Persona has its own side panel (New chat, Rounds, Recents, Recent Assists folded) like Claude's projects and chats. Pick objects for Associate from the click-and-scroll menu above the ask box (D73). Rules and the full forms stay at `/persona/associate`: **routines** (scheduled jobs, e.g. a morning briefing), **directives** (instructions each user saves for the AI — rules to follow or things to watch for), and **qualifying** Packages or workforces (run the Qualifiers on a Package, a carer or the whole workforce) |
 
+**Decisions** (`/persona/decisions`, D91) is what Persona can learn from. The
+Aultrum Layers are the philosophy: what good care coordination means. The
+decision log is the evidence: who the Layers suggested, who was chosen, why,
+and how it went. People read it and change the rules; it changes none itself.
+
 Assist and Pushbots follow Pleasant's design (`/persona/assist`, Pushbots in
 Pleasant) — reuse the pattern, adapted to Packages.
 

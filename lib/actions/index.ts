@@ -6,6 +6,7 @@ import { recordAudit } from "../audit";
 import { isOfficeRole } from "../permissions";
 import type { Action, Ctx, Outcome } from "./action";
 import { caseActions } from "./cases";
+import { decisionActions } from "./decisions";
 import { pushbotActions } from "./pushbots";
 import { roundActions } from "./rounds";
 import { shiftActions } from "./shifts";
@@ -15,6 +16,7 @@ export { LOOKUPS, runLookup } from "./lookups";
 
 export const ACTIONS: Record<string, Action> = {
   ...shiftActions,
+  ...decisionActions,
   ...caseActions,
   ...roundActions,
   ...pushbotActions,

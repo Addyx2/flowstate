@@ -4,16 +4,24 @@ import { useEffect, useState, useTransition } from "react";
 
 import type { FormState } from "@/components/ActionForm";
 import { buttonClass, ghostButtonClass, inputClass } from "@/components/ui";
+import type { AskWhy } from "@/lib/decision-words";
 import type { DraftText } from "@/lib/shift-texts";
 
 import { textAboutShiftAction } from "./actions";
+import { Why } from "./Why";
 
 const EVENT = "flowstate:shift-texts";
 
-/** Hands the texts for a change to the card below. True when there are any. */
+interface Offer {
+  said: string;
+  texts: DraftText[];
+  why?: AskWhy;
+}
+
+/** Hands what follows a change (texts, and why) to the card below. True when there is anything. */
 export function offerTexts(result: FormState): boolean {
-  if (!result.ok || !result.texts?.length) return false;
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: { said: result.ok, texts: result.texts } }));
+  if (!result.ok || !(result.texts?.length || result.why)) return false;
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { said: result.ok, texts: result.texts ?? [], why: result.why } satisfies Offer }));
   return true;
 }
 
@@ -50,9 +58,9 @@ function Draft({ text }: { text: DraftText }) {
 
 /** After a shift changes: the carers it affects, with a text ready to check and send. */
 export function Texts({ demo }: { demo: boolean }) {
-  const [offer, setOffer] = useState<{ said: string; texts: DraftText[]; n: number } | null>(null);
+  const [offer, setOffer] = useState<(Offer & { n: number }) | null>(null);
   useEffect(() => {
-    const on = (e: Event) => setOffer((old) => ({ ...(e as CustomEvent<{ said: string; texts: DraftText[] }>).detail, n: (old?.n ?? 0) + 1 }));
+    const on = (e: Event) => setOffer((old) => ({ ...(e as CustomEvent<Offer>).detail, n: (old?.n ?? 0) + 1 }));
     window.addEventListener(EVENT, on);
     return () => window.removeEventListener(EVENT, on);
   }, []);
@@ -72,6 +80,11 @@ export function Texts({ demo }: { demo: boolean }) {
         <Draft key={`${offer.n}-${t.carerId}`} text={t} />
       ))}
       {can ? <p className="text-[12px] text-muted">{demo ? "This is a demo, so nothing is really sent." : "Nothing goes until you press the button. Texts use your credits."}</p> : null}
+      {offer.why ? (
+        <div className="border-t border-divider pt-3">
+          <Why key={offer.why.id} id={offer.why.id} ask={`${offer.why.first} was suggested first. Why ${offer.why.chosen}? You can skip this.`} />
+        </div>
+      ) : null}
     </section>
   );
 }

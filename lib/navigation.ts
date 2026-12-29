@@ -178,6 +178,13 @@ const ALL_SECTIONS: NavSection[] = [
         built: true,
       },
       {
+        href: "/persona/decisions",
+        label: "Decisions",
+        purpose:
+          "What Persona learns from: who the Aultrum Layers suggested for each shift, who was chosen, why, and how it went.",
+        built: true,
+      },
+      {
         href: "/persona/pushbots",
         label: "Pushbots",
         purpose:

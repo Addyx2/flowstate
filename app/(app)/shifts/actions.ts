@@ -9,10 +9,11 @@ import { formInput } from "@/lib/actions/schema";
 import { recordAudit } from "@/lib/audit";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { whyAsk } from "@/lib/decisions";
 import { readShift, shiftTexts } from "@/lib/shift-texts";
 
 function refresh() {
-  for (const p of ["/shifts/rotas", "/shifts/open", "/shifts/manage", "/shifts/requests", "/watchboard", "/workforce/teams"]) revalidatePath(p, "layout");
+  for (const p of ["/shifts/rotas", "/shifts/open", "/shifts/manage", "/shifts/requests", "/persona/decisions", "/watchboard", "/workforce/teams"]) revalidatePath(p, "layout");
 }
 
 /** Runs a change from the registry, as Assist's confirmed ones are (D79). */
@@ -24,13 +25,21 @@ async function act(name: string, input: Record<string, unknown>): Promise<FormSt
   return { ok: result.message };
 }
 
-/** The same, with a text ready for each carer it affects. */
+/** The same, with a text ready for each carer it affects, and a question if the first suggestion was passed over. */
 async function actAndOffer(name: string, input: Record<string, unknown>): Promise<FormState> {
   const { agencyId } = await requireOffice();
   const id = String(input.shiftId ?? "");
   const before = await readShift(agencyId, id);
+  const since = new Date();
   const result = await act(name, input);
-  return result.error ? result : { ...result, texts: await shiftTexts(agencyId, before, await readShift(agencyId, id)) };
+  if (result.error) return result;
+  const [texts, why] = await Promise.all([readShift(agencyId, id).then((after) => shiftTexts(agencyId, before, after)), whyAsk(agencyId, id, since)]);
+  return { ...result, texts, why };
+}
+
+/** Why someone other than the first suggestion was chosen. */
+export async function sayWhyAction(input: { decisionId: string; reason: string }): Promise<FormState> {
+  return act("say_why", input);
 }
 
 /** Sends one of those texts, as the office worded it. */

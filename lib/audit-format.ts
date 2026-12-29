@@ -12,7 +12,7 @@ export const AUDIT_AREAS = [
     label: "Packages and teams",
     prefixes: ["package", "team", "keyperson"],
   },
-  { key: "shifts", label: "Shifts", prefixes: ["shift", "rota", "request"] },
+  { key: "shifts", label: "Shifts", prefixes: ["shift", "rota", "request", "decision"] },
   { key: "cases", label: "Cases", prefixes: ["case"] },
   {
     key: "links",
