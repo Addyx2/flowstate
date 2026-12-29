@@ -78,7 +78,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
    Aultrum → Aultrum ID, then switch Peak on in Elements~~ — done 3 Dec 2026.
    Checked live: coordinators and carers both see Peak.
 2. **Shared demo sign-in** is closed in production (D86); admins use Demo in the sidebar.
-   **Infrastructure:** ~~Vercel Pro~~, upgraded 29 Dec 2026 (keep it: Hobby refuses the 15-minute job, D99); check production `DATABASE_URL` is Neon's pooled address (builds already use the direct one).
+   **Infrastructure:** Vercel Pro on the `aultrum-dev` team (required to deploy: on 29 Dec 2026 it still refused the 15-minute job, D99, and accepted the same code with a daily one); check production `DATABASE_URL` is Neon's pooled address (builds already use the direct one).
    **Settings on Vercel:** `ANTHROPIC_API_KEY` (Assist), `CRON_SECRET` and
    `APP_URL` (Associate), Twilio (Pushbots), `RESEND_API_KEY` (email),
    `SIGNUP_CODE`.
