@@ -1,4 +1,4 @@
-import { Badge, buttonClass, Empty, ghostButtonClass, Label, Page, PageHeader, Table, Td } from "@/components/ui";
+import { Badge, buttonClass, Empty, Label, Page, PageHeader, smallButtonClass, Table, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago, fmtDay, fmtRange, fullName } from "@/lib/format";
@@ -25,33 +25,33 @@ export default async function RequestsPage() {
       {pending.length === 0 ? <Empty>No requests waiting.</Empty> : null}
       <div className="space-y-2">
         {pending.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 border border-line bg-card p-4">
+          <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4">
             <div>
               <div className="flex items-center gap-2">
                 <span>{fullName(r.carer)}</span>
                 <Badge tone={r.kind === "TIME_OFF" ? "info" : r.kind === "SWAP" ? "warn" : "ok"}>{KIND[r.kind].toUpperCase()}</Badge>
-                <span className="text-xs text-muted">{ago(r.createdAt)}</span>
+                <span className="text-caption text-muted">{ago(r.createdAt)}</span>
               </div>
-              <p className="text-sm text-muted">{what(r)}</p>
-              {r.note ? <p className="text-sm text-muted">&ldquo;{r.note}&rdquo;</p> : null}
+              <p className="text-body text-muted">{what(r)}</p>
+              {r.note ? <p className="text-body text-muted">&ldquo;{r.note}&rdquo;</p> : null}
             </div>
             <div className="flex gap-2">
               <form action={decideAction}>
                 <input type="hidden" name="requestId" value={r.id} />
                 <input type="hidden" name="approve" value="yes" />
-                <button className={buttonClass}>Approve</button>
+                <button className={smallButtonClass}>Approve</button>
               </form>
               <form action={decideAction}>
                 <input type="hidden" name="requestId" value={r.id} />
                 <input type="hidden" name="approve" value="no" />
-                <button className={ghostButtonClass}>Decline</button>
+                <button className={smallButtonClass}>Decline</button>
               </form>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-10">
+      <div className="mt-12">
         <Label>RECENTLY DECIDED</Label>
         <Table head={["Carer", "Request", "For", "Decision"]} empty="Nothing decided yet.">
           {recent.map((r) => (

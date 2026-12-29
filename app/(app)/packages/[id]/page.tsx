@@ -7,19 +7,7 @@ import {
   ObjectTabs,
   QualifiersTab,
 } from "@/components/QualifiersTab";
-import {
-  Badge,
-  Card,
-  Details,
-  Field,
-  inputClass,
-  Label,
-  linkClass,
-  Page,
-  PageHeader,
-  Table,
-  Td,
-} from "@/components/ui";
+import { Badge, Card, Details, Field, inputClass, Label, linkClass, Page, PageHeader, splitClass, Table, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fundingFor } from "@/lib/funding";
@@ -226,13 +214,13 @@ export default async function PackageDetailPage({
       {header}
       <ObjectTabs object={object} active="overview" flagged={flagged} />
 
-      <div className="grid gap-4 md:grid-cols-[1fr_320px]">
+      <div className={splitClass}>
         <div className="space-y-4">
           {labels && members ? (
             <Card>
               <div className="mb-3 flex items-baseline justify-between gap-3">
                 <Label>{labels.plural}</Label>
-                <span className="text-[13px] text-muted">
+                <span className="text-body text-muted">
                   {members.current.length} here now
                 </span>
               </div>
@@ -255,12 +243,12 @@ export default async function PackageDetailPage({
                     <Td>
                       <span className="text-ink">{m.name}</span>
                       {m.language ? (
-                        <span className="block text-xs text-muted">
+                        <span className="block text-caption text-muted">
                           Speaks {m.language}
                         </span>
                       ) : null}
                       {m.preferredCarerGender ? (
-                        <span className="block text-xs text-muted">
+                        <span className="block text-caption text-muted">
                           Prefers a {m.preferredCarerGender.toLowerCase()} carer
                         </span>
                       ) : null}
@@ -275,7 +263,7 @@ export default async function PackageDetailPage({
                     <Td>
                       {m.keyPersons.length ? (
                         m.keyPersons.map((k) => (
-                          <span key={k.id} className="block text-[13px]">
+                          <span key={k.id} className="block text-body">
                             {k.name}
                             {k.relationship ? (
                               <span className="text-muted">
@@ -296,7 +284,7 @@ export default async function PackageDetailPage({
                       <Link
                         href={`?edit=${m.id}`}
                         scroll={false}
-                        className={`text-[13px] ${editing?.id === m.id ? "text-ink" : "text-muted hover:text-ink"}`}
+                        className={`text-body ${editing?.id === m.id ? "text-ink" : "text-muted hover:text-ink"}`}
                       >
                         Edit
                       </Link>
@@ -309,7 +297,7 @@ export default async function PackageDetailPage({
                   <Details
                     summary={`${labels.endedState} (${members.left.length})`}
                   >
-                    <ul className="mt-2 divide-y divide-divider text-[14px]">
+                    <ul className="mt-2 divide-y divide-divider text-body">
                       {members.left.map((m) => (
                         <li
                           key={m.id}
@@ -325,7 +313,7 @@ export default async function PackageDetailPage({
                           <form action={endMemberAction}>
                             <input type="hidden" name="memberId" value={m.id} />
                             <input type="hidden" name="on" value="back" />
-                            <button className="text-[13px] text-muted hover:text-ink">
+                            <button className="tap text-body text-muted hover:text-ink">
                               Back again
                             </button>
                           </form>
@@ -341,9 +329,9 @@ export default async function PackageDetailPage({
           <Card>
             <Label>Coming up</Label>
             {pkg.shifts.length === 0 ? (
-              <p className="text-sm text-muted">No shifts coming up.</p>
+              <p className="text-body text-muted">No shifts coming up.</p>
             ) : null}
-            <ul className="divide-y divide-divider text-[14px]">
+            <ul className="divide-y divide-divider text-body">
               {pkg.shifts.map((s) => (
                 <li
                   key={s.id}
@@ -361,7 +349,7 @@ export default async function PackageDetailPage({
               ))}
             </ul>
             {pkg.rotas.length ? (
-              <p className="mt-3 text-[13px] text-muted">
+              <p className="mt-3 text-body text-muted">
                 Rotas: {pkg.rotas.map((r) => r.name).join(", ")} ·{" "}
                 <Link href="/shifts/rotas" className={linkClass}>
                   open rotas
@@ -375,17 +363,17 @@ export default async function PackageDetailPage({
           {labels && editing ? (
             <Card className="h-fit">
               <div className="mb-3 flex items-baseline justify-between gap-3">
-                <p className="text-[13px] text-accent">Edit {editing.name}</p>
+                <p className="text-body text-accent">Edit {editing.name}</p>
                 <Link
                   href="?"
                   scroll={false}
-                  className="text-[13px] text-muted hover:text-ink"
+                  className="tap text-body text-muted hover:text-ink"
                 >
                   Done
                 </Link>
               </div>
-              <div className="space-y-5">
-                <ActionForm action={updateMemberAction} submit="Save">
+              <div className="space-y-6">
+                <ActionForm action={updateMemberAction} quiet submit="Save">
                   <input type="hidden" name="memberId" value={editing.id} />
                   <MemberFields labels={labels} member={editing} />
                 </ActionForm>
@@ -395,7 +383,7 @@ export default async function PackageDetailPage({
                   quiet
                 >
                   <input type="hidden" name="memberId" value={editing.id} />
-                  <p className="text-[13px] text-muted">
+                  <p className="text-body text-muted">
                     Their contacts: family, next of kin
                   </p>
                   <Field label="Name">
@@ -424,16 +412,16 @@ export default async function PackageDetailPage({
                     </Field>
                   </div>
                 </ActionForm>
-                <div className="flex flex-wrap gap-4 border-t border-line pt-4 text-[13px]">
+                <div className="flex flex-wrap gap-4 border-t border-line pt-4 text-body">
                   <form action={endMemberAction}>
                     <input type="hidden" name="memberId" value={editing.id} />
-                    <button className="text-muted hover:text-ink">
+                    <button className="tap text-muted hover:text-ink">
                       {labels.endedState} today
                     </button>
                   </form>
                   <form action={removeMemberAction}>
                     <input type="hidden" name="memberId" value={editing.id} />
-                    <button className="text-muted hover:text-bad">
+                    <button className="tap text-muted hover:text-bad">
                       Remove (added by mistake)
                     </button>
                   </form>
@@ -442,7 +430,7 @@ export default async function PackageDetailPage({
             </Card>
           ) : labels ? (
             <Card className="h-fit">
-              <p className="mb-3 text-[13px] text-accent">
+              <p className="mb-3 text-body text-accent">
                 Add a {labels.singular.toLowerCase()}
               </p>
               <ActionForm
@@ -452,7 +440,7 @@ export default async function PackageDetailPage({
                 <input type="hidden" name="packageId" value={pkg.id} />
                 <MemberFields labels={labels} />
               </ActionForm>
-              <p className="mt-3 text-xs text-muted">
+              <p className="mt-3 text-caption text-muted">
                 Only what carers need to find and reach them. No health details,
                 needs, conditions or medication: those stay in the{" "}
                 {type.label.toLowerCase()}&rsquo;s own care records.
@@ -463,9 +451,9 @@ export default async function PackageDetailPage({
           <Card className="h-fit">
             <Label>Team</Label>
             {pkg.team.length === 0 ? (
-              <p className="text-sm text-muted">No one on the team yet.</p>
+              <p className="text-body text-muted">No one on the team yet.</p>
             ) : null}
-            <ul className="space-y-1 text-[14px]">
+            <ul className="space-y-1 text-body">
               {pkg.team.map((m) => (
                 <li key={m.id} className="flex items-center gap-2">
                   {fullName(m.carer)}
@@ -475,7 +463,7 @@ export default async function PackageDetailPage({
             </ul>
             <Link
               href={`/workforce/teams/${pkg.id}`}
-              className={`${linkClass} mt-3 block text-[13px]`}
+              className={`${linkClass} mt-3 block text-body`}
             >
               Manage the team →
             </Link>
@@ -483,7 +471,7 @@ export default async function PackageDetailPage({
 
           <Card className="h-fit">
             <Label>Details</Label>
-            <dl className="space-y-2 text-[14px]">
+            <dl className="space-y-2 text-body">
               <div>
                 <dt className="text-muted">Type</dt>
                 <dd className="mt-1">
@@ -520,7 +508,7 @@ export default async function PackageDetailPage({
                       <input type="hidden" name="packageId" value={pkg.id} />
                       <PreferenceSelect value={pkg.preferredCarerGender} />
                     </ActionForm>
-                    <p className="mt-1 text-[12px] text-faint">
+                    <p className="mt-1 text-caption text-faint">
                       Suggestions and Pushbots only offer this Package&apos;s
                       visits to carers who match.
                     </p>
@@ -552,7 +540,7 @@ export default async function PackageDetailPage({
                         ))}
                       </datalist>
                     </ActionForm>
-                    <p className="mt-1 text-[12px] text-faint">
+                    <p className="mt-1 text-caption text-faint">
                       What they asked for. Never guess from a name, and don&apos;t
                       record ethnicity.
                     </p>
@@ -569,10 +557,10 @@ export default async function PackageDetailPage({
                       <span
                         className={
                           l.state === "over"
-                            ? "block text-[12px] text-bad"
+                            ? "block text-caption text-bad"
                             : l.state === "under"
-                              ? "block text-[12px] text-warn"
-                              : "block text-[12px] text-faint"
+                              ? "block text-caption text-warn"
+                              : "block text-caption text-faint"
                         }
                       >
                         {hours(l.deliveredMinutes)} done ·{" "}
@@ -584,7 +572,7 @@ export default async function PackageDetailPage({
                     </dd>
                   ))}
                   {funding.unfundedVisits ? (
-                    <dd className="mt-1 text-[12px] text-bad">
+                    <dd className="mt-1 text-caption text-bad">
                       {funding.unfundedVisits} visit
                       {funding.unfundedVisits === 1 ? "" : "s"} this week beyond
                       what&apos;s commissioned, with no payer to cover{" "}
@@ -595,7 +583,7 @@ export default async function PackageDetailPage({
                     <dd className="mt-1">
                       <Link
                         href={`/office/payers?id=${funding.lines[0]!.payerId}`}
-                        className="text-[12px] text-accent hover:underline"
+                        className="tap text-caption text-accent hover:underline"
                       >
                         Payers and contracts →
                       </Link>

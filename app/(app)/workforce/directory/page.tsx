@@ -49,7 +49,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
                   <Link href={`/workforce/directory/${c.id}`} className={linkClass}>
                     {fullName(c)}
                   </Link>
-                  <span className="block text-xs text-muted">{[c.email, c.phone, c.postcode].filter(Boolean).join(" · ")}</span>
+                  <span className="block text-caption text-muted">{[c.email, c.phone, c.postcode].filter(Boolean).join(" · ")}</span>
                 </Td>
                 <Td>{c.jobTitle ?? "—"}</Td>
                 <Td>

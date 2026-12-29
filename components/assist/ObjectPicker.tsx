@@ -95,7 +95,7 @@ export function ObjectPicker({
           setOpen(open ? null : KINDS[0]!);
         }}
         className={cn(
-          "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] transition",
+          "inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-body transition",
           open
             ? "bg-hover text-ink"
             : "text-muted hover:bg-hover hover:text-ink",
@@ -135,7 +135,7 @@ export function ObjectPicker({
                   setOpen(k);
                 }}
                 className={cn(
-                  "rounded-md px-2 py-1 text-[13px] transition",
+                  "rounded-lg px-2 py-1 text-body transition",
                   open === k
                     ? "bg-ink text-white"
                     : "text-muted hover:bg-hover hover:text-ink",
@@ -154,14 +154,14 @@ export function ObjectPicker({
             }}
             placeholder={`Search ${OBJECT_KINDS[open].label.toLowerCase()}…`}
             aria-label={`Search ${OBJECT_KINDS[open].label}`}
-            className="w-full border-b border-line bg-field px-3 py-2.5 text-[14px] text-ink outline-none placeholder:text-faint"
+            className="w-full border-b border-line bg-field px-3 py-3 text-body text-ink bare placeholder:text-faint"
           />
           <ul className="max-h-60 overflow-y-auto py-1">
             {items === null ? (
-              <li className="px-3 py-2 text-[13px] text-muted">Loading…</li>
+              <li className="px-3 py-2 text-body text-muted">Loading…</li>
             ) : null}
             {items?.length === 0 ? (
-              <li className="px-3 py-2 text-[13px] text-muted">
+              <li className="px-3 py-2 text-body text-muted">
                 {q ? "No matches." : "Nothing here yet."}
               </li>
             ) : null}
@@ -171,15 +171,15 @@ export function ObjectPicker({
                   type="button"
                   aria-pressed={picked(o)}
                   onClick={() => toggle(o)}
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[14px] hover:bg-hover"
+                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-body hover:bg-hover"
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px]",
+                      "flex size-4 shrink-0 items-center justify-center rounded border text-caption",
                       picked(o)
                         ? "border-ink bg-ink text-white"
-                        : "border-line",
+                        : "border-edge",
                     )}
                   >
                     {picked(o) ? "✓" : ""}
@@ -188,7 +188,7 @@ export function ObjectPicker({
                     {o.label}
                   </span>
                   {o.hint ? (
-                    <span className="shrink-0 text-[12px] text-muted">
+                    <span className="shrink-0 text-caption text-muted">
                       {o.hint}
                     </span>
                   ) : null}
@@ -212,18 +212,18 @@ export function ObjectChips({
 }) {
   if (!value.length) return null;
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {value.map((o) => (
         <span
           key={`${o.kind}:${o.id}`}
-          className="inline-flex max-w-full items-center gap-1 rounded-md bg-accent-soft py-0.5 pl-2 text-[13px] text-accent"
+          className="inline-flex max-w-full items-center gap-1 rounded-lg bg-accent-soft py-1 pl-2 text-body text-accent"
         >
           <span className="truncate">{o.label}</span>
           <button
             type="button"
             onClick={() => onChange(value.filter((v) => v !== o))}
             aria-label={`Remove ${o.label}`}
-            className="flex h-6 w-6 shrink-0 items-center justify-center hover:text-ink"
+            className="tap flex size-6 shrink-0 items-center justify-center hover:text-ink"
           >
             ×
           </button>
@@ -291,7 +291,7 @@ export function AssociateComposer({
             e.currentTarget.form?.requestSubmit();
           }
         }}
-        className="block max-h-48 w-full resize-none bg-transparent px-4 pb-1 pt-3 text-[15px] leading-relaxed text-ink outline-none [field-sizing:content] placeholder:text-faint"
+        className="block max-h-48 w-full resize-none bg-transparent px-4 pb-1 pt-3 text-callout text-ink bare [field-sizing:content] placeholder:text-faint"
       />
       <div className="flex items-center justify-between px-2 pb-2">
         <ObjectPicker

@@ -10,7 +10,8 @@ Read this first, then the docs it links to, **before** changing code.
 2. [`docs/scope.md`](docs/scope.md) — the CQC / care-record line. Never cross it.
 3. [`docs/status.md`](docs/status.md) — what is built, what is mock, what is next.
 4. [`docs/decisions.md`](docs/decisions.md) — decisions already made. Don't re-open them.
-5. [`docs/ecosystem.md`](docs/ecosystem.md) — the other Aultrum repos Flowstate depends on.
+5. [`docs/design/system.md`](docs/design/system.md) — spacing, type and controls, before touching any screen.
+6. [`docs/ecosystem.md`](docs/ecosystem.md) — the other Aultrum repos Flowstate depends on.
 
 ## Before you finish a session
 

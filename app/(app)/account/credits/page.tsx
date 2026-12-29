@@ -1,4 +1,4 @@
-import { Badge, buttonClass, Card, ghostButtonClass, Label, linkClass, Page, PageHeader, Table, Td } from "@/components/ui";
+import { Badge, buttonClass, Card, cn, ghostButtonClass, Label, linkClass, noticeClass, Page, PageHeader, splitClass, Table, Td } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { activeCarers, carerCover, monthOf, pounds } from "@/lib/billing";
 import { allowanceView, usageThisMonth, usageToday } from "@/lib/credits";
@@ -22,13 +22,13 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
   const pct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 text-[14px]">
+      <div className="flex items-baseline justify-between gap-3 text-body">
         <span className="text-ink">{label}</span>
         <span className="tabular-nums text-muted">
           {used.toLocaleString("en-GB")} of {limit.toLocaleString("en-GB")}
         </span>
       </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
         <div className={pct >= 100 ? "h-full bg-bad" : pct >= 80 ? "h-full bg-warn" : "h-full bg-ink"} style={{ width: `${pct}%` }} />
       </div>
     </div>
@@ -56,24 +56,24 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
       />
 
       {sp.allowance === "paid" ? (
-        <p role="status" className="mb-4 rounded-xl border border-ok/30 bg-ok-soft px-4 py-3 text-[14px] text-ok">
+        <p role="status" className={cn(noticeClass.ok, "mb-4")}>
           Thank you. It shows here as soon as the payment is confirmed, usually within a minute.
         </p>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
+      <div className={splitClass}>
         <div className="space-y-4">
-          <Card className="p-5">
+          <Card>
             <Label>Persona Credits</Label>
             {!view ? (
-              <p className="mt-2 text-[14px] text-muted">
+              <p className="mt-2 text-body text-muted">
                 Aultrum ID can&apos;t be reached right now, so the balance isn&apos;t shown. Texts and Assist carry on meanwhile, and each use is listed below.
               </p>
             ) : (
               <div className="mt-2 space-y-3">
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <p className="font-serif text-[40px] leading-none text-ink tabular-nums">{view.balance.toLocaleString("en-GB")}</p>
-                  <p className="text-[14px] text-muted">credits left</p>
+                  <p className="font-serif text-title1 leading-none text-ink tabular-nums">{view.balance.toLocaleString("en-GB")}</p>
+                  <p className="text-body text-muted">credits left</p>
                   {view.enforced ? (
                     view.covered ? <Badge tone="ok">Plan active</Badge> : <Badge tone="warn">No plan</Badge>
                   ) : (
@@ -82,7 +82,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                 </div>
                 {view.packs?.length && (view.covered || !view.enforced) ? (
                   <div>
-                    <p className="mb-2 text-[14px] text-muted">Buy more. Unused credits carry over.</p>
+                    <p className="mb-2 text-body text-muted">Buy more. Unused credits carry over.</p>
                     <div className="flex flex-wrap gap-2">
                       {view.packs.map((p) => (
                         <CheckoutButton key={p.key} name="pack" value={p.key} className={ghostButtonClass}>
@@ -93,9 +93,9 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                   </div>
                 ) : null}
                 {view.enforced && !view.covered ? (
-                  <p className="text-[14px] text-warn">Pushbot texts and Assist need a plan. Texts stop and Assist won&apos;t answer until one is chosen.</p>
+                  <p className="text-body text-warn">Pushbot texts and Assist need a plan. Texts stop and Assist won&apos;t answer until one is chosen.</p>
                 ) : null}
-                <p className="text-[14px]">
+                <p className="text-body">
                   <a className={linkClass} href={view.manageUrl} target="_blank" rel="noreferrer">
                     Automatic top-ups, cards and invoices in Aultrum Workspace
                   </a>
@@ -107,11 +107,11 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
 
           {view ? (
             <section aria-labelledby="plan">
-              <h2 id="plan" className="mb-3 font-serif text-[22px] text-ink">
+              <h2 id="plan" className="mb-3 font-serif text-title3 text-ink">
                 Your plan
               </h2>
-              <Card className="p-5">
-                <p className="text-[14px] text-ink">
+              <Card>
+                <p className="text-body text-ink">
                   <span className="font-medium">
                     {active.toLocaleString("en-GB")} active carer{active === 1 ? "" : "s"}
                   </span>{" "}
@@ -119,7 +119,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                   <span className="text-muted">Only carers who worked a visit count.</span>
                 </p>
                 {cover ? (
-                  <p className="mt-1.5 text-[14px] text-muted">
+                  <p className="mt-2 text-body text-muted">
                     {cover.extra
                       ? `Increased Allowance: ${cover.extra} extra at ${pounds(view.extraCarerPence!)} each, ${pounds(cover.pence)} for this month so far.`
                       : `More carers are ${pounds(view.extraCarerPence!)} each a month, billed as an Increased Allowance.`}
@@ -127,13 +127,13 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                 ) : null}
                 <ul className="mt-4 divide-y divide-line border-t border-line">
                   {view.plans.map((p) => (
-                    <li key={p.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5">
+                    <li key={p.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
                       <div className="min-w-0">
-                        <p className="text-[15px] font-medium text-ink">
+                        <p className="text-callout font-medium text-ink">
                           {p.name.replace(/^Flowstate /, "")}
                           {p.contact ? null : <span className="font-normal text-muted"> · {pounds(p.pence)} a month</span>}
                         </p>
-                        <p className="text-[13px] text-muted">{p.line}</p>
+                        <p className="text-body text-muted">{p.line}</p>
                       </div>
                       {plan?.key === p.key ? (
                         <Badge tone="ok">Current</Badge>
@@ -158,7 +158,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
           ) : null}
 
           <section aria-labelledby="month">
-            <h2 id="month" className="mb-3 font-serif text-[22px] text-ink">
+            <h2 id="month" className="mb-3 font-serif text-title3 text-ink">
               This month
             </h2>
             <Table head={["What", "How many", "Outcome"]} empty="Nothing used yet this month.">
@@ -172,28 +172,28 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
                 </tr>
               ))}
             </Table>
-            <p className="mt-2 text-[13px] text-muted">A long text counts once per 160 characters. A text received always gets an answer, even with no credits left.</p>
+            <p className="mt-2 text-body text-muted">A long text counts once per 160 characters. A text received always gets an answer, even with no credits left.</p>
           </section>
         </div>
 
         <aside className="space-y-4">
-          <Card className="space-y-4 p-5">
+          <Card className="space-y-4">
             <Label>Today&apos;s limits</Label>
             <Meter label="Your Assist answers" used={today.assistMine.used} limit={today.assistMine.limit} />
             <Meter label="Assist answers, whole organisation" used={today.assistOrganisation.used} limit={today.assistOrganisation.limit} />
             <Meter label="Pushbot texts sent" used={today.texts.used} limit={today.texts.limit} />
-            <p className="text-[13px] text-muted">Limits reset at midnight (UTC). Associate routines count as Assist answers.</p>
+            <p className="text-body text-muted">Limits reset at midnight (UTC). Associate routines count as Assist answers.</p>
           </Card>
 
           {view?.prices.length ? (
-            <Card className="p-5">
+            <Card>
               <Label>What things cost</Label>
-              <ul className="mt-2 space-y-2 text-[14px]">
+              <ul className="mt-2 space-y-2 text-body">
                 {view.prices.map((p) => (
                   <li key={p.action} className="flex justify-between gap-3">
                     <span className="text-ink">
                       {p.label}
-                      <span className="block text-[12px] text-faint">{p.unit}</span>
+                      <span className="block text-caption text-faint">{p.unit}</span>
                     </span>
                     <span className="whitespace-nowrap tabular-nums text-muted">
                       {p.credits} credit{p.credits === 1 ? "" : "s"}

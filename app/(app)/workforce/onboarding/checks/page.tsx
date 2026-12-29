@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
-import { Badge, Card, cn, Field, inputClass, Page, PageHeader, Table, Tabs, Td } from "@/components/ui";
+import { Badge, Card, chipClass, cn, Field, inputClass, Page, PageHeader, Table, Tabs, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { complianceRows, DUE_SOON_DAYS, STATE_LABEL, STATE_TONE, type ComplianceRow } from "@/lib/checks";
 import { prisma } from "@/lib/db";
@@ -64,18 +64,18 @@ export default async function ChecksPage({ searchParams }: { searchParams: Promi
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t) => (
           <Card key={t.label} className="p-4">
-            <p className="text-[13px] text-muted">{t.label}</p>
-            <p className={cn("mt-1 font-serif text-[30px] leading-none", t.value ? t.tone : "text-faint")}>{t.value}</p>
+            <p className="text-body text-muted">{t.label}</p>
+            <p className={cn("mt-1 font-serif text-title1 leading-none", t.value ? t.tone : "text-faint")}>{t.value}</p>
           </Card>
         ))}
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-1.5" role="navigation" aria-label="Show">
+      <div className="mb-4 flex flex-wrap gap-2" role="navigation" aria-label="Show">
         {[
           { href: PATH, label: `Needs attention (${attention.length})`, on: !showAll },
           { href: `${PATH}?show=all`, label: `Everything (${all.length})`, on: showAll },
         ].map((c) => (
-          <Link key={c.href} href={c.href} aria-current={c.on ? "page" : undefined} className={cn("rounded-full px-3 py-1 text-[13px] transition", c.on ? "bg-ink text-white" : "bg-subtle text-muted hover:text-ink")}>
+          <Link key={c.href} href={c.href} aria-current={c.on ? "page" : undefined} className={chipClass(c.on)}>
             {c.label}
           </Link>
         ))}
@@ -86,15 +86,15 @@ export default async function ChecksPage({ searchParams }: { searchParams: Promi
           <tr key={`${r.carerId}:${r.kind}:${r.name}`}>
             <Td>
               <span className="whitespace-nowrap text-ink">{r.carer}</span>
-              {r.carerStatus === "ONBOARDING" ? <span className="block text-[12px] text-muted">Onboarding</span> : null}
+              {r.carerStatus === "ONBOARDING" ? <span className="block text-caption text-muted">Onboarding</span> : null}
             </Td>
             <Td>{r.item}</Td>
-            <Td className="whitespace-nowrap text-[13px] text-muted">{when(r)}</Td>
+            <Td className="whitespace-nowrap text-body text-muted">{when(r)}</Td>
             <Td>
               <Badge tone={STATE_TONE[r.state]}>{STATE_LABEL[r.state]}</Badge>
-              {r.blocksBooking ? <span className="mt-1 block whitespace-nowrap text-[12px] text-bad">Can&apos;t be booked</span> : null}
+              {r.blocksBooking ? <span className="mt-1 block whitespace-nowrap text-caption text-bad">Can&apos;t be booked</span> : null}
             </Td>
-            <Td className="whitespace-nowrap text-[13px]">
+            <Td className="whitespace-nowrap text-body">
               {r.nextShift ? (
                 <Link href={`/shifts/manage?carer=${r.carerId}`} className={cn("hover:underline", r.blocksBooking ? "text-bad" : "text-accent")}>
                   {fmtRange(r.nextShift, nextEnd.get(r.carerId)!)}
@@ -106,8 +106,8 @@ export default async function ChecksPage({ searchParams }: { searchParams: Promi
             <Td className="min-w-[13rem]">
               {r.state !== "OK" || showAll ? (
                 <details className="group">
-                  <summary className="cursor-pointer list-none text-[13px] text-accent marker:hidden hover:underline">{r.state === "MISSING" ? "Record it" : "Record renewal"}</summary>
-                  <ActionForm action={addCheck} submit="Save" className="mt-2">
+                  <summary className="tap cursor-pointer list-none text-body text-accent marker:hidden hover:underline">{r.state === "MISSING" ? "Record it" : "Record renewal"}</summary>
+                  <ActionForm action={addCheck} quiet submit="Save" className="mt-2">
                     <input type="hidden" name="carerId" value={r.carerId} />
                     <input type="hidden" name="kind" value={r.kind} />
                     <input type="hidden" name="name" value={r.name} />

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 
-import { buttonClass, cn, inputClass } from "@/components/ui";
+import { buttonClass, cn, ghostButtonClass, inputClass, noticeClass } from "@/components/ui";
 
 import { createOrganisation, importCarers, type CreateOrgState, type ImportState } from "./actions";
 
@@ -29,13 +29,13 @@ export function Wizard({ startedWithSession, needsCode }: { startedWithSession: 
           <li key={label} className="flex items-center gap-2">
             <span
               className={cn(
-                "flex h-7 w-7 items-center justify-center rounded-full text-[12px]",
+                "flex h-7 w-7 items-center justify-center rounded-full text-caption",
                 i < step ? "bg-ink text-white" : i === step ? "border border-ink text-ink" : "border border-line text-faint",
               )}
             >
               {i < step ? "✓" : i + 1}
             </span>
-            <span className={cn("text-[13px]", i === step ? "text-ink" : "text-faint")}>{label}</span>
+            <span className={cn("text-body", i === step ? "text-ink" : "text-faint")}>{label}</span>
             {i < STEPS.length - 1 ? <span className="mx-1 h-px w-6 bg-line" /> : null}
           </li>
         ))}
@@ -44,30 +44,30 @@ export function Wizard({ startedWithSession, needsCode }: { startedWithSession: 
       {step === 0 ? (
         <form action={orgAction} className="space-y-4">
           {needsCode ? (
-            <label className="block text-[13px] text-muted">
+            <label className="block text-body text-muted">
               Invite code
               <input name="code" required autoComplete="off" className={cn(inputClass, "mt-1")} />
             </label>
           ) : null}
-          <label className="block text-[13px] text-muted">
+          <label className="block text-body text-muted">
             Organisation name
             <input name="organisation" required placeholder="e.g. Fernley Home Care" defaultValue={org.values?.organisation} className={cn(inputClass, "mt-1")} />
           </label>
-          <label className="block text-[13px] text-muted">
+          <label className="block text-body text-muted">
             Your name
             <input name="name" required autoComplete="name" defaultValue={org.values?.name} className={cn(inputClass, "mt-1")} />
           </label>
-          <label className="block text-[13px] text-muted">
+          <label className="block text-body text-muted">
             Work email (use the one you have for Aultrum ID)
             <input name="email" type="email" required autoComplete="username" defaultValue={org.values?.email} className={cn(inputClass, "mt-1")} />
           </label>
-          <label className="block text-[13px] text-muted">
+          <label className="block text-body text-muted">
             Password
             <input name="password" type="password" required minLength={10} autoComplete="new-password" placeholder="At least 10 characters" className={cn(inputClass, "mt-1")} />
           </label>
-          {org.error ? <p className="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">{org.error}</p> : null}
+          {org.error ? <p className={noticeClass.bad}>{org.error}</p> : null}
           <div className="flex items-center justify-between pt-2">
-            <Link href="/login" className="text-[13px] text-muted hover:text-ink">
+            <Link href="/login" className="tap text-body text-muted hover:text-ink">
               Already have an account?
             </Link>
             <button disabled={orgPending} className={buttonClass}>
@@ -79,24 +79,24 @@ export function Wizard({ startedWithSession, needsCode }: { startedWithSession: 
 
       {step === 1 ? (
         <form action={impAction} className="space-y-4">
-          <label className="block text-[13px] text-muted">
+          <label className="block text-body text-muted">
             Paste your carers (from a spreadsheet, as CSV)
             <textarea
               name="csv"
               rows={9}
               spellCheck={false}
               placeholder={"First name,Last name,Email,Mobile,Role,Postcode\nGrace,Miller,grace@agency.co.uk,07700 900123,Care assistant,S10 2AA"}
-              className={cn(inputClass, "mt-1 font-mono text-[12px]")}
+              className={cn(inputClass, "mt-1 font-mono text-caption")}
             />
           </label>
-          <p className="text-[12px] text-faint">
+          <p className="text-caption text-faint">
             Needs a first and last name (or one Name column). Email, mobile, role and postcode are optional — postcodes give you travel distance. Everyone starts in Onboarding.
           </p>
-          {imp.error ? <p className="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">{imp.error}</p> : null}
+          {imp.error ? <p className={noticeClass.bad}>{imp.error}</p> : null}
           {imp.problems?.length ? (
-            <div className="rounded-lg bg-warn-soft px-3 py-2 text-[13px] text-warn">
+            <div className={noticeClass.warn}>
               <p>Rows skipped:</p>
-              <ul className="mt-1 list-disc pl-5 text-[12px]">
+              <ul className="mt-1 list-disc pl-6 text-caption">
                 {imp.problems.slice(0, 6).map((p) => (
                   <li key={p.line}>
                     Line {p.line}: {p.message}
@@ -106,7 +106,7 @@ export function Wizard({ startedWithSession, needsCode }: { startedWithSession: 
             </div>
           ) : null}
           <div className="flex items-center justify-between pt-2">
-            <Link href="/watchboard" className="text-[13px] text-muted hover:text-ink">
+            <Link href="/watchboard" className="tap text-body text-muted hover:text-ink">
               Add carers later
             </Link>
             <button disabled={impPending} className={buttonClass}>
@@ -118,10 +118,10 @@ export function Wizard({ startedWithSession, needsCode }: { startedWithSession: 
 
       {step === 2 ? (
         <div>
-          <h2 className="font-serif text-[26px] leading-tight">
+          <h2 className="font-serif text-title2">
             {imp.imported ? `You're set up with ${imp.imported} carer${imp.imported === 1 ? "" : "s"}.` : "You're set up."}
           </h2>
-          <p className="mt-2 text-[14px] text-muted">
+          <p className="mt-2 text-body text-muted">
             {imp.skipped ? `${imp.skipped} were already here and left as they were. ` : ""}
             Next: record their checks in Onboarding, create your Packages, then build the rota.
           </p>
@@ -129,7 +129,7 @@ export function Wizard({ startedWithSession, needsCode }: { startedWithSession: 
             <Link href="/workforce/onboarding" className={buttonClass}>
               Go to Onboarding
             </Link>
-            <Link href="/watchboard" className="rounded-lg border border-line bg-card px-3.5 py-2 text-sm hover:border-faint">
+            <Link href="/watchboard" className={ghostButtonClass}>
               Open the Watchboard
             </Link>
           </div>

@@ -1,17 +1,7 @@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
-import {
-  Badge,
-  Card,
-  cn,
-  Empty,
-  Field,
-  ghostButtonClass,
-  inputClass,
-  Page,
-  PageHeader,
-} from "@/components/ui";
+import { Badge, buttonClass, Card, cn, Empty, Field, ghostButtonClass, inputClass, linkClass, Page, PageHeader, splitClass } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { assess, MAX_MILES, SLOTS, type Slot, type Verdict } from "@/lib/bids";
 import { prisma } from "@/lib/db";
@@ -91,19 +81,19 @@ export default async function BidsPage({
         intro="Referrals to bid for, such as hospital discharges, and whether you can cover them with the carers you have. Enter the logistics only: clinical detail stays in the commissioner's system."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className={splitClass}>
         <div className="min-w-0 space-y-6">
           {selected && check ? (
-            <Card className="p-6">
+            <Card>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-serif text-[24px] text-ink">
+                  <p className="font-serif text-title2 text-ink">
                     {selected.reference}{" "}
-                    <span className="text-[16px] text-muted">
+                    <span className="text-callout text-muted">
                       from {selected.source}
                     </span>
                   </p>
-                  <p className="text-[14px] text-muted">
+                  <p className="text-body text-muted">
                     {selected.postcode} ·{" "}
                     {selected.slots
                       .map((s) => SLOTS[s as Slot]?.label)
@@ -123,22 +113,22 @@ export default async function BidsPage({
                 </div>
               </div>
               {!check.located ? (
-                <p className="mt-3 text-[14px] text-warn">
+                <p className="mt-3 text-body text-warn">
                   The area couldn&apos;t be looked up, so distances aren&apos;t
                   known. Check the postcode.
                 </p>
               ) : null}
 
-              <div className="mt-5 space-y-4">
+              <div className="mt-6 space-y-4">
                 {check.slots.map((s) => (
                   <div
                     key={s.slot}
                     className="rounded-xl border border-line p-4"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="text-[15px] font-medium text-ink">
+                      <p className="text-callout font-medium text-ink">
                         {SLOTS[s.slot].label}{" "}
-                        <span className="text-[13px] font-normal text-muted">
+                        <span className="text-body font-normal text-muted">
                           {String(SLOTS[s.slot].from).padStart(2, "0")}:00–
                           {SLOTS[s.slot].to}:00
                         </span>
@@ -147,13 +137,13 @@ export default async function BidsPage({
                         {SLOT_WORD[s.verdict]}
                       </Badge>
                     </div>
-                    <p className="text-[14px] text-ink">
+                    <p className="text-body text-ink">
                       {s.everyDay.length
                         ? `Free every day: ${s.everyDay.map((c) => `${c.name} (${c.miles} mi)`).join(", ")}.`
                         : "Nobody is free every day."}
                     </p>
                     {s.someDays.length ? (
-                      <p className="text-[13px] text-muted">
+                      <p className="text-body text-muted">
                         Some days:{" "}
                         {s.someDays
                           .map(
@@ -166,10 +156,10 @@ export default async function BidsPage({
                     ) : null}
                     {s.excluded.length ? (
                       <details className="mt-1">
-                        <summary className="cursor-pointer list-none text-[12px] text-accent marker:hidden">
+                        <summary className="tap cursor-pointer list-none text-body text-accent marker:hidden">
                           Why others can&apos;t ({s.excluded.length})
                         </summary>
-                        <ul className="mt-1 text-[12px] text-muted">
+                        <ul className="mt-1 text-caption text-muted">
                           {s.excluded.map((e) => (
                             <li key={e.name}>
                               {e.name}: {e.reason}
@@ -181,7 +171,7 @@ export default async function BidsPage({
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-[12px] text-faint">
+              <p className="mt-3 text-caption text-faint">
                 Checked over the first seven days: carers with DBS and right to
                 work in date on the start date, within {MAX_MILES} miles
                 (straight line), with a free gap for the visit in the slot, and
@@ -191,7 +181,7 @@ export default async function BidsPage({
                   : ""}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-end gap-3 border-t border-line pt-4">
+              <div className="mt-6 flex flex-wrap items-end gap-3 border-t border-line pt-4">
                 {selected.status === "NEW" || selected.status === "BID" ? (
                   <>
                     <ActionForm
@@ -215,7 +205,7 @@ export default async function BidsPage({
                               ? (selected.bidRatePence / 100).toFixed(2)
                               : ""
                           }
-                          className={`${inputClass} w-28`}
+                          className={`${inputClass} !w-28`}
                         />
                       </Field>
                     </ActionForm>
@@ -239,7 +229,7 @@ export default async function BidsPage({
                 {selected.status === "WON" && !selected.packageId ? (
                   <form action={makePackage}>
                     <input type="hidden" name="id" value={selected.id} />
-                    <button className="rounded-lg bg-ink px-3.5 py-2 text-sm font-medium text-white hover:bg-black">
+                    <button className={buttonClass}>
                       Create the Package
                     </button>
                   </form>
@@ -247,14 +237,14 @@ export default async function BidsPage({
                 {selected.packageId ? (
                   <Link
                     href={`/workforce/teams/${selected.packageId}`}
-                    className="text-[14px] text-accent hover:underline"
+                    className={cn(linkClass, "text-body")}
                   >
                     Open its Package →
                   </Link>
                 ) : null}
                 <form action={removeReferral} className="ml-auto">
                   <input type="hidden" name="id" value={selected.id} />
-                  <button className="text-[13px] text-muted hover:text-bad">
+                  <button className="tap text-body text-muted hover:text-bad">
                     Remove
                   </button>
                 </form>
@@ -263,7 +253,7 @@ export default async function BidsPage({
           ) : null}
 
           <section aria-labelledby="refs">
-            <h2 id="refs" className="mb-3 font-serif text-[22px] text-ink">
+            <h2 id="refs" className="mb-3 font-serif text-title3 text-ink">
               Referrals
             </h2>
             {referrals.length === 0 ? (
@@ -286,13 +276,13 @@ export default async function BidsPage({
                       )}
                     >
                       <div>
-                        <p className="text-[15px] text-ink">
+                        <p className="text-callout text-ink">
                           {r.reference}{" "}
-                          <span className="text-[13px] text-muted">
+                          <span className="text-body text-muted">
                             · {r.source}
                           </span>
                         </p>
-                        <p className="text-[13px] text-muted">
+                        <p className="text-body text-muted">
                           {r.postcode} · {r.slots.length} visit
                           {r.slots.length === 1 ? "" : "s"} a day · from{" "}
                           {fmtDate(r.startDate)}
@@ -317,11 +307,11 @@ export default async function BidsPage({
         </div>
 
         <aside>
-          <Card className="p-5">
-            <p className="mb-1 text-[15px] font-medium text-ink">
+          <Card>
+            <p className="mb-1 text-callout font-medium text-ink">
               Add a referral
             </p>
-            <p className="mb-3 text-[12px] text-faint">
+            <p className="mb-3 text-caption text-faint">
               Logistics only. Don&apos;t enter anyone&apos;s name, health, needs
               or condition.
             </p>
@@ -355,14 +345,14 @@ export default async function BidsPage({
                 />
               </Field>
               <fieldset>
-                <legend className="mb-1 text-[13px] text-muted">
+                <legend className="mb-1 text-body text-muted">
                   Visits each day
                 </legend>
                 <div className="flex flex-wrap gap-3">
                   {(Object.keys(SLOTS) as Slot[]).map((s) => (
                     <label
                       key={s}
-                      className="flex items-center gap-1.5 text-[14px] text-ink"
+                      className="flex items-center gap-2 text-body text-ink"
                     >
                       <input
                         type="checkbox"

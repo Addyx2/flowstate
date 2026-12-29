@@ -37,8 +37,8 @@ export function ActionForm({
   return (
     <form action={formAction} className={cn("space-y-3", className)}>
       {children}
-      {state.error ? <p className="text-sm text-bad">{state.error}</p> : null}
-      {state.ok ? <p className="text-sm text-ok">{state.ok}</p> : null}
+      {state.error ? <p className="text-body text-bad">{state.error}</p> : null}
+      {state.ok ? <p className="text-body text-ok">{state.ok}</p> : null}
       <button
         type="submit"
         disabled={pending}

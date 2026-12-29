@@ -1,4 +1,4 @@
-import { Card, Page, PageHeader } from "@/components/ui";
+import { Card, cn, noticeClass, Page, PageHeader, splitClass } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago } from "@/lib/format";
@@ -26,28 +26,28 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
       />
 
       {sp.result === "done" ? (
-        <p className="mb-6 rounded-xl bg-ok-soft px-4 py-3 text-[14px] text-ok">
+        <p className={cn(noticeClass.ok, "mb-6")}>
           Imported {sp.created} {LABEL[sp.kind ?? ""]?.toLowerCase() ?? "rows"}
           {sp.skipped && sp.skipped !== "0" ? `, skipped ${sp.skipped}` : ""}
           {sp.teams && sp.teams !== "0" ? `, and added ${sp.teams} team places` : ""}.
         </p>
       ) : null}
-      {sp.result === "failed" ? <p className="mb-6 rounded-xl bg-bad-soft px-4 py-3 text-[14px] text-bad">The import failed and nothing was saved. Check the file and try again.</p> : null}
-      {sp.result === "gone" ? <p className="mb-6 rounded-xl bg-warn-soft px-4 py-3 text-[14px] text-warn">That check has already been imported. Check the file again to import more.</p> : null}
+      {sp.result === "failed" ? <p className={cn(noticeClass.bad, "mb-6")}>The import failed and nothing was saved. Check the file and try again.</p> : null}
+      {sp.result === "gone" ? <p className={cn(noticeClass.warn, "mb-6")}>That check has already been imported. Check the file again to import more.</p> : null}
 
-      <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className={splitClass}>
         <Card>
           <ImportWizard initial={initial} />
         </Card>
         <Card className="h-fit">
-          <p className="mb-3 text-[15px] font-medium">Recent imports</p>
-          {history.length === 0 ? <p className="text-[13px] text-muted">Nothing imported yet. A good order: carers, then Packages, then visits.</p> : null}
-          <ul className="space-y-3 text-[13px]">
+          <p className="mb-3 text-callout font-medium">Recent imports</p>
+          {history.length === 0 ? <p className="text-body text-muted">Nothing imported yet. A good order: carers, then Packages, then visits.</p> : null}
+          <ul className="space-y-3 text-body">
             {history.map((h) => (
               <li key={h.id}>
                 <span className="text-ink">{LABEL[h.kind] ?? h.kind}</span>
                 {h.fileName ? <span className="text-muted"> · {h.fileName}</span> : null}
-                <span className="block text-[12px] text-muted">
+                <span className="block text-caption text-muted">
                   {h.createdRows} imported · {h.skippedRows} skipped · {ago(h.completedAt ?? h.createdAt)}
                 </span>
               </li>

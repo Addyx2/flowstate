@@ -1,5 +1,5 @@
 import { ActionForm } from "@/components/ActionForm";
-import { Badge, Card, Details, Empty, Field, ghostButtonClass, inputClass, Page, PageHeader, Tabs } from "@/components/ui";
+import { Badge, Card, cn, Details, Empty, Field, ghostButtonClass, inputClass, Label, linkClass, Page, PageHeader, splitClass, Tabs } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { bestCheck, expiryState, STATE_LABEL, STATE_TONE, STATUTORY } from "@/lib/checks";
 import { prisma } from "@/lib/db";
@@ -25,13 +25,13 @@ export default async function OnboardingPage() {
         eyebrow="WORKFORCE // ONBOARDING"
         title="Onboarding"
         intro="Bring carers in: record their checks and training, then mark them ready to work."
-        actions={user.role === "ADMIN" ? <a href="/account/import?kind=carers" className="text-[13px] text-accent hover:underline">Import carers from a spreadsheet</a> : undefined}
+        actions={user.role === "ADMIN" ? <a href="/account/import?kind=carers" className={cn(linkClass, "text-body")}>Import carers from a spreadsheet</a> : undefined}
       />
       <Tabs tabs={ONBOARDING_TABS} active="/workforce/onboarding" />
 
-      <div className="grid gap-4 md:grid-cols-[1fr_320px]">
+      <div className={splitClass}>
         <div className="space-y-4">
-          <p className="label-title text-[13px] text-muted">IN ONBOARDING ({onboarding.length})</p>
+          <p className="text-body text-muted">In onboarding ({onboarding.length})</p>
           {onboarding.length === 0 ? <Empty>No one is onboarding. Add a carer to start.</Empty> : null}
           {carers.map((c) => {
             const rows = [
@@ -45,7 +45,7 @@ export default async function OnboardingPage() {
               <Card key={c.id}>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="font-serif text-[21px]">{fullName(c)}</span>
+                    <span className="font-serif text-title3">{fullName(c)}</span>
                     <span className="ml-2">
                       <Badge tone={c.status === "ACTIVE" ? "ok" : "info"}>{c.status}</Badge>
                     </span>
@@ -64,9 +64,9 @@ export default async function OnboardingPage() {
                   {rows.map((r) => {
                     const state = expiryState(r.check);
                     return (
-                      <li key={r.label} className="flex items-center justify-between gap-2 border-b border-divider py-1.5 text-sm">
+                      <li key={r.label} className="flex items-center justify-between gap-2 border-b border-divider py-2 text-body">
                         <span>{r.label}</span>
-                        <span className="flex items-center gap-2 text-xs text-muted">
+                        <span className="flex items-center gap-2 text-caption text-muted">
                           {r.check?.expiresAt ? fmtDate(r.check.expiresAt) : null}
                           <Badge tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Badge>
                         </span>
@@ -111,7 +111,7 @@ export default async function OnboardingPage() {
         </div>
 
         <Card className="h-fit">
-          <p className="label-title text-[13px] text-accent mb-3">ADD A CARER</p>
+          <Label>Add a carer</Label>
           <ActionForm action={createCarer} submit="Add to onboarding">
             <Field label="First name">
               <input name="firstName" required className={inputClass} />

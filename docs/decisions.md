@@ -1228,3 +1228,14 @@ Supersedes the scheduling part of D34; the rest of D34 stands.
 - It needs only `CRON_SECRET` (16+ characters) on Vercel; no GitHub secrets.
 - It needs Vercel Pro: Hobby refuses to deploy a job that runs more than daily.
 - Uptime checks stay on GitHub: a check has to run from outside what it checks.
+
+### D100 — One design spec, Apple HIG as the base (29 Dec 2026)
+Adds to D21 (the look) and D56 (one black button a screen); both stand.
+- The spec is `docs/design/system.md`: Apple's HIG for usability and
+  accessibility; spacing, grid, type and responsive rules from the values
+  Fluent 2, Ant, Material 3, Atlassian and Carbon share.
+- **One spacing scale**, on a 4px unit: 4, 8, 12, 16, 24, 32, 48, 64, 96. Six
+  text sizes (there were 27), two weights, three breakpoints, one side-column
+  width, 44px controls by touch, 4.5:1 text everywhere.
+- We take rules, not another product's look.
+- `lib/design.test.ts` fails on anything off the spec, so new pages stay on it.

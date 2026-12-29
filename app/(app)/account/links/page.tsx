@@ -1,5 +1,5 @@
 import { LinkMaker } from "@/components/LinkMaker";
-import { Badge, Card, inputClass, Label, Page, PageHeader, Table, Td } from "@/components/ui";
+import { Badge, Card, inputClass, Label, Page, PageHeader, splitClass, Table, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago, fmtDate, fullName } from "@/lib/format";
@@ -25,7 +25,7 @@ export default async function LinksPage() {
         title="Links"
         intro="Everything you've published as a link: praise links for families, shift requests to agencies and carer invites. Each one shows only what it needs, expires, and can be revoked."
       />
-      <div className="grid gap-4 md:grid-cols-[1fr_300px]">
+      <div className={splitClass}>
         <Table head={["Link", "Status", "Opened", "Answer", ""]} empty="No links yet. Make one from a Package's page or an open shift.">
           {links.map((l) => {
             const status = l.revokedAt ? "REVOKED" : l.expiresAt < now ? "EXPIRED" : "LIVE";
@@ -34,7 +34,7 @@ export default async function LinksPage() {
                 <Td>
                   <Badge tone="info">{LINK_LABEL[l.kind].toUpperCase()}</Badge>
                   <span className="mt-1 block">{l.purpose}</span>
-                  <span className="text-xs text-muted">
+                  <span className="text-caption text-muted">
                     Made {ago(l.createdAt)} · expires {fmtDate(l.expiresAt)}
                   </span>
                 </Td>
@@ -42,12 +42,12 @@ export default async function LinksPage() {
                   <Badge tone={status === "LIVE" ? "ok" : "muted"}>{status}</Badge>
                 </Td>
                 <Td>{l.uses ? `${l.uses}× · ${ago(l.lastOpenedAt!)}` : "Not yet"}</Td>
-                <Td className="max-w-[220px] text-xs">{l.response ?? "—"}</Td>
+                <Td className="max-w-[220px] text-caption">{l.response ?? "—"}</Td>
                 <Td>
                   {status === "LIVE" ? (
                     <form action={revokeLink}>
                       <input type="hidden" name="linkId" value={l.id} />
-                      <button className="text-[13px] text-muted hover:text-bad">Revoke</button>
+                      <button className="tap text-body text-muted hover:text-bad">Revoke</button>
                     </form>
                   ) : null}
                 </Td>
@@ -60,7 +60,7 @@ export default async function LinksPage() {
           <Label>INVITE A CARER TO THE AULTRUM CARER APP</Label>
           {carers.length ? (
             <LinkMaker action={createCarerInvite} submit="Make invite">
-              <select name="carerId" className={inputClass}>
+              <select name="carerId" aria-label="Carer" className={inputClass}>
                 {carers.map((c) => (
                   <option key={c.id} value={c.id}>
                     {fullName(c)}
@@ -69,9 +69,9 @@ export default async function LinksPage() {
               </select>
             </LinkMaker>
           ) : (
-            <p className="text-sm text-muted">Every carer has joined.</p>
+            <p className="text-body text-muted">Every carer has joined.</p>
           )}
-          <p className="mt-3 text-xs text-muted">Praise links are made on each Package&apos;s page; shift requests on Open shifts.</p>
+          <p className="mt-3 text-caption text-muted">Praise links are made on each Package&apos;s page; shift requests on Open shifts.</p>
         </Card>
       </div>
     </Page>

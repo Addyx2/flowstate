@@ -14,16 +14,16 @@ export default async function SignupPage() {
   const adding = user?.role === "ADMIN";
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-5 py-14">
+    <main className="flex min-h-screen items-center justify-center px-6 py-16">
       <div className="w-full max-w-lg">
-        <Link href="/login" className="font-serif text-[28px]">
+        <Link href="/login" className="font-serif text-title2">
           Flowstate
         </Link>
-        <h1 className="mt-8 font-serif text-[34px] leading-tight">{adding ? "Add your carers" : "Set up your organisation"}</h1>
-        <p className="mt-1 text-[14px] text-muted">{adding ? "Paste your carers list to start onboarding. You can add more later." : "Your account first, then your carers. About two minutes."}</p>
-        <div className="mt-6 rounded-2xl border border-line bg-card p-7">
+        <h1 className="mt-8 font-serif text-title1">{adding ? "Add your carers" : "Set up your organisation"}</h1>
+        <p className="mt-1 text-body text-muted">{adding ? "Paste your carers list to start onboarding. You can add more later." : "Your account first, then your carers. About two minutes."}</p>
+        <div className="mt-6 rounded-2xl border border-line bg-card p-8">
           {mode === "closed" && !adding ? (
-            <p className="text-[14px] text-muted">Flowstate is in a pilot. To set up an organisation, ask Aultrum for an invite code.</p>
+            <p className="text-body text-muted">Flowstate is in a pilot. To set up an organisation, ask Aultrum for an invite code.</p>
           ) : (
             <Wizard key={adding ? "carers" : "org"} startedWithSession={adding} needsCode={mode === "code"} />
           )}

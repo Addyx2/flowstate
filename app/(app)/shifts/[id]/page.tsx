@@ -7,14 +7,7 @@ import {
   ObjectTabs,
   QualifiersTab,
 } from "@/components/QualifiersTab";
-import {
-  Badge,
-  Card,
-  Label,
-  linkClass,
-  Page,
-  PageHeader,
-} from "@/components/ui";
+import { Badge, Card, Label, linkClass, Page, PageHeader, splitClass } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtRange, fullName } from "@/lib/format";
@@ -48,7 +41,7 @@ function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex justify-between gap-3 py-1.5 text-[14px]">
+    <div className="flex justify-between gap-3 py-2 text-body">
       <dt className="text-muted">{label}</dt>
       <dd className="text-right">{children}</dd>
     </div>
@@ -130,7 +123,7 @@ export default async function ShiftPage({
     <Page>
       {header}
       <ObjectTabs object={object} active="overview" flagged={flagged} />
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className={splitClass}>
         <Card>
           <Label>Details</Label>
           <dl className="divide-y divide-divider">
@@ -185,21 +178,21 @@ export default async function ShiftPage({
           {scored ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[13px] text-muted">Readiness</span>
+                <span className="text-body text-muted">Readiness</span>
                 <ReadinessMark level={scored.level} size="md" />
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[13px] text-muted">Rapport</span>
+                <span className="text-body text-muted">Rapport</span>
                 <RapportMark level={scored.rapport} size="md" />
               </div>
               {scored.reasons.length ? (
-                <p className="text-[13px] text-muted">
+                <p className="text-body text-muted">
                   {scored.reasons.join(" · ")}
                 </p>
               ) : null}
             </div>
           ) : suggestions.length ? (
-            <ul className="space-y-2 text-[14px]">
+            <ul className="space-y-2 text-body">
               {suggestions
                 .filter((s) => !s.blockers.length)
                 .slice(0, 4)
@@ -215,7 +208,7 @@ export default async function ShiftPage({
               <li>
                 <Link
                   href="/shifts/open"
-                  className={`${linkClass} text-[13px]`}
+                  className={`${linkClass} text-body`}
                 >
                   Book from Open shifts →
                 </Link>
@@ -224,15 +217,15 @@ export default async function ShiftPage({
           ) : shift.carerId ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[13px] text-muted">Rapport</span>
+                <span className="text-body text-muted">Rapport</span>
                 <RapportMark level={pairLevel(pair)} size="md" />
               </div>
-              <p className="text-[13px] text-muted">
+              <p className="text-body text-muted">
                 Readiness is worked out for coming booked shifts.
               </p>
             </div>
           ) : (
-            <p className="text-[14px] text-muted">
+            <p className="text-body text-muted">
               Readiness and Rapport show once a carer is booked.
             </p>
           )}

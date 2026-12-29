@@ -93,7 +93,7 @@ function Mark({
 }) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1.5 whitespace-nowrap", text)}
+      className={cn("inline-flex items-center gap-2 whitespace-nowrap", text)}
       title={title}
     >
       <span
@@ -118,7 +118,7 @@ function Mark({
       </span>
       {label ? (
         <span
-          className={size === "md" ? "text-[14px] font-medium" : "text-[13px]"}
+          className={size === "md" ? "text-body font-medium" : "text-body"}
         >
           {label}
         </span>
@@ -178,10 +178,10 @@ export function RapportMark({
 /** A key to every level, for the Qualifiers tab. */
 export function LevelKey() {
   return (
-    <div className="grid gap-4 text-[13px] sm:grid-cols-2">
+    <div className="grid gap-4 text-body sm:grid-cols-2">
       <div>
-        <p className="mb-2 text-[12px] text-faint">Readiness</p>
-        <ul className="space-y-1.5">
+        <p className="mb-2 text-caption text-faint">Readiness</p>
+        <ul className="space-y-2">
           {(Object.keys(READINESS) as ReadinessLevel[]).map((l) => (
             <li key={l} className="flex items-center gap-2">
               <ReadinessMark level={l} />
@@ -191,8 +191,8 @@ export function LevelKey() {
         </ul>
       </div>
       <div>
-        <p className="mb-2 text-[12px] text-faint">Rapport</p>
-        <ul className="space-y-1.5">
+        <p className="mb-2 text-caption text-faint">Rapport</p>
+        <ul className="space-y-2">
           {(Object.keys(RAPPORT) as RapportLevel[]).map((l) => (
             <li key={l} className="flex items-center gap-2">
               <RapportMark level={l} />

@@ -1,21 +1,7 @@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
-import {
-  Badge,
-  Card,
-  cn,
-  Details,
-  Empty,
-  Field,
-  inputClass,
-  Label,
-  linkClass,
-  Page,
-  PageHeader,
-  Table,
-  Td,
-} from "@/components/ui";
+import { Badge, Card, cn, Details, Empty, Field, inputClass, Label, linkClass, noticeClass, Page, PageHeader, splitClass, Table, Td } from "@/components/ui";
 import { replyAs } from "@/app/(app)/demo/actions";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -154,7 +140,7 @@ export default async function PushbotsPage() {
       />
 
       {!live ? (
-        <p className="mb-6 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[14px] text-warn">
+        <p className={cn(noticeClass.warn, "mb-6")}>
           {!bot.enabled
             ? `${bot.name} is switched off: nothing is texted.`
             : !smsConfigured()
@@ -163,7 +149,7 @@ export default async function PushbotsPage() {
         </p>
       ) : null}
 
-      <p className="mb-6 text-[13px] text-muted">
+      <p className="mb-6 text-body text-muted">
         Each text sent or received uses your organisation&apos;s Persona Credits.{" "}
         {user.role === "ADMIN" ? (
           <Link className={linkClass} href="/account/credits">
@@ -175,7 +161,7 @@ export default async function PushbotsPage() {
       </p>
 
       <section aria-labelledby="running" className="mb-8">
-        <h2 id="running" className="mb-3 font-serif text-[22px] text-ink">
+        <h2 id="running" className="mb-3 font-serif text-title3 text-ink">
           Filling now
         </h2>
         {running.length === 0 ? (
@@ -183,14 +169,14 @@ export default async function PushbotsPage() {
         ) : null}
         <div className="space-y-3">
           {running.map((c) => (
-            <Card key={c.id} className="p-5">
+            <Card key={c.id} className="p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-[15px] font-medium text-ink">
+                  <p className="text-callout font-medium text-ink">
                     {fmtRange(c.shift.startAt, c.shift.endAt)} ·{" "}
                     {c.shift.package.name}
                   </p>
-                  <p className="text-[13px] text-muted">
+                  <p className="text-body text-muted">
                     Wave {c.wave}, {c.offersSent} offered
                     {c.wave === 0 && c.nextWaveAt
                       ? ` · the first texts go ${when.format(c.nextWaveAt)}`
@@ -201,7 +187,7 @@ export default async function PushbotsPage() {
                 </div>
                 <form action={stopFilling}>
                   <input type="hidden" name="campaignId" value={c.id} />
-                  <button className="text-[13px] text-muted hover:text-bad">
+                  <button className="tap text-body text-muted hover:text-bad">
                     Stop
                   </button>
                 </form>
@@ -210,11 +196,11 @@ export default async function PushbotsPage() {
                 {c.offers.map((o) => (
                   <li
                     key={o.id}
-                    className="flex flex-wrap items-center justify-between gap-2 py-2 text-[14px]"
+                    className="flex flex-wrap items-center justify-between gap-2 py-2 text-body"
                   >
                     <span>
                       {fullName(o.carer)}{" "}
-                      <span className="text-[12px] text-faint">· {o.note}</span>
+                      <span className="text-caption text-faint">· {o.note}</span>
                     </span>
                     <Badge
                       tone={OFFER_TONE[o.status as keyof typeof OFFER_TONE]}
@@ -232,10 +218,10 @@ export default async function PushbotsPage() {
       </section>
 
       <section aria-labelledby="open" className="mb-8">
-        <h2 id="open" className="mb-1 font-serif text-[22px] text-ink">
+        <h2 id="open" className="mb-1 font-serif text-title3 text-ink">
           Open shifts to fill by text
         </h2>
-        <p className="mb-3 text-[14px] text-muted">
+        <p className="mb-3 text-body text-muted">
           The next two weeks. Each shows who would be texted first, from the
           same suggestions as Shifts → Open.
         </p>
@@ -247,14 +233,14 @@ export default async function PushbotsPage() {
             const p = previews[i]!;
             const first = p.ready.slice(0, bot.waveSize);
             return (
-              <Card key={s.id} className="flex flex-col p-5">
-                <p className="text-[15px] font-medium text-ink">
+              <Card key={s.id} className="flex flex-col p-6">
+                <p className="text-callout font-medium text-ink">
                   {fmtRange(s.startAt, s.endAt)} · {s.package.name}
                 </p>
-                <p className="text-[13px] text-muted">
+                <p className="text-body text-muted">
                   {s.jobRole?.name ?? "Any role"}
                 </p>
-                <p className="mt-3 flex-1 text-[14px] text-ink/85">
+                <p className="mt-3 flex-1 text-body text-ink/85">
                   {first.length ? (
                     <>
                       First wave: {first.map((c) => c.name).join(", ")}
@@ -267,7 +253,7 @@ export default async function PushbotsPage() {
                     "Nobody can be offered it by text."
                   )}
                   {p.left.length ? (
-                    <span className="mt-1 block text-[12px] text-faint">
+                    <span className="mt-1 block text-caption text-faint">
                       Left out:{" "}
                       {p.left
                         .slice(0, 3)
@@ -297,7 +283,7 @@ export default async function PushbotsPage() {
 
       {recent.length ? (
         <section aria-labelledby="recent" className="mb-8">
-          <h2 id="recent" className="mb-3 font-serif text-[22px] text-ink">
+          <h2 id="recent" className="mb-3 font-serif text-title3 text-ink">
             Last 30 days
           </h2>
           <Table head={["Shift", "Outcome", "Offered", "Ended"]}>
@@ -321,13 +307,13 @@ export default async function PushbotsPage() {
                     {OUTCOME[c.outcome as keyof typeof OUTCOME] ?? c.outcome}
                   </Badge>
                   {c.outcome === "filled" && c.shift.carer ? (
-                    <span className="ml-2 text-[13px] text-muted">
+                    <span className="ml-2 text-body text-muted">
                       {fullName(c.shift.carer)}
                     </span>
                   ) : null}
                 </Td>
                 <Td>{c.offersSent}</Td>
-                <Td className="whitespace-nowrap text-[13px] text-muted">
+                <Td className="whitespace-nowrap text-body text-muted">
                   {c.endedAt ? ago(c.endedAt) : ""}
                 </Td>
               </tr>
@@ -336,18 +322,18 @@ export default async function PushbotsPage() {
         </section>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className={splitClass}>
         <section aria-labelledby="texts" className="min-w-0">
-          <h2 id="texts" className="mb-1 font-serif text-[22px] text-ink">
+          <h2 id="texts" className="mb-1 font-serif text-title3 text-ink">
             Texts
           </h2>
-          <p className="mb-3 text-[14px] text-muted">
+          <p className="mb-3 text-body text-muted">
             Kept for {KEEP_TEXT_DAYS} days. Carers can text STOP at any time.
           </p>
-          <Table head={["When", "", "Who", "Text"]} empty="No texts yet.">
+          <Table head={["When", "Direction", "Who", "Text"]} empty="No texts yet.">
             {texts.map((t) => (
               <tr key={t.id}>
-                <Td className="whitespace-nowrap text-[13px] text-muted">
+                <Td className="whitespace-nowrap text-body text-muted">
                   {when.format(t.createdAt)}
                 </Td>
                 <Td>
@@ -378,13 +364,13 @@ export default async function PushbotsPage() {
                     </Badge>
                   )}
                 </Td>
-                <Td className="whitespace-nowrap text-[13px]">
+                <Td className="whitespace-nowrap text-body">
                   {(t.carerId && carerNames.get(t.carerId)) ??
                     displayPhone(t.phone)}
                 </Td>
                 <Td
                   className={cn(
-                    "min-w-[18rem] text-[13px]",
+                    "min-w-[18rem] text-body",
                     (t.status === "NOT_SENT" || t.status === "NO_CREDIT") &&
                       "text-muted",
                   )}
@@ -398,13 +384,13 @@ export default async function PushbotsPage() {
 
         <aside className="space-y-4">
           {demo ? (
-            <Card className="border-accent/40 p-5">
+            <Card className="border-accent/40">
               <Label>Reply as a carer</Label>
-              <p className="mb-3 text-[13px] text-muted">
+              <p className="mb-3 text-body text-muted">
                 Only in your demo: play the carer and see what happens. To take
                 a shift, answer YES with the code from their text.
               </p>
-              <ActionForm action={replyAs} submit="Reply as them">
+              <ActionForm action={replyAs} quiet submit="Reply as them">
                 <Field label="Carer">
                   <select
                     name="carerId"
@@ -432,9 +418,9 @@ export default async function PushbotsPage() {
               </ActionForm>
             </Card>
           ) : null}
-          <Card className="p-5">
+          <Card>
             <Label>Text a carer</Label>
-            <ActionForm action={sendCarerText} submit="Send text">
+            <ActionForm action={sendCarerText} quiet submit="Send text">
               <Field label="To">
                 <select name="carerId" required className={inputClass}>
                   {carers.map((c) => (
@@ -454,32 +440,32 @@ export default async function PushbotsPage() {
                   className={inputClass}
                 />
               </Field>
-              <p className="text-[12px] text-muted">
+              <p className="text-caption text-muted">
                 Shift details only, never anything about someone&apos;s care.
                 Their answer comes to your inbox.
               </p>
             </ActionForm>
           </Card>
           {user.role === "ADMIN" && !bot.number && !demo ? (
-            <Card className="p-5">
+            <Card>
               <Label>Get a number</Label>
-              <p className="mb-3 text-[13px] text-muted">
+              <p className="mb-3 text-body text-muted">
                 {bot.name} gets a UK mobile number of its own, so carers can
                 reply. It uses credits every month; Plan and credits has the
                 price.
               </p>
               {bot.numberError ? (
-                <p className="mb-3 text-[13px] text-warn">{bot.numberError}</p>
+                <p className="mb-3 text-body text-warn">{bot.numberError}</p>
               ) : null}
-              <ActionForm action={buyNumber} submit="Get a number">
-                <label className="flex items-start gap-2 text-[14px] text-ink">
+              <ActionForm action={buyNumber} quiet submit="Get a number">
+                <label className="flex items-start gap-2 text-body text-ink">
                   <input type="checkbox" name="agree" className="mt-1" /> I
                   agree to the monthly charge in credits
                 </label>
               </ActionForm>
             </Card>
           ) : null}
-          <Card className="p-5">
+          <Card>
             <Label>Settings</Label>
             {user.role === "ADMIN" ? (
               <ActionForm action={saveSettings} submit="Save">
@@ -491,7 +477,7 @@ export default async function PushbotsPage() {
                     className={inputClass}
                   />
                 </Field>
-                <label className="flex items-center gap-2 text-[14px] text-ink">
+                <label className="flex items-center gap-2 text-body text-ink">
                   <input
                     type="checkbox"
                     name="enabled"
@@ -536,7 +522,7 @@ export default async function PushbotsPage() {
                     />
                   </Field>
                 </div>
-                <label className="flex items-center gap-2 text-[14px] text-ink">
+                <label className="flex items-center gap-2 text-body text-ink">
                   <input
                     type="checkbox"
                     name="reminders"
@@ -573,13 +559,13 @@ export default async function PushbotsPage() {
                     className={inputClass}
                   />
                 </Field>
-                <p className="text-[12px] text-faint">
+                <p className="text-caption text-faint">
                   Nobody can reply to a name, so those texts say which number to
                   text. Offers always come from the number.
                 </p>
               </ActionForm>
             ) : (
-              <p className="text-[14px] text-muted">
+              <p className="text-body text-muted">
                 {bot.waveSize} carers a wave, every {bot.waveGapMins} minutes.
                 An admin can change this.
               </p>
@@ -587,14 +573,14 @@ export default async function PushbotsPage() {
             {user.role === "ADMIN" && !bot.numberSid ? (
               <div className="mt-4">
 <Details summary="Connecting a number by hand">
-                <p className="text-[13px] text-muted">
+                <p className="text-body text-muted">
                   In Twilio, set the number&apos;s &ldquo;A message comes
                   in&rdquo; webhook (HTTP POST) to:
                 </p>
-                <p className="mt-2 break-all rounded-lg bg-subtle px-3 py-2 font-mono text-[12px] text-ink">
+                <p className="mt-2 break-all rounded-lg bg-subtle px-3 py-2 font-mono text-caption text-ink">
                   {webhook}
                 </p>
-                <p className="mt-2 text-[12px] text-faint">
+                <p className="mt-2 text-caption text-faint">
                   Waves move on every 15 minutes with the Associate scheduler,
                   and whenever a text comes in.
                 </p>

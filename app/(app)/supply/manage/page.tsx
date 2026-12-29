@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="mb-8">
-      <h2 id={id} className="font-serif text-[22px] text-ink">
+      <h2 id={id} className="font-serif text-title3 text-ink">
         {title}
       </h2>
-      {intro ? <p className="mb-3 mt-1 text-[14px] text-muted">{intro}</p> : <div className="mb-3" />}
+      {intro ? <p className="mb-3 mt-1 text-body text-muted">{intro}</p> : <div className="mb-3" />}
       {children}
     </section>
   );
@@ -49,18 +49,18 @@ export default async function SupplyManagePage() {
         {offers.length === 0 ? <Empty>No offers waiting.</Empty> : null}
         <div className="grid gap-3 lg:grid-cols-2">
           {offers.map((r) => (
-            <Card key={r.id} className="p-5">
-              <p className="text-[15px] text-ink">
+            <Card key={r.id} className="p-6">
+              <p className="text-callout text-ink">
                 {fmtRange(r.shift.startAt, r.shift.endAt)} · {r.shift.package.name}
               </p>
-              <p className="mb-3 text-[14px] text-muted">
+              <p className="mb-3 text-body text-muted">
                 {r.supplyAgency.name} offers <span className="text-ink">{r.workerName}</span>
                 {r.workerContact ? ` · ${r.workerContact}` : ""} · {r.respondedAt ? ago(r.respondedAt) : ""}
               </p>
               <ActionForm action={book} submit="Book this worker" quiet>
                 <input type="hidden" name="id" value={r.id} />
-                <label className="flex items-start gap-2 text-[13px] text-ink">
-                  <input type="checkbox" name="checks" className="mt-0.5" /> {r.supplyAgency.name} has confirmed {r.workerName}&apos;s DBS and right to work are in date
+                <label className="flex items-start gap-2 text-body text-ink">
+                  <input type="checkbox" name="checks" className="mt-1" /> {r.supplyAgency.name} has confirmed {r.workerName}&apos;s DBS and right to work are in date
                 </label>
               </ActionForm>
             </Card>
@@ -72,23 +72,23 @@ export default async function SupplyManagePage() {
         {toConfirm.length === 0 ? <Empty>Nothing waiting.</Empty> : null}
         <div className="grid gap-3 lg:grid-cols-2">
           {toConfirm.map((r) => (
-            <Card key={r.id} className="p-5">
-              <p className="text-[15px] text-ink">
+            <Card key={r.id} className="p-6">
+              <p className="text-callout text-ink">
                 {fmtRange(r.shift.startAt, r.shift.endAt)} · {r.shift.package.name}
               </p>
-              <p className="mb-3 text-[14px] text-muted">
+              <p className="mb-3 text-body text-muted">
                 {r.workerName} from {r.supplyAgency.name}
               </p>
               <div className="flex flex-wrap items-end gap-4">
                 <ActionForm action={hours} submit="Confirm hours" quiet className="flex flex-wrap items-end gap-3 space-y-0">
                   <input type="hidden" name="id" value={r.id} />
                   <Field label="Hours worked">
-                    <input name="hours" type="number" step="0.25" min="0" max="24" defaultValue={plannedHours(r)} className={`${inputClass} w-28`} />
+                    <input name="hours" type="number" step="0.25" min="0" max="24" defaultValue={plannedHours(r)} className={`${inputClass} !w-28`} />
                   </Field>
                 </ActionForm>
                 <form action={noShow}>
                   <input type="hidden" name="id" value={r.id} />
-                  <button className="pb-2 text-[13px] text-muted hover:text-bad">Nobody came</button>
+                  <button className="tap pb-2 text-body text-muted hover:text-bad">Nobody came</button>
                 </form>
               </div>
             </Card>
@@ -105,13 +105,13 @@ export default async function SupplyManagePage() {
               </Td>
               <Td>
                 {r.workerName}
-                {r.workerContact ? <span className="block text-[12px] text-muted">{r.workerContact}</span> : null}
+                {r.workerContact ? <span className="block text-caption text-muted">{r.workerContact}</span> : null}
               </Td>
               <Td>{r.supplyAgency.name}</Td>
               <Td className="text-right">
                 <form action={cancel}>
                   <input type="hidden" name="id" value={r.id} />
-                  <button className="text-[13px] text-muted hover:text-bad">Cancel booking</button>
+                  <button className="tap text-body text-muted hover:text-bad">Cancel booking</button>
                 </form>
               </Td>
             </tr>
@@ -127,7 +127,7 @@ export default async function SupplyManagePage() {
                 {fmtRange(r.shift.startAt, r.shift.endAt)} · {r.shift.package.name}
               </Td>
               <Td>{r.supplyAgency.name}</Td>
-              <Td className="text-[13px] text-muted">{ago(r.createdAt)}</Td>
+              <Td className="text-body text-muted">{ago(r.createdAt)}</Td>
             </tr>
           ))}
         </Table>

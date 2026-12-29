@@ -131,7 +131,7 @@ export function PayerForm({ payer }: { payer?: Payer }) {
           />
         </Field>
       </div>
-      <p className="text-[12px] text-faint">
+      <p className="text-caption text-faint">
         Contact and billing details only. Never add health or care details here.
       </p>
     </ActionForm>

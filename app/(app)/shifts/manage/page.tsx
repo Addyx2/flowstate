@@ -49,7 +49,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
         title="Manage shifts"
         intro={`Week of ${fmtDay(from)}${filterName ? ` · ${filterName}` : ""}`}
         actions={
-          <div className="flex gap-4 text-[13px]">
+          <div className="flex gap-4 text-body">
             <Link className={linkClass} href={q(offset - 1)}>
               ← Previous
             </Link>
@@ -126,10 +126,10 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
           return (
             <tr key={s.id}>
               <Td className="whitespace-nowrap">
-                <Link href={`/shifts/${s.id}`} className="hover:text-accent">
+                <Link href={`/shifts/${s.id}`} className="tap hover:text-accent">
                   {fmtDay(s.startAt)}
                 </Link>
-                <span className="block text-xs text-muted">
+                <span className="block text-caption text-muted">
                   {fmtTime(s.startAt)}–{fmtTime(s.endAt)}
                 </span>
                 {holiday ? (
@@ -142,7 +142,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
                 <Link href={`?week=${offset}&package=${s.packageId}`} className={linkClass}>
                   {s.package.name}
                 </Link>
-                {s.jobRole ? <span className="block text-xs text-muted">{s.jobRole.name}</span> : null}
+                {s.jobRole ? <span className="block text-caption text-muted">{s.jobRole.name}</span> : null}
               </Td>
               <Td>
                 {s.carer ? (
@@ -152,7 +152,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
                 ) : s.supplyRequests[0] ? (
                   <Link href="/supply/manage" className={linkClass}>
                     {s.supplyRequests[0].workerName ?? "Agency worker"}
-                    <span className="block text-xs text-muted">{s.supplyRequests[0].supplyAgency.name}</span>
+                    <span className="block text-caption text-muted">{s.supplyRequests[0].supplyAgency.name}</span>
                   </Link>
                 ) : (
                   "—"
@@ -160,7 +160,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
               </Td>
               <Td>
                 <Badge tone={STATUS_TONE[s.status]} raw>{STATUS_LABEL[s.status]}</Badge>
-                {s.cancelledBy ? <span className="block text-xs text-muted">by {s.cancelledBy.toLowerCase()}</span> : null}
+                {s.cancelledBy ? <span className="block text-caption text-muted">by {s.cancelledBy.toLowerCase()}</span> : null}
               </Td>
               <Td>
                 {q8 ? (
@@ -177,15 +177,15 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
               </Td>
               <Td className="text-right">
                 {s.status === "BOOKED" || s.status === "OPEN" || s.status === "SUPPLIED" ? (
-                  <div className="flex justify-end gap-3 text-[13px]">
+                  <div className="flex justify-end gap-3 whitespace-nowrap text-body">
                     {s.status === "BOOKED" ? (
                       <ShiftButton action={unassignAction} fields={{ shiftId: s.id }} label="Unassign" className="text-muted hover:text-ink" />
                     ) : s.status === "OPEN" ? (
                       <>
-                        <Link href="/shifts/open" className="text-accent">
+                        <Link href="/shifts/open" className="tap text-accent">
                           Fill
                         </Link>
-                        <Link href={`/supply/request?shift=${s.id}`} className="text-accent">
+                        <Link href={`/supply/request?shift=${s.id}`} className="tap text-accent">
                           Ask agencies
                         </Link>
                       </>

@@ -128,7 +128,7 @@ export function WatchFields({
           </>
         ) : null}
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-body text-muted">
         {needs === "either" ? "Choose a Package, a carer or both. " : ""}
         It tells you once; you can start it again afterwards.
       </p>

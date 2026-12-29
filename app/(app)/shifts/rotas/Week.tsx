@@ -18,20 +18,20 @@ export function Week({ cal, days, v, holidays, openId }: { cal: Calendar; days: 
       <table className="w-full min-w-[980px] table-fixed border-separate border-spacing-0">
         <thead>
           <tr>
-            <th className="sticky left-0 top-0 z-30 w-[116px] border-b border-r border-line bg-card px-3 py-2 text-left text-[12px] font-normal text-muted sm:w-[190px]">{v.by === "carer" ? "Carer" : "Package"}</th>
+            <th className="sticky left-0 top-0 z-30 w-[116px] border-b border-r border-line bg-card px-3 py-2 text-left text-caption font-normal text-muted sm:w-[190px]">{v.by === "carer" ? "Carer" : "Package"}</th>
             {days.map((d) => {
               const list = on(cal.shifts, d);
               const open = list.filter((s) => s.status === "OPEN").length;
               return (
                 <th key={d} scope="col" className={cn("sticky top-0 z-20 border-b border-line px-2 py-2 text-left align-top font-normal", d === today ? "bg-accent-soft" : "bg-card")}>
                   <Link prefetch={false} href={href(v, { view: "day", date: d })} className="block hover:text-accent" title="Open this day">
-                    <span className="text-[12px] text-muted">{dayLabel(d, { weekday: "short" })}{d === today ? " · today" : ""}</span>
-                    <span className="block font-serif text-[20px] leading-tight">{dayLabel(d, { day: "numeric" })}</span>
-                    <span className="block text-[11px] text-muted">
+                    <span className="text-caption text-muted">{dayLabel(d, { weekday: "short" })}{d === today ? " · today" : ""}</span>
+                    <span className="block font-serif text-title3">{dayLabel(d, { day: "numeric" })}</span>
+                    <span className="block text-caption text-muted">
                       {list.length} shift{list.length === 1 ? "" : "s"}
                       {open ? <span className="text-warn"> · {open} open</span> : null}
                     </span>
-                    {holidays.get(d) ? <span className="block truncate text-[11px] text-accent">{holidays.get(d)}</span> : null}
+                    {holidays.get(d) ? <span className="block truncate text-caption text-accent">{holidays.get(d)}</span> : null}
                   </Link>
                 </th>
               );
@@ -47,7 +47,7 @@ export function Week({ cal, days, v, holidays, openId }: { cal: Calendar; days: 
               {days.map((d) => (
                 <td key={d} {...(r.kind === "agency" ? {} : { "data-row": r.id, "data-row-name": r.name, "data-day": d })} className={cn("group relative h-[56px] border-b border-r border-divider p-1 align-top last:border-r-0", d === today && "bg-accent-soft/30", r.off.has(d) && "calendar-off")}>
                   <div className="space-y-1">
-                    {r.off.has(d) ? <span className="block px-1 text-[11px] text-muted">Time off</span> : null}
+                    {r.off.has(d) ? <span className="block px-1 text-caption text-muted">Time off</span> : null}
                     {on(r.shifts, d).map((s) => (
                       <Block key={s.id} shift={s} clash={cal.clash.has(s.id)} row={r} v={v} open={openId === s.id} />
                     ))}

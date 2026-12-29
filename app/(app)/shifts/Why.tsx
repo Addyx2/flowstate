@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 
 import type { FormState } from "@/components/ActionForm";
-import { cn } from "@/components/ui";
+import { chipClass, cn } from "@/components/ui";
 import { REASON_KEYS, REASONS, type Reason } from "@/lib/decision-words";
 
 import { sayWhyAction } from "./actions";
@@ -21,21 +21,21 @@ export function Why({ id, ask, saved }: { id: string; ask: string; saved?: Reaso
     });
   return (
     <fieldset disabled={pending} className="space-y-2">
-      <legend className="mb-2 text-[13px] text-muted">{ask}</legend>
-      <div className="flex flex-wrap gap-1.5">
+      <legend className="mb-2 text-body text-muted">{ask}</legend>
+      <div className="flex flex-wrap gap-2">
         {REASON_KEYS.map((r) => (
           <button
             key={r}
             type="button"
             aria-pressed={reason === r}
             onClick={() => pick(r)}
-            className={cn("rounded-full border px-3 py-1.5 text-[13px] transition disabled:opacity-50", reason === r ? "border-ink bg-ink text-white" : "border-line bg-card hover:border-faint")}
+            className={chipClass(reason === r)}
           >
             {REASONS[r]}
           </button>
         ))}
       </div>
-      <p role="status" className="text-[13px]">
+      <p role="status" className="text-body">
         {error ? <span className="text-bad">{error}</span> : reason && !saved ? <span className="text-ok">Saved. Thank you.</span> : null}
       </p>
     </fieldset>

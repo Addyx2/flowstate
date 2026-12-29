@@ -5,7 +5,7 @@ import { addCheck, setCarerGender, setCarerLanguages, setCarerStatus } from "@/a
 import { ActionForm } from "@/components/ActionForm";
 import { RapportMark, ReadinessMark } from "@/components/Levels";
 import { flaggedCount, ObjectTabs, QualifiersTab } from "@/components/QualifiersTab";
-import { Badge, Card, cn, Details, Field, inputClass, Label, linkClass, Page, PageHeader } from "@/components/ui";
+import { Badge, Card, cn, Details, Field, inputClass, Label, linkClass, noticeClass, Page, PageHeader, smallButtonClass, splitClass } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { CASE_KINDS, caseLabel } from "@/lib/carer-profile";
 import { complianceRows, STATE_LABEL, STATE_TONE } from "@/lib/checks";
@@ -26,8 +26,8 @@ function Section({ title, aside, children }: { title: string; aside?: React.Reac
   return (
     <Card>
       <div className="mb-4 flex items-baseline justify-between gap-3">
-        <h2 className="text-[17px] font-medium">{title}</h2>
-        {aside ? <span className="text-[13px] text-muted">{aside}</span> : null}
+        <h2 className="text-callout font-medium">{title}</h2>
+        {aside ? <span className="text-body text-muted">{aside}</span> : null}
       </div>
       {children}
     </Card>
@@ -100,8 +100,8 @@ export default async function CarerProfilePage({ params, searchParams }: { param
 
   const stat = (value: string, label: string, tone?: string) => (
     <div className="rounded-xl border border-line bg-card px-4 py-3">
-      <p className={cn("font-serif text-[28px] leading-none", tone)}>{value}</p>
-      <p className="mt-1.5 text-[12px] text-muted">{label}</p>
+      <p className={cn("font-serif text-title2 leading-none", tone)}>{value}</p>
+      <p className="mt-2 text-caption text-muted">{label}</p>
     </div>
   );
 
@@ -110,39 +110,39 @@ export default async function CarerProfilePage({ params, searchParams }: { param
       {header}
       <ObjectTabs object={object} active="overview" flagged={flagged} />
 
-      <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-xl border border-line bg-card px-4 py-3">
           {scores.length ? (
-            <p className="flex items-center gap-3 text-[15px]">
+            <p className="flex items-center gap-3 text-callout">
               {(["green", "orange", "red"] as const).map((k) => (
-                <span key={k} className={cn("flex items-center gap-1.5", lights[k] ? "text-ink" : "text-faint opacity-60")}>
+                <span key={k} className={cn("flex items-center gap-2", lights[k] ? "text-ink" : "text-faint opacity-60")}>
                   <ReadinessMark level={(k === "green" ? "Good" : k === "orange" ? "Fair" : "Poor") as ReadinessLevel} text={false} />
                   {lights[k]}
                 </span>
               ))}
             </p>
           ) : (
-            <p className="font-serif text-[28px] leading-none">—</p>
+            <p className="font-serif text-title2 leading-none">—</p>
           )}
-          <p className="mt-2 text-[12px] text-muted">Readiness, next {scores.length} shift{scores.length === 1 ? "" : "s"}</p>
+          <p className="mt-2 text-caption text-muted">Readiness, next {scores.length} shift{scores.length === 1 ? "" : "s"}</p>
         </div>
         {stat(onTime === null ? "—" : `${onTime}%`, "Visits on time, last 28 days")}
         {stat(`${hoursDone} h`, "Worked, last 28 days")}
         {stat(String(openCases.length), `Open case${openCases.length === 1 ? "" : "s"}`, openCases.length ? "text-warn" : undefined)}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-5">
+      <div className={splitClass}>
+        <div className="space-y-6">
           <Section title="Next shifts" aside="Readiness from the four Layers">
-            {scores.length === 0 ? <p className="text-[14px] text-muted">Nothing booked in the next two weeks.</p> : null}
+            {scores.length === 0 ? <p className="text-body text-muted">Nothing booked in the next two weeks.</p> : null}
             {everywhere.length ? (
-              <p className="mb-2 rounded-lg bg-warn-soft px-3 py-2 text-[13px] text-warn">On every shift: {everywhere.join(" · ")}. Fixing it improves every shift.</p>
+              <p className={cn(noticeClass.warn, "mb-2")}>On every shift: {everywhere.join(" · ")}. Fixing it improves every shift.</p>
             ) : null}
             <ul className="divide-y divide-divider">
               {scores.map(({ shift: s, level, reasons, good, rapport }) => (
                 <li key={s.id} className="flex items-start gap-4 py-3">
                   <ReadinessMark level={level} size="md" text={false} />
-                  <div className="min-w-0 flex-1 text-[14px]">
+                  <div className="min-w-0 flex-1 text-body">
                     <p>
                       {fmtRange(s.startAt, s.endAt)} ·{" "}
                       <Link href={packageHref(s.package)} className={linkClass}>
@@ -150,7 +150,7 @@ export default async function CarerProfilePage({ params, searchParams }: { param
                       </Link>
                       {s.jobRole ? <span className="text-muted"> · {s.jobRole.name}</span> : null}
                     </p>
-                    <p className="mt-0.5 text-[13px] text-muted">
+                    <p className="mt-1 text-body text-muted">
                       <ReadinessMark level={level} />
                       {" · "}
                       <RapportMark level={rapport} />
@@ -164,10 +164,10 @@ export default async function CarerProfilePage({ params, searchParams }: { param
           </Section>
 
           <Section title="Packages" aside={`${carer.teams.length} team${carer.teams.length === 1 ? "" : "s"}`}>
-            {carer.teams.length === 0 ? <p className="text-[14px] text-muted">Not on any Package&rsquo;s team yet.</p> : null}
-            <ul className="divide-y divide-divider text-[14px]">
+            {carer.teams.length === 0 ? <p className="text-body text-muted">Not on any Package&rsquo;s team yet.</p> : null}
+            <ul className="divide-y divide-divider text-body">
               {carer.teams.map((t) => (
-                <li key={t.id} className="flex items-center justify-between gap-3 py-2.5">
+                <li key={t.id} className="flex items-center justify-between gap-3 py-3">
                   <span>
                     <Link href={packageHref(t.package)} className={linkClass}>
                       {t.package.name}
@@ -186,25 +186,25 @@ export default async function CarerProfilePage({ params, searchParams }: { param
           </Section>
 
           <Section title="Cases" aside={`${openCases.length} open`}>
-            {carer.cases.length === 0 ? <p className="mb-3 text-[14px] text-muted">No cases. Supervisions, spot checks, concerns and absences go here.</p> : null}
+            {carer.cases.length === 0 ? <p className="mb-3 text-body text-muted">No cases. Supervisions, spot checks, concerns and absences go here.</p> : null}
             <ul className="mb-4 space-y-3">
               {carer.cases.map((c) => (
-                <li key={c.id} className={cn("rounded-xl border p-3.5", c.status === "OPEN" ? "border-line" : "border-divider bg-subtle/50")}>
+                <li key={c.id} className={cn("rounded-xl border p-4", c.status === "OPEN" ? "border-line" : "border-divider bg-subtle/50")}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="text-[14px]">
+                    <p className="text-body">
                       <Badge tone={c.status === "OPEN" ? "warn" : "muted"} raw>
                         {caseLabel(c.kind)}
                       </Badge>{" "}
                       <span className="text-ink">{c.title}</span>
                     </p>
-                    <span className="text-[12px] text-muted">
+                    <span className="text-caption text-muted">
                       {c.status === "OPEN" ? `Opened ${day(c.openedAt)}` : `Closed ${day(c.closedAt!)}`}
                       {c.openedBy ? ` by ${c.openedBy.name}` : ""}
                       {c.status === "OPEN" && c.dueOn ? ` · next step ${day(c.dueOn)}` : ""}
                     </span>
                   </div>
-                  {c.detail ? <p className="mt-1.5 whitespace-pre-wrap text-[13px] text-muted">{c.detail}</p> : null}
-                  {c.outcome ? <p className="mt-1.5 text-[13px]">Outcome: {c.outcome}</p> : null}
+                  {c.detail ? <p className="mt-2 whitespace-pre-wrap text-body text-muted">{c.detail}</p> : null}
+                  {c.outcome ? <p className="mt-2 text-body">Outcome: {c.outcome}</p> : null}
                   <div className="mt-2">
                     <Details summary={c.status === "OPEN" ? "Close the case" : "Reopen"}>
                       <ActionForm action={closeCaseAction} submit={c.status === "OPEN" ? "Close case" : "Reopen case"} quiet>
@@ -222,7 +222,7 @@ export default async function CarerProfilePage({ params, searchParams }: { param
               ))}
             </ul>
             <Details summary="Open a case">
-              <ActionForm key={carer.cases.length} action={openCaseAction} submit="Open case">
+              <ActionForm key={carer.cases.length} action={openCaseAction} quiet submit="Open case">
                 <input type="hidden" name="carerId" value={carer.id} />
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="Type">
@@ -244,7 +244,7 @@ export default async function CarerProfilePage({ params, searchParams }: { param
                 <Field label="Detail">
                   <textarea name="detail" rows={3} maxLength={2000} className={inputClass} />
                 </Field>
-                <p className="text-xs text-muted">About the carer&rsquo;s work only. No health details of the people they support; for absences, dates and type only.</p>
+                <p className="text-caption text-muted">About the carer&rsquo;s work only. No health details of the people they support; for absences, dates and type only.</p>
               </ActionForm>
             </Details>
           </Section>
@@ -254,23 +254,23 @@ export default async function CarerProfilePage({ params, searchParams }: { param
               <input type="hidden" name="carerId" value={carer.id} />
               <textarea name="body" rows={2} required maxLength={1000} placeholder={`A note about ${carer.firstName} for the other coordinators…`} className={inputClass} />
             </ActionForm>
-            {carer.comments.length === 0 ? <p className="text-[14px] text-muted">No comments yet.</p> : null}
+            {carer.comments.length === 0 ? <p className="text-body text-muted">No comments yet.</p> : null}
             <ul className="space-y-3">
               {carer.comments.map((c) => (
                 <li key={c.id} className="flex gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[13px] text-accent">{c.author.name.slice(0, 1)}</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-body text-accent">{c.author.name.slice(0, 1)}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px]">
+                    <p className="text-body">
                       <span className="text-ink">{c.author.id === user.id ? "You" : c.author.name}</span>
                       <span className="text-muted"> · {ago(c.createdAt)}</span>
                     </p>
-                    <p className="whitespace-pre-wrap text-[14px]">{c.body}</p>
+                    <p className="whitespace-pre-wrap text-body">{c.body}</p>
                   </div>
                   {c.author.id === user.id ? (
                     <form action={removeCommentAction}>
                       <input type="hidden" name="carerId" value={carer.id} />
                       <input type="hidden" name="commentId" value={c.id} />
-                      <button className="text-[12px] text-muted hover:text-bad">Remove</button>
+                      <button className="tap text-body text-muted hover:text-bad">Remove</button>
                     </form>
                   ) : null}
                 </li>
@@ -279,10 +279,10 @@ export default async function CarerProfilePage({ params, searchParams }: { param
           </Section>
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-6">
           <Card>
             <Label>Details</Label>
-            <dl className="space-y-2 text-[14px]">
+            <dl className="space-y-2 text-body">
               {[
                 ["Email", carer.email],
                 ["Phone", carer.phone],
@@ -306,7 +306,7 @@ export default async function CarerProfilePage({ params, searchParams }: { param
                 <option value="ACTIVE">Active</option>
                 <option value="INACTIVE">Inactive</option>
               </select>
-              <button className="rounded-lg border border-line px-3 text-[13px] hover:border-faint">Set</button>
+              <button className={smallButtonClass}>Set</button>
             </form>
             <form action={setCarerGender} className="mt-2 flex gap-2">
               <input type="hidden" name="carerId" value={carer.id} />
@@ -318,30 +318,30 @@ export default async function CarerProfilePage({ params, searchParams }: { param
                   </option>
                 ))}
               </select>
-              <button className="rounded-lg border border-line px-3 text-[13px] hover:border-faint">Set</button>
+              <button className={smallButtonClass}>Set</button>
             </form>
-            <p className="mt-1.5 text-[12px] text-faint">Only used to honour a person&apos;s preferred carer gender.</p>
+            <p className="mt-2 text-caption text-faint">Only used to honour a person&apos;s preferred carer gender.</p>
             <form action={setCarerLanguages} className="mt-3 flex gap-2">
               <input type="hidden" name="carerId" value={carer.id} />
               <input name="languages" maxLength={200} defaultValue={carer.languages.join(", ")} placeholder="Languages, e.g. Urdu, Punjabi" className={inputClass} aria-label="Languages besides English" />
-              <button className="rounded-lg border border-line px-3 text-[13px] hover:border-faint">Set</button>
+              <button className={smallButtonClass}>Set</button>
             </form>
-            <p className="mt-1.5 text-[12px] text-faint">Languages besides English, as they told you. Don&apos;t record ethnicity.</p>
+            <p className="mt-2 text-caption text-faint">Languages besides English, as they told you. Don&apos;t record ethnicity.</p>
           </Card>
 
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
               <Label>Training and checks</Label>
-              <Link href="/workforce/onboarding/checks" className="text-[13px] text-accent hover:underline">
+              <Link href="/workforce/onboarding/checks" className={cn(linkClass, "text-body")}>
                 All checks
               </Link>
             </div>
-            <ul className="divide-y divide-divider text-[14px]">
+            <ul className="divide-y divide-divider text-body">
               {checks.map((r) => (
                 <li key={`${r.kind}-${r.name}`} className="flex items-center justify-between gap-2 py-2">
                   <span>
                     {r.item}
-                    <span className="block text-[12px] text-muted">{r.expiresAt ? `${r.daysLeft! < 0 ? "Expired" : "Expires"} ${day(r.expiresAt)}` : r.state === "MISSING" ? "Not on file" : "No expiry"}</span>
+                    <span className="block text-caption text-muted">{r.expiresAt ? `${r.daysLeft! < 0 ? "Expired" : "Expires"} ${day(r.expiresAt)}` : r.state === "MISSING" ? "Not on file" : "No expiry"}</span>
                   </span>
                   <Badge tone={STATE_TONE[r.state]}>{STATE_LABEL[r.state]}</Badge>
                 </li>
@@ -349,7 +349,7 @@ export default async function CarerProfilePage({ params, searchParams }: { param
             </ul>
             <div className="mt-3">
               <Details summary="Record a check or training">
-                <ActionForm key={carer.checks.length} action={addCheck} submit="Record">
+                <ActionForm key={carer.checks.length} action={addCheck} quiet submit="Record">
                   <input type="hidden" name="carerId" value={carer.id} />
                   <Field label="Type">
                     <select name="kind" className={inputClass}>
@@ -374,16 +374,16 @@ export default async function CarerProfilePage({ params, searchParams }: { param
             <Card>
               <div className="mb-3 flex items-baseline justify-between">
                 <Label>Requests</Label>
-                <Link href="/shifts/requests" className="text-[13px] text-accent hover:underline">
+                <Link href="/shifts/requests" className={cn(linkClass, "text-body")}>
                   Answer
                 </Link>
               </div>
-              <ul className="space-y-2 text-[14px]">
+              <ul className="space-y-2 text-body">
                 {requests.map((r) => (
                   <li key={r.id} className="flex justify-between gap-2">
                     <span>
                       {r.kind === "TIME_OFF" ? "Time off" : r.kind === "SWAP" ? "Swap" : "Extra shifts"}
-                      {r.startAt && r.endAt ? <span className="block text-[12px] text-muted">{`${day(r.startAt)} – ${day(r.endAt)}`}</span> : null}
+                      {r.startAt && r.endAt ? <span className="block text-caption text-muted">{`${day(r.startAt)} – ${day(r.endAt)}`}</span> : null}
                     </span>
                     <Badge tone={r.status === "PENDING" ? "warn" : "ok"}>{r.status}</Badge>
                   </li>
@@ -394,12 +394,12 @@ export default async function CarerProfilePage({ params, searchParams }: { param
 
           <Card>
             <Label>Praise</Label>
-            {carer.praise.length === 0 ? <p className="text-[14px] text-muted">None yet.</p> : null}
-            <ul className="space-y-3 text-[14px]">
+            {carer.praise.length === 0 ? <p className="text-body text-muted">None yet.</p> : null}
+            <ul className="space-y-3 text-body">
               {carer.praise.map((p) => (
                 <li key={p.id}>
                   &ldquo;{p.message}&rdquo;
-                  <span className="block text-[12px] text-muted">
+                  <span className="block text-caption text-muted">
                     {p.fromName}
                     {p.package ? ` · ${p.package.name}` : ""} · {ago(p.createdAt)}
                   </span>

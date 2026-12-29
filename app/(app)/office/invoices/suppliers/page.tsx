@@ -1,16 +1,5 @@
 import { ActionForm } from "@/components/ActionForm";
-import {
-  Badge,
-  buttonClass,
-  Card,
-  Empty,
-  Field,
-  ghostButtonClass,
-  inputClass,
-  Page,
-  PageHeader,
-  Tabs,
-} from "@/components/ui";
+import { Badge, buttonClass, Card, Empty, Field, ghostButtonClass, inputClass, Page, PageHeader, smallButtonClass, splitClass, Tabs } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtRange } from "@/lib/format";
@@ -87,7 +76,7 @@ export default async function SupplierInvoicesPage() {
       />
       <Tabs tabs={INVOICE_TABS} active="/office/invoices/suppliers" />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className={splitClass}>
         <section aria-label="Invoices received" className="min-w-0 space-y-3">
           {checked.length === 0 ? (
             <Empty>
@@ -97,13 +86,13 @@ export default async function SupplierInvoicesPage() {
           {checked.map(({ inv, visits, check }) => {
             const s = SUPPLIER_LABEL[inv.status as SupplierInvoiceStatus];
             return (
-              <Card key={inv.id} className="p-5">
+              <Card key={inv.id} className="p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[15px] font-medium text-ink">
+                    <p className="text-callout font-medium text-ink">
                       {inv.supplyAgency.name} · {inv.reference}
                     </p>
-                    <p className="text-[13px] text-muted">
+                    <p className="text-body text-muted">
                       {monthOf(inv.periodStart)}
                     </p>
                   </div>
@@ -122,22 +111,22 @@ export default async function SupplierInvoicesPage() {
                     </Badge>
                   </div>
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-3 text-[14px] sm:grid-cols-4">
+                <dl className="mt-3 grid grid-cols-2 gap-3 text-body sm:grid-cols-4">
                   <div>
-                    <dt className="text-[12px] text-faint">They billed</dt>
+                    <dt className="text-caption text-faint">They billed</dt>
                     <dd className="text-ink">
                       {hours(inv.minutes)} · {money(inv.amountPence)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[12px] text-faint">You confirmed</dt>
+                    <dt className="text-caption text-faint">You confirmed</dt>
                     <dd className="text-ink">
                       {hours(check.confirmedMinutes)} over {visits.length} visit
                       {visits.length === 1 ? "" : "s"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[12px] text-faint">
+                    <dt className="text-caption text-faint">
                       At the agreed rate
                     </dt>
                     <dd className="text-ink">
@@ -147,7 +136,7 @@ export default async function SupplierInvoicesPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[12px] text-faint">Difference</dt>
+                    <dt className="text-caption text-faint">Difference</dt>
                     <dd className={check.matches ? "text-ok" : "text-warn"}>
                       {check.matches
                         ? "None"
@@ -165,19 +154,19 @@ export default async function SupplierInvoicesPage() {
                   </div>
                 </dl>
                 {inv.status === "QUERIED" && inv.note ? (
-                  <p className="mt-3 text-[13px] text-warn">
+                  <p className="mt-3 text-body text-warn">
                     Queried: {inv.note}
                   </p>
                 ) : null}
                 <details className="mt-3">
-                  <summary className="cursor-pointer list-none text-[13px] text-accent marker:hidden">
+                  <summary className="tap cursor-pointer list-none text-body text-accent marker:hidden">
                     The visits you confirmed
                   </summary>
-                  <ul className="mt-2 divide-y divide-line text-[13px]">
+                  <ul className="mt-2 divide-y divide-line text-body">
                     {visits.map((v) => (
                       <li
                         key={v.id}
-                        className="flex justify-between gap-3 py-1.5"
+                        className="flex justify-between gap-3 py-2"
                       >
                         <span>
                           {fmtRange(v.shift.startAt, v.shift.endAt)} ·{" "}
@@ -189,7 +178,7 @@ export default async function SupplierInvoicesPage() {
                       </li>
                     ))}
                     {visits.length === 0 ? (
-                      <li className="py-1.5 text-muted">
+                      <li className="py-2 text-muted">
                         None confirmed for this agency that month.
                       </li>
                     ) : null}
@@ -216,7 +205,7 @@ export default async function SupplierInvoicesPage() {
                                 name="note"
                                 maxLength={300}
                                 placeholder="What's wrong, for the agency"
-                                className={`${inputClass} w-72`}
+                                className={`${inputClass} !w-72`}
                               />
                               <button className={ghostButtonClass}>
                                 Send query
@@ -227,7 +216,7 @@ export default async function SupplierInvoicesPage() {
                           <form key={to} action={setSupplierStatus}>
                             <input type="hidden" name="id" value={inv.id} />
                             <input type="hidden" name="status" value={to} />
-                            <button className={buttonClass}>{verb[to]}</button>
+                            <button className={smallButtonClass}>{verb[to]}</button>
                           </form>
                         ),
                     )}
@@ -239,8 +228,8 @@ export default async function SupplierInvoicesPage() {
         </section>
 
         <aside>
-          <Card className="p-5">
-            <p className="mb-3 text-[15px] font-medium text-ink">
+          <Card>
+            <p className="mb-3 text-callout font-medium text-ink">
               Record an invoice
             </p>
             {agencies.length ? (
@@ -295,7 +284,7 @@ export default async function SupplierInvoicesPage() {
                 </div>
               </ActionForm>
             ) : (
-              <p className="text-[14px] text-muted">
+              <p className="text-body text-muted">
                 Add your agencies under Supply → Request first.
               </p>
             )}

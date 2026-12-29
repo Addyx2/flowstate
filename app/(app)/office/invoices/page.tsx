@@ -1,19 +1,7 @@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
-import {
-  Badge,
-  Card,
-  cn,
-  Field,
-  inputClass,
-  linkClass,
-  Page,
-  PageHeader,
-  Table,
-  Tabs,
-  Td,
-} from "@/components/ui";
+import { Badge, Card, chipClass, cn, Field, inputClass, linkClass, Page, PageHeader, splitClass, Table, Tabs, Td } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtDate } from "@/lib/format";
@@ -91,32 +79,32 @@ export default async function InvoicesPage({
       />
       <Tabs tabs={INVOICE_TABS} active="/office/invoices" />
 
-      <div className="mb-6 grid gap-4 md:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Card className="p-4">
-            <p className="text-[13px] text-muted">Outstanding</p>
-            <p className="mt-1 font-serif text-[28px] leading-none text-ink">
+      <div className={cn(splitClass, "mb-6")}>
+        <div className="grid grid-cols-2 gap-6">
+          <Card>
+            <p className="text-body text-muted">Outstanding</p>
+            <p className="mt-1 font-serif text-title2 leading-none text-ink">
               {money(outstanding._sum.totalPence ?? 0)}
             </p>
-            <p className="mt-1 text-[12px] text-faint">
+            <p className="mt-1 text-caption text-faint">
               {outstanding._count} issued, not yet paid
             </p>
           </Card>
-          <Card className="p-4">
-            <p className="text-[13px] text-muted">Overdue</p>
+          <Card>
+            <p className="text-body text-muted">Overdue</p>
             <p
               className={cn(
-                "mt-1 font-serif text-[28px] leading-none",
+                "mt-1 font-serif text-title2 leading-none",
                 overdue ? "text-bad" : "text-faint",
               )}
             >
               {overdue}
             </p>
-            <p className="mt-1 text-[12px] text-faint">past their due date</p>
+            <p className="mt-1 text-caption text-faint">past their due date</p>
           </Card>
         </div>
-        <Card className="p-5">
-          <p className="mb-2 text-[15px] font-medium text-ink">
+        <Card>
+          <p className="mb-2 text-callout font-medium text-ink">
             Draft invoices
           </p>
           <ActionForm action={generate} submit="Draft invoices">
@@ -143,7 +131,7 @@ export default async function InvoicesPage({
                 />
               </Field>
             </div>
-            <p className="text-[12px] text-faint">
+            <p className="text-caption text-faint">
               One per contract on that cycle, priced on its rate card, from
               completed visits not already invoiced. Weeks start on Monday.
               Packages without a payer are billed monthly at their own rate.
@@ -153,7 +141,7 @@ export default async function InvoicesPage({
         </Card>
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="mb-3 flex flex-wrap gap-2">
         {[
           { key: undefined, label: "Current" },
           { key: "open", label: "Draft and issued" },
@@ -162,12 +150,7 @@ export default async function InvoicesPage({
           <Link
             key={c.label}
             href={c.key ? `?show=${c.key}` : "?"}
-            className={cn(
-              "rounded-full px-3 py-1 text-[13px]",
-              show === c.key
-                ? "bg-ink text-white"
-                : "bg-subtle text-muted hover:text-ink",
-            )}
+            className={chipClass(show === c.key)}
           >
             {c.label}
           </Link>
@@ -208,7 +191,7 @@ export default async function InvoicesPage({
                   {late ? "Overdue" : s.label}
                 </Badge>
                 {i.status === "ISSUED" && i.dueAt ? (
-                  <span className="block text-[12px] text-faint">
+                  <span className="block text-caption text-faint">
                     due {fmtDate(i.dueAt)}
                   </span>
                 ) : null}

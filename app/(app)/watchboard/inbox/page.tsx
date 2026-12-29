@@ -24,9 +24,9 @@ export default async function InboxPage() {
       <ul className="space-y-3">
         {items.map((i) => (
           <li key={i.id}>
-            <Card className="flex flex-wrap items-start justify-between gap-4 p-5">
+            <Card className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-medium text-ink">
+                <p className="text-callout font-medium text-ink">
                   {i.urgent ? (
                     <span className="mr-2">
                       <Badge tone="bad">Urgent</Badge>
@@ -35,17 +35,17 @@ export default async function InboxPage() {
                   {i.title}
                 </p>
                 {i.body ? (
-                  <p className="mt-1 whitespace-pre-line text-[14px] text-muted">
+                  <p className="mt-1 whitespace-pre-line text-body text-muted">
                     {i.body}
                   </p>
                 ) : null}
-                <p className="mt-2 text-[12px] text-muted">
+                <p className="mt-2 text-caption text-muted">
                   {INBOX_SOURCE[i.source as InboxSource] ?? i.source} ·{" "}
                   {i.userId ? "for you" : "for anyone in the office"} ·{" "}
                   {ago(i.sentAt)}
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-[14px]">
+              <div className="flex items-center gap-4 text-body">
                 {i.href ? (
                   <Link className={linkClass} href={i.href}>
                     Open
@@ -54,7 +54,7 @@ export default async function InboxPage() {
                 <form action={done}>
                   <input type="hidden" name="id" value={i.id} />
                   <button
-                    className="text-muted hover:text-ink"
+                    className="tap text-muted hover:text-ink"
                     aria-label={`Done: ${i.title}`}
                   >
                     Done

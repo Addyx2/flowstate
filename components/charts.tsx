@@ -15,18 +15,18 @@ export function Stat({
   return (
     <div>
       <div className="flex items-baseline gap-2">
-        <span className="font-serif text-[44px] leading-none tracking-[-0.02em] text-ink">
+        <span className="font-serif text-title1 leading-none text-ink">
           {value}
         </span>
         {delta ? (
           <span
-            className={cn("text-[13px]", deltaGood ? "text-ok" : "text-bad")}
+            className={cn("text-body", deltaGood ? "text-ok" : "text-bad")}
           >
             {delta}
           </span>
         ) : null}
       </div>
-      <p className="mt-1.5 text-[14px] text-muted">{label}</p>
+      <p className="mt-2 text-body text-muted">{label}</p>
     </div>
   );
 }
@@ -86,7 +86,7 @@ export function Hairlines({
         })}
       </svg>
       {labels ? (
-        <div className="relative mt-2 h-4 text-[11px] text-faint">
+        <div className="relative mt-2 h-4 text-caption text-faint">
           {labels.map((l) => {
             // Keep the first and last labels inside the chart, on one line.
             const edge =
@@ -149,7 +149,7 @@ export function PairedBars({
     <div>
       <div className="flex gap-3">
         <div
-          className="flex h-[170px] flex-col-reverse justify-between pb-0 text-right text-[11px] text-faint"
+          className="flex h-[170px] flex-col-reverse justify-between pb-0 text-right text-caption text-faint"
           style={{ height }}
         >
           {ticks.map((t) => (
@@ -168,13 +168,13 @@ export function PairedBars({
                 className="flex h-full items-end"
                 title={`${g.label}: not generated from rotas yet`}
               >
-                <div className="h-[18%] w-8 rounded-t-[3px] border border-b-0 border-dashed border-faint/60" />
+                <div className="h-[18%] w-8 rounded-t border border-b-0 border-dashed border-faint/60" />
               </div>
             ) : (
               <div key={g.label} className="flex h-full items-end gap-1">
                 <div
                   className={cn(
-                    "w-3.5 rounded-t-[3px]",
+                    "w-3.5 rounded-t",
                     g.highlight ? "bg-accent" : "bg-bar",
                   )}
                   style={{ height: `${(g.a / max) * 100}%` }}
@@ -182,7 +182,7 @@ export function PairedBars({
                 />
                 <div
                   className={cn(
-                    "w-3.5 rounded-t-[3px]",
+                    "w-3.5 rounded-t",
                     bTone === "attention" ? "bg-bad/70" : "bg-bar-soft",
                   )}
                   style={{ height: `${(g.b / max) * 100}%` }}
@@ -193,7 +193,7 @@ export function PairedBars({
           )}
         </div>
       </div>
-      <div className="ml-8 mt-2 flex justify-around text-[11px] text-faint">
+      <div className="ml-8 mt-2 flex justify-around text-caption text-faint">
         {groups.map((g) => (
           <span
             key={g.label}
@@ -225,9 +225,9 @@ export function Legend({
     placeholder: "border border-dashed border-faint",
   };
   return (
-    <div className="flex flex-wrap gap-4 border-t border-divider pt-4 text-[12px] text-muted">
+    <div className="flex flex-wrap gap-4 border-t border-divider pt-4 text-caption text-muted">
       {items.map((i) => (
-        <span key={i.label} className="inline-flex items-center gap-1.5">
+        <span key={i.label} className="inline-flex items-center gap-2">
           <span className={cn("h-2 w-2 rounded-full", dot[i.tone])} />
           {i.label}
         </span>
@@ -246,16 +246,16 @@ export function HBars({
 }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <ul className="space-y-3.5">
+    <ul className="space-y-4">
       {rows.map((r) => (
         <li
           key={r.label}
-          className="grid grid-cols-[120px_1fr] items-center gap-3 text-[12px]"
+          className="grid grid-cols-[120px_1fr] items-center gap-3 text-caption"
         >
           <span className="truncate text-muted">{r.label}</span>
           <span className="flex items-center gap-2">
             <span
-              className="h-3 rounded-[3px] bg-bar"
+              className="h-3 rounded bg-bar"
               style={{ width: `${Math.max(2, (r.value / max) * 85)}%` }}
             />
             <span className="whitespace-nowrap text-faint">

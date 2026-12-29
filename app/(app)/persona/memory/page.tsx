@@ -23,7 +23,7 @@ export default async function MemoryPage() {
   return (
     <Page>
       <PageHeader eyebrow="PERSONA // MEMORY" title="Memory" intro="How your office does things, remembered for everyone. Persona uses this in every answer. Arrangements only: nothing about anyone's health or care." />
-      <ActionForm action={rememberAction} submit="Remember this" className="mb-6 rounded-2xl border border-line bg-card p-5">
+      <ActionForm action={rememberAction} submit="Remember this" className="mb-6 rounded-2xl border border-line bg-card p-4 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
           <Field label="What should Persona remember?">
             <input name="text" required maxLength={240} placeholder="Ring the family before 9 if a visit will be late" className={inputClass} />
@@ -43,13 +43,13 @@ export default async function MemoryPage() {
       {notes.length ? (
         <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
           {notes.map((n) => (
-            <li key={n.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
+            <li key={n.id} className="flex flex-wrap items-start justify-between gap-3 px-6 py-4">
               <div className="min-w-0 flex-1">
                 <p>
                   {n.package ? <span className="text-muted">{n.package.name}: </span> : null}
                   {n.text}
                 </p>
-                <p className="text-xs text-faint">
+                <p className="text-caption text-faint">
                   {n.byName}, {ago(n.createdAt)}
                 </p>
               </div>
@@ -63,30 +63,30 @@ export default async function MemoryPage() {
         <Empty>Nothing yet. Tell Persona how your office does things.</Empty>
       )}
 
-      <section aria-labelledby="learned" className="mt-10">
-        <h2 id="learned" className="font-serif text-[21px]">
+      <section aria-labelledby="learned" className="mt-12">
+        <h2 id="learned" className="font-serif text-title3">
           Learned from your decisions
         </h2>
-        <p className="mb-3 text-sm text-muted">When you choose someone else for the same reason again and again, Persona suggests weighing it more. An admin decides.</p>
+        <p className="mb-3 text-body text-muted">When you choose someone else for the same reason again and again, Persona suggests weighing it more. An admin decides.</p>
         <div className="space-y-3">
           {lessons.map((l) => (
-            <div key={l.what} className="rounded-2xl border border-line bg-card p-5">
+            <div key={l.what} className="rounded-2xl border border-line bg-card p-4 sm:p-6">
               <p>
                 Weigh {TUNABLE[l.what]} {l.to} when suggesting carers?
               </p>
-              <p className="mb-3 text-sm text-muted">{l.because}</p>
+              <p className="mb-3 text-body text-muted">{l.because}</p>
               {admin ? (
-                <ActionForm action={tuneAction} submit="Agree">
+                <ActionForm action={tuneAction} submit="Agree" quiet>
                   <input type="hidden" name="what" value={l.what} />
                   <input type="hidden" name="amount" value={l.to} />
                 </ActionForm>
               ) : (
-                <p className="text-sm text-muted">Ask an admin to agree this.</p>
+                <p className="text-body text-muted">Ask an admin to agree this.</p>
               )}
             </div>
           ))}
           {changed.map((k) => (
-            <div key={k} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-5">
+            <div key={k} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4 sm:p-6">
               <p>
                 Suggestions weigh {TUNABLE[k]} {tuning[k].amount}.
               </p>
@@ -98,7 +98,7 @@ export default async function MemoryPage() {
               ) : null}
             </div>
           ))}
-          {!lessons.length && !changed.length ? <p className="text-sm">Nothing yet. It needs at least {NEEDS_DECISIONS} bookings, with reasons given for some.</p> : null}
+          {!lessons.length && !changed.length ? <p className="text-body">Nothing yet. It needs at least {NEEDS_DECISIONS} bookings, with reasons given for some.</p> : null}
         </div>
       </section>
     </Page>

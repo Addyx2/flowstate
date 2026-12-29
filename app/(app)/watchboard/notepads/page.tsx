@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { NoteCard, NoteForm, notePane } from "@/components/notes";
-import { cn, Page, PageHeader, Tabs } from "@/components/ui";
+import { cn, linkClass, Page, PageHeader, Tabs } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { notesFor, type NoteFilter } from "@/lib/notes";
@@ -28,7 +28,7 @@ export default async function NotepadsPage({ searchParams }: { searchParams: Pro
       orderBy: { name: "asc" },
     }),
   ]);
-  const small = "text-[12px] text-note-muted hover:text-note-ink";
+  const small = "tap text-body text-note-muted hover:text-note-ink";
 
   return (
     <Page>
@@ -37,16 +37,16 @@ export default async function NotepadsPage({ searchParams }: { searchParams: Pro
         title="Notepads"
         intro="Notes for the office: share one with everyone, with chosen coordinators, or keep it to yourself."
         actions={
-          <Link href="/watchboard" className="text-[13px] text-accent hover:underline">
+          <Link href="/watchboard" className={cn(linkClass, "text-body")}>
             ← Watchboard
           </Link>
         }
       />
       <Tabs tabs={FILTERS.map((f) => ({ href: f.key === "all" ? "/watchboard/notepads" : `/watchboard/notepads?show=${f.key}`, label: f.label }))} active={filter === "all" ? "/watchboard/notepads" : `/watchboard/notepads?show=${filter}`} />
 
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         <div id="new" className={cn(notePane, "scroll-mt-24 border-dashed p-4")}>
-          <p className="mb-2 text-[13px] text-note-muted">New note</p>
+          <p className="mb-2 text-body text-note-muted">New note</p>
           <NoteForm key={sp.saved ?? "new"} action={createNoteAction} people={people} submit="Pin it up" />
         </div>
 
@@ -54,7 +54,7 @@ export default async function NotepadsPage({ searchParams }: { searchParams: Pro
           sp.edit === n.id && n.authorId === user.id ? (
             <div key={n.id} id={`note-${n.id}`} className={cn(notePane, "scroll-mt-24 p-4")}>
               <div className="mb-2 flex items-baseline justify-between">
-                <p className="text-[13px] text-note-muted">Edit note</p>
+                <p className="text-body text-note-muted">Edit note</p>
                 <Link href="/watchboard/notepads" scroll={false} className={small}>
                   Cancel
                 </Link>
@@ -88,7 +88,7 @@ export default async function NotepadsPage({ searchParams }: { searchParams: Pro
       </div>
 
       {notes.length === 0 ? (
-        <p className="mt-6 text-[14px] text-muted">{filter === "mine" ? "You haven't written a note yet." : filter === "shared" ? "No one has shared a note with you yet." : "No notes yet."}</p>
+        <p className="mt-6 text-body text-muted">{filter === "mine" ? "You haven't written a note yet." : filter === "shared" ? "No one has shared a note with you yet." : "No notes yet."}</p>
       ) : null}
     </Page>
   );

@@ -40,7 +40,7 @@ function Icon({ d }: { d: string }) {
 
 const itemClass = (active: boolean) =>
   cn(
-    "flex items-center gap-3 rounded-lg px-3 py-[7px] text-[14px] transition-colors",
+    "flex min-h-control-sm items-center gap-3 rounded-lg px-3 py-1 text-body transition-colors",
     active
       ? "bg-side-active text-side-ink"
       : "text-side-ink/80 hover:bg-side-hover hover:text-side-ink",
@@ -143,12 +143,12 @@ function SidebarBody({
       <div className="mb-6 flex items-center justify-between gap-2 px-3">
         <Link
           href="/watchboard"
-          className="font-serif text-[26px] leading-none tracking-[-0.01em]"
+          className="font-serif text-title2 leading-none"
         >
           Flowstate
         </Link>
         {closeButton ?? (
-          <span className="rounded-full border border-side-line px-2 py-0.5 text-[10px] text-side-muted">
+          <span className="rounded-full border border-side-line px-2 py-1 text-caption text-side-muted">
             Beta
           </span>
         )}
@@ -158,11 +158,11 @@ function SidebarBody({
         type="button"
         data-closes-menu
         onClick={openCommandPalette}
-        className="mx-1 mb-3 flex items-center gap-2 rounded-lg border border-side-line px-3 py-[7px] text-left text-[13px] text-side-muted transition-colors hover:bg-side-hover hover:text-side-ink"
+        className="mx-1 mb-3 flex items-center gap-2 min-h-control-sm rounded-lg border border-side-line px-3 py-1 text-left text-body text-side-muted transition-colors hover:bg-side-hover hover:text-side-ink"
       >
         <Icon d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" />
         <span className="flex-1">Search…</span>
-        <kbd className="hidden rounded border border-side-line px-1.5 text-[10px] lg:inline">
+        <kbd className="hidden rounded border border-side-line px-2 text-caption lg:inline">
           ⌘K
         </kbd>
       </button>
@@ -186,7 +186,7 @@ function SidebarBody({
             aria-selected={group === g.id}
             onClick={() => choose(g.id)}
             className={cn(
-              "rounded-lg px-1 py-1.5 text-[12px] transition-colors",
+              "rounded-lg px-1 py-2 text-caption transition-colors",
               group === g.id
                 ? "bg-side-active text-side-ink"
                 : "text-side-muted hover:text-side-ink",
@@ -207,13 +207,13 @@ function SidebarBody({
         {NAVIGATION.filter((s) => s.pinned === "bottom" && visible(s)).map(
           renderSection,
         )}
-        <div className="mt-6 flex items-center gap-3 border-t border-side-line px-3 pt-5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-side-active text-[13px]">
+        <div className="mt-6 flex items-center gap-3 border-t border-side-line px-3 pt-6">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-side-active text-body">
             {user.name.charAt(0)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px]">{user.name}</p>
-            <p className="truncate text-[12px] text-side-muted">
+            <p className="truncate text-body">{user.name}</p>
+            <p className="truncate text-caption text-side-muted">
               {user.agency}
             </p>
           </div>
@@ -222,7 +222,7 @@ function SidebarBody({
               <button
                 type="submit"
                 title="Open a demo organisation of your own, with made-up people"
-                className="text-[12px] text-side-muted hover:text-side-ink"
+                className="tap text-body text-side-muted hover:text-side-ink"
               >
                 Demo
               </button>
@@ -232,7 +232,7 @@ function SidebarBody({
             <button
               type="submit"
               title="Sign out"
-              className="text-[12px] text-side-muted hover:text-side-ink"
+              className="tap text-body text-side-muted hover:text-side-ink"
             >
               Sign out
             </button>
@@ -264,7 +264,7 @@ function CategorySection({
         onClick={() => onToggle(section.title, open)}
         aria-expanded={open}
         aria-controls={listId}
-        className="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-[5px] text-left text-[14px] font-medium text-side-ink transition-colors hover:bg-side-hover"
+        className="mb-1 flex w-full items-center min-h-control-sm gap-3 rounded-lg px-3 py-1 text-left text-body font-medium text-side-ink transition-colors hover:bg-side-hover"
       >
         <Icon d={section.icon} />
         <span className="flex-1">{section.title}</span>
@@ -286,7 +286,7 @@ function CategorySection({
         </svg>
       </button>
       {open ? (
-        <div id={listId} className="ml-[19px] border-l border-side-line pl-2">
+        <div id={listId} className="ml-4 border-l border-side-line pl-2">
           {section.items?.map((item) => (
             <Link
               key={item.href}
@@ -306,12 +306,12 @@ function CategorySection({
 // Each icon carries its name underneath, so it reads without hovering.
 const railButton = (active: boolean) =>
   cn(
-    "relative flex w-[76px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 transition-colors",
+    "relative flex w-[76px] flex-col items-center justify-center gap-1 rounded-lg py-2 transition-colors",
     active &&
-      "before:absolute before:-left-[6px] before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-r-full before:bg-side-ink",
+      "before:absolute before:-left-1.5 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-side-ink",
     active
       ? "bg-side-active text-side-ink"
-      : "text-side-ink/70 hover:bg-side-hover hover:text-side-ink",
+      : "text-side-ink/80 hover:bg-side-hover hover:text-side-ink",
   );
 
 /**
@@ -321,7 +321,7 @@ const railButton = (active: boolean) =>
  */
 function RailLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="max-w-full truncate text-[10.5px] leading-none tracking-[0.01em]">
+    <span className="max-w-full truncate text-caption">
       {children}
     </span>
   );
@@ -404,9 +404,9 @@ function RailBody({
           <div
             onMouseEnter={cancelClose}
             style={{ top: fly.top }}
-            className="fixed left-[94px] z-40 w-56 rounded-xl border border-side-line bg-side p-1.5 text-side-ink shadow-2xl"
+            className="fixed left-[94px] z-40 w-56 rounded-xl border border-side-line bg-side p-2 text-side-ink shadow-2xl"
           >
-            <p className="px-3 pb-1 pt-1.5 text-[11px] uppercase tracking-wider text-side-muted">
+            <p className="px-3 pb-1 pt-2 text-caption uppercase text-side-muted">
               {section.title}
             </p>
             {section.items?.map((item) => (
@@ -432,7 +432,7 @@ function RailBody({
         href="/watchboard"
         aria-label="Flowstate"
         title="Flowstate"
-        className="mb-5 flex h-9 w-9 items-center justify-center rounded-[10px] bg-side-ink font-serif text-[21px] leading-none text-side shadow-[inset_0_-2px_0_rgba(0,0,0,0.12)] transition-transform hover:scale-105"
+        className="mb-6 flex h-9 w-9 items-center justify-center rounded-lg bg-side-ink font-serif text-title3 leading-none text-side shadow-[inset_0_-2px_0_rgba(0,0,0,0.12)] transition-transform hover:scale-105"
       >
         F
       </Link>
@@ -485,7 +485,7 @@ function RailBody({
         )}
         <span
           title={`${user.name} · ${user.agency}`}
-          className="mt-3 flex h-8 w-8 items-center justify-center rounded-md bg-side-active text-[13px]"
+          className="mt-3 flex h-8 w-8 items-center justify-center rounded-lg bg-side-active text-body"
         >
           {user.name.charAt(0)}
         </span>
@@ -566,7 +566,7 @@ export function AppSidebar({
       {wide ? (
         <nav
           aria-label="Main"
-          className="sticky top-0 hidden h-screen print:!hidden w-[260px] shrink-0 flex-col overflow-y-auto bg-side px-4 py-7 text-side-ink lg:flex"
+          className="sticky top-0 hidden h-screen print:!hidden w-[260px] shrink-0 flex-col on-dark overflow-y-auto bg-side px-4 py-8 text-side-ink lg:flex"
         >
           <SidebarBody
             user={user}
@@ -574,7 +574,7 @@ export function AppSidebar({
             toggleSection={toggleSection}
             closeButton={
               <span className="flex items-center gap-1">
-                <span className="rounded-full border border-side-line px-2 py-0.5 text-[10px] text-side-muted">
+                <span className="rounded-full border border-side-line px-2 py-1 text-caption text-side-muted">
                   Beta
                 </span>
                 <button
@@ -593,18 +593,18 @@ export function AppSidebar({
       ) : (
         <nav
           aria-label="Main"
-          className="sticky top-0 hidden h-screen print:!hidden w-[88px] shrink-0 flex-col items-center overflow-y-auto bg-side py-6 text-side-ink lg:flex"
+          className="sticky top-0 hidden h-screen print:!hidden w-[88px] shrink-0 flex-col items-center on-dark overflow-y-auto bg-side py-6 text-side-ink lg:flex"
         >
           <RailBody user={user} onExpand={toggleWide} />
         </nav>
       )}
 
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-side print:hidden px-4 py-3 text-side-ink lg:hidden">
-        <Link href="/watchboard" className="min-w-0 leading-tight">
-          <span className="block font-serif text-[22px] leading-none">
+      <header className="sticky top-0 z-30 flex items-center justify-between on-dark gap-3 bg-side px-4 py-3 print:hidden text-side-ink lg:hidden">
+        <Link href="/watchboard" className="tap min-w-0">
+          <span className="block font-serif text-title3 leading-none">
             Flowstate
           </span>
-          <span className="block truncate text-[11px] text-side-muted">
+          <span className="block truncate text-caption text-side-muted">
             {user.agency}
           </span>
         </Link>
@@ -613,7 +613,7 @@ export function AppSidebar({
             type="button"
             onClick={openCommandPalette}
             aria-label="Search"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-side-line hover:bg-side-hover"
+            className="flex size-11 items-center justify-center rounded-lg border border-side-line hover:bg-side-hover"
           >
             <Icon d={SEARCH_ICON} />
           </button>
@@ -624,7 +624,7 @@ export function AppSidebar({
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="phone-menu"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-side-line hover:bg-side-hover"
+            className="flex size-11 items-center justify-center rounded-lg border border-side-line hover:bg-side-hover"
           >
             <Icon d={MENU_ICON} />
           </button>
@@ -644,7 +644,7 @@ export function AppSidebar({
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="absolute inset-y-0 left-0 flex w-[min(300px,85vw)] flex-col overflow-y-auto bg-side px-4 py-6 text-side-ink shadow-2xl"
+            className="absolute inset-y-0 left-0 flex w-[min(300px,85vw)] on-dark flex-col overflow-y-auto bg-side px-4 py-6 text-side-ink shadow-2xl"
             onClick={(e) => {
               // Following a link closes the drawer; switching lists keeps it open.
               if ((e.target as HTMLElement).closest("a, [data-closes-menu]"))
@@ -660,7 +660,7 @@ export function AppSidebar({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close menu"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-side-muted hover:bg-side-hover hover:text-side-ink"
+                  className="flex size-11 items-center justify-center rounded-lg text-side-muted hover:bg-side-hover hover:text-side-ink"
                 >
                   ✕
                 </button>

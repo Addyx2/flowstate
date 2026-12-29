@@ -27,14 +27,14 @@ export function Day({ cal, day, v, openId }: { cal: Calendar; day: string; v: Vi
     <div className="max-h-[calc(100vh-8rem)] overflow-auto rounded-2xl border border-line bg-card" tabIndex={0} role="region" aria-label="Day timeline">
       <div className="min-w-full" style={{ width: `calc(190px + ${width}px)` }}>
         <div className="sticky top-0 z-20 flex border-b border-line bg-card">
-          <div className={cn(HEAD, "z-30 text-[12px] text-muted")}>{v.by === "carer" ? "Carer" : "Package"}</div>
+          <div className={cn(HEAD, "z-30 text-caption text-muted")}>{v.by === "carer" ? "Carer" : "Package"}</div>
           <div className="relative h-9" style={{ width }}>
             {hours.map((h) => (
-              <span key={h} className="absolute top-2 pl-1.5 text-[12px] text-muted" style={{ left: x(h * 60) }}>
+              <span key={h} className="absolute top-2 pl-2 text-caption text-muted" style={{ left: x(h * 60) }}>
                 {String(h).padStart(2, "0")}:00
               </span>
             ))}
-            {showNow ? <span className="absolute bottom-0 z-10 -translate-x-1/2 rounded bg-bad px-1 text-[10px] text-white" style={{ left: x(now) }}>now</span> : null}
+            {showNow ? <span className="absolute bottom-0 z-10 -translate-x-1/2 rounded bg-bad px-1 text-caption text-white" style={{ left: x(now) }}>now</span> : null}
           </div>
         </div>
         {cal.rows.map((r) => {
@@ -50,7 +50,7 @@ export function Day({ cal, day, v, openId }: { cal: Calendar; day: string; v: Vi
                 className={cn("relative", r.off.has(day) && "calendar-off")}
                 style={{ width, minHeight: count * LANE + 8, backgroundImage: r.off.has(day) ? undefined : `repeating-linear-gradient(to right, var(--color-divider) 0 1px, transparent 1px ${HOUR}px)` }}
               >
-                {r.off.has(day) ? <span className="absolute left-2 top-2 text-[11px] text-muted">Time off</span> : null}
+                {r.off.has(day) ? <span className="absolute left-2 top-2 text-caption text-muted">Time off</span> : null}
                 {mine.map((s) => {
                   const g = segs.get(s.id)!;
                   return (

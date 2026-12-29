@@ -118,7 +118,7 @@ export function Board({ by, children }: { by: "carer" | "package"; children: Rea
     >
       {children}
       {hint ? (
-        <span className="pointer-events-none fixed z-50 rounded-md bg-ink px-2 py-1 text-[12px] text-white shadow-lg" style={{ left: hint.x + 14, top: hint.y + 16 }}>
+        <span className="pointer-events-none fixed z-50 rounded-lg bg-ink px-2 py-1 text-caption text-white shadow-lg" style={{ left: hint.x + 14, top: hint.y + 16 }}>
           {hint.text}
         </span>
       ) : null}
@@ -126,7 +126,7 @@ export function Board({ by, children }: { by: "carer" | "package"; children: Rea
         <div role="status" className="fixed inset-x-4 bottom-5 z-[46] mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4 shadow-2xl">
           {move ? (
             <>
-              <p className="min-w-0 flex-1 text-[14px]">
+              <p className="min-w-0 flex-1 text-body">
                 Move <span className="font-medium">{move.label}</span> to <span className="font-medium">{move.to}</span>?
               </p>
               <span className="flex gap-2">
@@ -140,7 +140,7 @@ export function Board({ by, children }: { by: "carer" | "package"; children: Rea
             </>
           ) : (
             <>
-              <p className={`min-w-0 flex-1 text-[14px] ${said!.bad ? "text-bad" : ""}`}>{said!.bad ? `Not moved. ${said!.text}` : said!.text}</p>
+              <p className={`min-w-0 flex-1 text-body ${said!.bad ? "text-bad" : ""}`}>{said!.bad ? `Not moved. ${said!.text}` : said!.text}</p>
               <button type="button" onClick={() => setSaid(null)} className={ghostButtonClass}>
                 OK
               </button>

@@ -1,19 +1,7 @@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
-import {
-  Badge,
-  Card,
-  cn,
-  Details,
-  Empty,
-  Field,
-  inputClass,
-  Label,
-  linkClass,
-  Page,
-  PageHeader,
-} from "@/components/ui";
+import { Badge, Card, cn, Details, Empty, Field, inputClass, Label, linkClass, noticeClass, Page, PageHeader } from "@/components/ui";
 import { schedulerConfigured, WATCH_TYPES } from "@/lib/associate";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -52,7 +40,7 @@ const at = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
 });
 
-const quiet = "text-[13px] text-muted hover:text-ink";
+const quiet = "tap text-body text-muted hover:text-ink";
 
 export default async function AssociatePage() {
   const user = await requireOffice();
@@ -98,7 +86,7 @@ export default async function AssociatePage() {
       />
 
       {!scheduled ? (
-        <p className="mb-6 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[14px] text-warn">
+        <p className={cn(noticeClass.warn, "mb-6")}>
           Automatic running isn&apos;t switched on yet, so routines and watches
           won&apos;t start by themselves. You can still press Run now.
         </p>
@@ -106,18 +94,18 @@ export default async function AssociatePage() {
 
       {fired.length ? (
         <section aria-labelledby="fired" className="mb-8">
-          <h2 id="fired" className="mb-3 font-serif text-[22px] text-ink">
+          <h2 id="fired" className="mb-3 font-serif text-title3 text-ink">
             Came true
           </h2>
           <div className="space-y-3">
             {fired.map((w) => (
               <Card
                 key={w.id}
-                className={cn("p-5", !w.seenAt && "border-accent/40")}
+                className={cn("p-6", !w.seenAt && "border-accent/40")}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[13px] text-muted">
+                    <p className="text-body text-muted">
                       {w.text} · {w.triggeredAt ? ago(w.triggeredAt) : ""}
                       {!w.seenAt ? (
                         <span className="ml-2">
@@ -125,7 +113,7 @@ export default async function AssociatePage() {
                         </span>
                       ) : null}
                     </p>
-                    <p className="mt-1 text-[15px] text-ink">{w.note}</p>
+                    <p className="mt-1 text-callout text-ink">{w.note}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-4">
                     {!w.seenAt ? (
@@ -136,7 +124,7 @@ export default async function AssociatePage() {
                     ) : null}
                     <form action={rewatch}>
                       <input type="hidden" name="id" value={w.id} />
-                      <button className="text-[13px] text-accent hover:underline">
+                      <button className={cn(linkClass, "text-body")}>
                         Watch again
                       </button>
                     </form>
@@ -154,10 +142,10 @@ export default async function AssociatePage() {
 
       <div className="grid gap-8 xl:grid-cols-2">
         <section aria-labelledby="routines" className="min-w-0">
-          <h2 id="routines" className="font-serif text-[22px] text-ink">
+          <h2 id="routines" className="font-serif text-title3 text-ink">
             Routines
           </h2>
-          <p className="mb-4 mt-1 text-[14px] text-muted">
+          <p className="mb-4 mt-1 text-body text-muted">
             Associate runs these on a schedule and keeps each result as a chat
             {process.env.RESEND_API_KEY ? ", by email too if you like" : ""}.
           </p>
@@ -172,12 +160,12 @@ export default async function AssociatePage() {
             {routines.map((r) => (
               <Card
                 key={r.id}
-                className={cn("p-5", !r.enabled && "opacity-70")}
+                className={cn("p-6", !r.enabled && "opacity-70")}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[15px] font-medium text-ink">{r.name}</p>
-                    <p className="text-[13px] text-muted">
+                    <p className="text-callout font-medium text-ink">{r.name}</p>
+                    <p className="text-body text-muted">
                       {describeSchedule(
                         r.cadence as Cadence,
                         r.weekday,
@@ -198,11 +186,11 @@ export default async function AssociatePage() {
                     <Badge>Not run yet</Badge>
                   )}
                 </div>
-                <p className="mt-3 whitespace-pre-wrap text-[14px] text-ink/85">
+                <p className="mt-3 whitespace-pre-wrap text-body text-ink/85">
                   {hideObjectIds(r.prompt)}
                 </p>
                 {r.lastStatus === "FAILED" && r.lastError ? (
-                  <p className="mt-2 text-[13px] text-bad">{r.lastError}</p>
+                  <p className="mt-2 text-body text-bad">{r.lastError}</p>
                 ) : null}
                 <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-line pt-3">
                   <ActionForm
@@ -216,7 +204,7 @@ export default async function AssociatePage() {
                   {r.lastChatId ? (
                     <Link
                       href={`/persona/c/${r.lastChatId}`}
-                      className={cn(linkClass, "text-[13px]")}
+                      className={cn(linkClass, "text-body")}
                     >
                       Last result
                     </Link>
@@ -234,7 +222,7 @@ export default async function AssociatePage() {
                   </form>
                   <form action={deleteRoutine}>
                     <input type="hidden" name="id" value={r.id} />
-                    <button className="text-[13px] text-muted hover:text-bad">
+                    <button className="tap text-body text-muted hover:text-bad">
                       Delete
                     </button>
                   </form>
@@ -266,7 +254,7 @@ export default async function AssociatePage() {
                   cadences={CADENCE_LABELS}
                   weekdays={[...WEEKDAY_NAMES]}
                 />
-                <label className="flex items-center gap-2 text-[14px] text-ink">
+                <label className="flex items-center gap-2 text-body text-ink">
                   <input type="checkbox" name="emailResult" defaultChecked />{" "}
                   Email me each result
                 </label>
@@ -276,15 +264,15 @@ export default async function AssociatePage() {
         </section>
 
         <section aria-labelledby="directives" className="min-w-0">
-          <h2 id="directives" className="font-serif text-[22px] text-ink">
+          <h2 id="directives" className="font-serif text-title3 text-ink">
             Watches and rules
           </h2>
-          <p className="mb-4 mt-1 text-[14px] text-muted">
+          <p className="mb-4 mt-1 text-body text-muted">
             Watches tell you when something happens. Rules shape how Associate
             works for you; they can only narrow what it does.
           </p>
 
-          <Card className="mb-4 p-5">
+          <Card className="mb-4">
             <Label>Watches</Label>
             {watching.length ? (
               <ul className="mb-3 divide-y divide-line">
@@ -293,7 +281,7 @@ export default async function AssociatePage() {
                     key={w.id}
                     className="flex items-start justify-between gap-3 py-2"
                   >
-                    <span className="text-[14px] text-ink">{w.text}</span>
+                    <span className="text-body text-ink">{w.text}</span>
                     <form action={deleteDirective}>
                       <input type="hidden" name="id" value={w.id} />
                       <button className={quiet}>Remove</button>
@@ -302,9 +290,9 @@ export default async function AssociatePage() {
                 ))}
               </ul>
             ) : (
-              <p className="mb-3 text-[14px] text-muted">No watches yet.</p>
+              <p className="mb-3 text-body text-muted">No watches yet.</p>
             )}
-            <p className="mb-3 text-[13px] text-muted">
+            <p className="mb-3 text-body text-muted">
               When one comes true you'll see it here and on the Watchboard
               {me.agency.notifyEmail ? ", by email" : ""}
               {me.agency.notifyText
@@ -320,7 +308,7 @@ export default async function AssociatePage() {
                   me.phone ? "Your mobile for alerts" : "Add your mobile"
                 }
               >
-                <ActionForm action={setMyPhone} submit="Save">
+                <ActionForm action={setMyPhone} quiet submit="Save">
                   <input
                     name="phone"
                     type="tel"
@@ -332,7 +320,7 @@ export default async function AssociatePage() {
               </Details>
             ) : null}
             <Details summary="New watch">
-              <ActionForm action={addWatch} submit="Start watching">
+              <ActionForm action={addWatch} quiet submit="Start watching">
                 <WatchFields
                   types={WATCH_TYPES}
                   carers={carers.map((c) => ({ id: c.id, name: fullName(c) }))}
@@ -341,7 +329,7 @@ export default async function AssociatePage() {
               </ActionForm>
             </Details>
           </Card>
-          <Card className="p-5">
+          <Card>
             <Label>Rules</Label>
             {rules.length ? (
               <ul className="mb-3 divide-y divide-line">
@@ -350,7 +338,7 @@ export default async function AssociatePage() {
                     key={r.id}
                     className="flex items-start justify-between gap-3 py-2"
                   >
-                    <span className="text-[14px] text-ink">{r.text}</span>
+                    <span className="text-body text-ink">{r.text}</span>
                     <form action={deleteDirective}>
                       <input type="hidden" name="id" value={r.id} />
                       <button className={quiet}>Remove</button>
@@ -359,9 +347,9 @@ export default async function AssociatePage() {
                 ))}
               </ul>
             ) : (
-              <p className="mb-3 text-[14px] text-muted">None yet.</p>
+              <p className="mb-3 text-body text-muted">None yet.</p>
             )}
-            <ActionForm action={addRule} submit="Add rule">
+            <ActionForm action={addRule} quiet submit="Add rule">
               <Field label="New rule">
                 <input
                   name="text"

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
-import { Badge, Card, Field, inputClass, linkClass, Page, PageHeader, Table, Td } from "@/components/ui";
+import { Badge, Card, cn, Field, inputClass, Label, linkClass, Page, PageHeader, splitClass, Table, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fullName } from "@/lib/format";
@@ -25,9 +25,9 @@ export default async function TeamsPage() {
         eyebrow="WORKFORCE // TEAMS"
         title="Teams"
         intro="Each Package — a care receiver or a care home — and the care team around it."
-        actions={user.role === "ADMIN" ? <a href="/account/import?kind=packages" className="text-[13px] text-accent hover:underline">Import Packages or visits</a> : undefined}
+        actions={user.role === "ADMIN" ? <a href="/account/import?kind=packages" className={cn(linkClass, "text-body")}>Import Packages or visits</a> : undefined}
       />
-      <div className="grid gap-4 md:grid-cols-[1fr_320px]">
+      <div className={splitClass}>
         <Table head={["Package", "Kind", "Team", "Open shifts"]} empty="No Packages yet. Create one to start a team.">
           {packages.map((p) => (
             <tr key={p.id}>
@@ -35,7 +35,7 @@ export default async function TeamsPage() {
                 <Link href={`/workforce/teams/${p.id}`} className={linkClass}>
                   {p.name}
                 </Link>
-                <span className="block text-xs text-muted">{p.postcode}</span>
+                <span className="block text-caption text-muted">{p.postcode}</span>
               </Td>
               <Td>
                 <Badge tone={packageType(p.kind).homeVisit ? "muted" : "info"}>{packageLabel(p.kind).toUpperCase()}</Badge>
@@ -49,7 +49,7 @@ export default async function TeamsPage() {
         </Table>
 
         <Card className="h-fit">
-          <p className="label-title text-[13px] text-accent mb-3">NEW PACKAGE</p>
+          <Label>New Package</Label>
           <ActionForm action={createPackage} submit="Create Package">
             <Field label="Kind">
               <select name="kind" className={inputClass}>
@@ -75,7 +75,7 @@ export default async function TeamsPage() {
             <Field label="Hourly rate (£)">
               <input name="hourlyRate" inputMode="decimal" className={inputClass} />
             </Field>
-            <p className="text-xs text-muted">Logistics only. Don&apos;t add needs, conditions or care plans — they stay in your care-records system.</p>
+            <p className="text-caption text-muted">Logistics only. Don&apos;t add needs, conditions or care plans — they stay in your care-records system.</p>
           </ActionForm>
         </Card>
       </div>

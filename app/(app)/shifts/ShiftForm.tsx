@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 
 import { ActionForm, type FormState } from "@/components/ActionForm";
 
+import { cn } from "@/components/ui";
+
 import { offerTexts } from "./Texts";
 
 /**
@@ -32,7 +34,7 @@ export function ShiftButton({ action, fields, label, className }: { action: Reac
       <button
         type="button"
         disabled={pending}
-        className={className}
+        className={cn("tap", className)}
         onClick={() =>
           start(async () => {
             const form = new FormData();
@@ -45,7 +47,7 @@ export function ShiftButton({ action, fields, label, className }: { action: Reac
       >
         {pending ? "Saving…" : label}
       </button>
-      {error ? <span className="block text-xs text-bad">{error}</span> : null}
+      {error ? <span className="block text-caption text-bad">{error}</span> : null}
     </span>
   );
 }

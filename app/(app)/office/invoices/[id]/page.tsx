@@ -86,7 +86,7 @@ export default async function InvoicePage({
           {inv.status === "DRAFT" ? (
             <form action={deleteDraft}>
               <input type="hidden" name="id" value={inv.id} />
-              <button className="px-2 text-[13px] text-muted hover:text-bad">
+              <button className="px-2 text-body text-muted hover:text-bad">
                 Delete draft
               </button>
             </form>
@@ -94,15 +94,15 @@ export default async function InvoicePage({
         </div>
       </div>
 
-      <Card className="p-8 print:border-0 print:p-0">
+      <Card className="print:border-0 print:p-0">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
-            <p className="font-serif text-[30px] leading-tight text-ink">
+            <p className="font-serif text-title1 text-ink">
               {user.agency.name}
             </p>
-            <p className="text-[14px] text-muted">Invoice</p>
+            <p className="text-body text-muted">Invoice</p>
           </div>
-          <div className="text-right text-[14px]">
+          <div className="text-right text-body">
             <p className="font-medium text-ink">{inv.number}</p>
             <p className="text-muted">
               <span className="print:hidden">
@@ -125,24 +125,24 @@ export default async function InvoicePage({
 
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
           <div>
-            <p className="text-[12px] text-faint">To</p>
-            <p className="text-[15px] text-ink">{inv.billTo}</p>
+            <p className="text-caption text-faint">To</p>
+            <p className="text-callout text-ink">{inv.billTo}</p>
             {inv.payer?.address ? (
-              <p className="whitespace-pre-line text-[13px] text-muted">
+              <p className="whitespace-pre-line text-body text-muted">
                 {inv.payer.address}
               </p>
             ) : null}
             {inv.reference ? (
-              <p className="text-[13px] text-muted">
+              <p className="text-body text-muted">
                 Reference: {inv.reference}
               </p>
             ) : null}
             {inv.status === "DRAFT" ? (
               <details className="mt-1 print:hidden">
-                <summary className="cursor-pointer list-none text-[12px] text-accent marker:hidden">
+                <summary className="tap cursor-pointer list-none text-body text-accent marker:hidden">
                   Change
                 </summary>
-                <ActionForm action={setBillTo} submit="Save" className="mt-2">
+                <ActionForm action={setBillTo} quiet submit="Save" className="mt-2">
                   <input type="hidden" name="id" value={inv.id} />
                   <Field label="Invoice to">
                     <input
@@ -157,23 +157,23 @@ export default async function InvoicePage({
             ) : null}
           </div>
           <div>
-            <p className="text-[12px] text-faint">For care visits to</p>
-            <p className="text-[15px] text-ink">
+            <p className="text-caption text-faint">For care visits to</p>
+            <p className="text-callout text-ink">
               {inv.package.name}
               {inv.contract ? (
                 <span className="text-muted"> · {inv.contract.service}</span>
               ) : null}
             </p>
-            <p className="text-[13px] text-muted">
+            <p className="text-body text-muted">
               {fmtDate(inv.periodStart)} –{" "}
               {fmtDate(new Date(inv.periodEnd.getTime() - 1))}
             </p>
           </div>
         </div>
 
-        <table className="mt-8 w-full text-left text-[14px]">
+        <table className="mt-8 w-full text-left text-body">
           <thead>
-            <tr className="border-b border-line text-[12px] text-faint">
+            <tr className="border-b border-line text-caption text-faint">
               <th className="py-2 font-normal">Date</th>
               <th className="py-2 font-normal">Visit</th>
               <th className="py-2 font-normal print:hidden">
@@ -191,7 +191,7 @@ export default async function InvoicePage({
                 <td className="whitespace-nowrap py-2">
                   {fmtTime(l.startAt)}–{fmtTime(l.endAt)}
                 </td>
-                <td className="whitespace-nowrap py-2 text-[13px] text-muted print:hidden">
+                <td className="whitespace-nowrap py-2 text-body text-muted print:hidden">
                   {l.shift.checkInAt && l.shift.checkOutAt
                     ? `${fmtTime(l.shift.checkInAt)}–${fmtTime(l.shift.checkOutAt)}`
                     : "—"}
@@ -202,12 +202,12 @@ export default async function InvoicePage({
                 <td className="py-2 text-right">
                   {money(l.ratePence)}
                   {l.tier && l.tier !== "Weekday" ? (
-                    <span className="block text-[11px] text-faint">
+                    <span className="block text-caption text-faint">
                       {l.tier}
                     </span>
                   ) : null}
                   {l.feePence ? (
-                    <span className="block text-[11px] text-faint">
+                    <span className="block text-caption text-faint">
                       + {money(l.feePence)} visit fee
                     </span>
                   ) : null}
@@ -218,7 +218,7 @@ export default async function InvoicePage({
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={2} className="pt-4 text-[13px] text-muted">
+              <td colSpan={2} className="pt-4 text-body text-muted">
                 {inv.lines.length} visit{inv.lines.length === 1 ? "" : "s"},
                 billed at their planned times less breaks
                 {inv.contract
@@ -231,7 +231,7 @@ export default async function InvoicePage({
                 {hours(inv.minutes)}
               </td>
               <td />
-              <td className="pt-4 text-right font-serif text-[22px] text-ink">
+              <td className="pt-4 text-right font-serif text-title3 text-ink">
                 {money(inv.totalPence)}
               </td>
             </tr>

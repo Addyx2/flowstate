@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Card, cn, Details, Page, PageHeader, Tabs } from "@/components/ui";
+import { Card, cn, Details, Page, PageHeader, splitClass, Tabs } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import {
   comingUp,
@@ -61,7 +61,7 @@ function Entry({ e }: { e: HistoryEntry }) {
     <li className="relative flex gap-4 pb-6 last:pb-0">
       <span
         className={cn(
-          "relative z-10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-4 ring-card",
+          "relative z-10 mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-4 ring-card",
           e.ok ? TONE[e.kind] : "bg-bad-soft text-bad",
         )}
         aria-hidden="true"
@@ -80,35 +80,35 @@ function Entry({ e }: { e: HistoryEntry }) {
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <p className="text-[15px] font-medium text-ink">{e.title}</p>
+          <p className="text-callout font-medium text-ink">{e.title}</p>
           {e.object ? (
             e.object.href ? (
               <Link
                 href={e.object.href}
-                className="rounded-md bg-accent-soft px-1.5 py-px text-[12px] text-accent hover:underline"
+                className="rounded-lg bg-accent-soft px-2 py-1 text-caption text-accent hover:underline"
               >
                 {e.object.label}
               </Link>
             ) : (
-              <span className="rounded-md bg-subtle px-1.5 py-px text-[12px] text-muted">
+              <span className="rounded-lg bg-subtle px-2 py-1 text-caption text-muted">
                 {e.object.label}
               </span>
             )
           ) : null}
         </div>
-        <p className="text-[13px] text-muted">
+        <p className="text-body text-muted">
           {time.format(e.at)} ·{" "}
           {e.ok ? ROUND_KINDS[e.kind] : `${ROUND_KINDS[e.kind]}: didn't finish`}
         </p>
         {e.detail && e.detail !== e.title ? (
-          <p className="mt-1 line-clamp-3 whitespace-pre-line text-[14px] text-ink/85">
+          <p className="mt-1 line-clamp-3 whitespace-pre-line text-body text-ink/85">
             {e.detail}
           </p>
         ) : null}
         {e.chatHref ? (
           <Link
             href={e.chatHref}
-            className="mt-1 inline-block text-[13px] text-accent hover:underline"
+            className="tap mt-1 inline-block text-body text-accent hover:underline"
           >
             Open the conversation →
           </Link>
@@ -175,7 +175,7 @@ export default async function RoundsPage({
         intro={`What Associate has done for you.${week.length ? ` This week: ${thisWeek}.` : ""}`}
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className={splitClass}>
         <div className="min-w-0">
           <Tabs
             active={
@@ -190,10 +190,10 @@ export default async function RoundsPage({
           />
           <Card>
             {days.length ? (
-              <div className="space-y-7">
+              <div className="space-y-8">
                 {days.map((d) => (
                   <section key={d.label}>
-                    <h2 className="mb-3 text-[13px] font-medium text-muted">
+                    <h2 className="mb-3 text-body font-medium text-muted">
                       {d.label}
                     </h2>
                     <ol className="relative before:absolute before:bottom-2 before:left-[13px] before:top-2 before:w-px before:bg-line">
@@ -205,7 +205,7 @@ export default async function RoundsPage({
                 ))}
               </div>
             ) : (
-              <p className="text-[14px] text-muted">
+              <p className="text-body text-muted">
                 Nothing here yet. When Associate makes a change you confirm,
                 runs a routine, or a close watch comes true, it&rsquo;s recorded
                 here.
@@ -215,30 +215,30 @@ export default async function RoundsPage({
         </div>
 
         <aside className="min-w-0 space-y-6">
-          <Card className="p-5">
-            <h2 className="mb-1 text-[15px] font-medium text-ink">
+          <Card>
+            <h2 className="mb-1 text-callout font-medium text-ink">
               Your tasks
             </h2>
             {tasks.length ? (
               <ul className="divide-y divide-line">
                 {tasks.map((u) => (
-                  <li key={u.id} className="flex items-start gap-3 py-2.5">
+                  <li key={u.id} className="flex items-start gap-3 py-3">
                     <form action={toggleTask} className="flex">
                       <input type="hidden" name="id" value={u.id} />
                       <input type="hidden" name="done" value="yes" />
                       <button
                         aria-label={`Mark done: ${u.title}`}
                         title="Mark done"
-                        className="group -m-2 flex h-9 w-9 items-center justify-center"
+                        className="tap group flex items-center justify-center"
                       >
-                        <span className="flex h-[18px] w-[18px] items-center justify-center rounded border border-faint text-[11px] text-transparent group-hover:border-ink group-hover:text-ink">
+                        <span className="flex size-5 items-center justify-center rounded border border-edge text-caption text-transparent group-hover:border-ink group-hover:text-ink">
                           ✓
                         </span>
                       </button>
                     </form>
                     <div className="min-w-0">
-                      <p className="text-[14px] text-ink">{u.title}</p>
-                      <p className="text-[13px] text-muted">
+                      <p className="text-body text-ink">{u.title}</p>
+                      <p className="text-body text-muted">
                         <span
                           className={cn(
                             u.state === "overdue" && "font-medium text-bad",
@@ -253,7 +253,7 @@ export default async function RoundsPage({
                 ))}
               </ul>
             ) : (
-              <p className="py-1 text-[14px] text-muted">No tasks to do.</p>
+              <p className="py-1 text-body text-muted">No tasks to do.</p>
             )}
             <div className="mt-2">
               <Details summary="Add a task">
@@ -261,16 +261,16 @@ export default async function RoundsPage({
               </Details>
             </div>
           </Card>
-          <Card className="p-5">
-            <h2 className="mb-1 text-[15px] font-medium text-ink">
+          <Card>
+            <h2 className="mb-1 text-callout font-medium text-ink">
               Running for you
             </h2>
             {scheduled.length ? (
               <ul className="divide-y divide-line">
                 {scheduled.map((u) => (
-                  <li key={`${u.type}-${u.id}`} className="py-2.5">
-                    <p className="text-[14px] text-ink">{u.title}</p>
-                    <p className="text-[13px] text-muted">
+                  <li key={`${u.type}-${u.id}`} className="py-3">
+                    <p className="text-body text-ink">{u.title}</p>
+                    <p className="text-body text-muted">
                       {u.type === "routine" && u.when && u.state !== "paused"
                         ? `Next run ${when.format(u.when)}`
                         : u.detail}
@@ -280,13 +280,13 @@ export default async function RoundsPage({
                 ))}
               </ul>
             ) : (
-              <p className="py-1 text-[14px] text-muted">
+              <p className="py-1 text-body text-muted">
                 No routines or watches yet.
               </p>
             )}
             <Link
               href="/persona/associate"
-              className="mt-2 inline-block text-[14px] text-accent hover:underline"
+              className="tap mt-2 inline-block text-body text-accent hover:underline"
             >
               Routines and watches →
             </Link>

@@ -5,7 +5,7 @@ import { createPraiseLink } from "@/app/(app)/account/links/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { LinkMaker } from "@/components/LinkMaker";
 import { RapportMark } from "@/components/Levels";
-import { Badge, Card, Details, Field, inputClass, Label, linkClass, Page, PageHeader } from "@/components/ui";
+import { Badge, Card, cn, Details, Field, ghostButtonClass, inputClass, Label, linkClass, Page, PageHeader, splitClass } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
@@ -49,11 +49,11 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
         }
       />
 
-      <div className="grid gap-4 md:grid-cols-[1fr_320px]">
+      <div className={splitClass}>
         <div className="space-y-4">
           <Card>
             <Label>TEAM AND RAPPORT</Label>
-            {pkg.team.length === 0 ? <p className="text-sm text-muted">No one on the team yet.</p> : null}
+            {pkg.team.length === 0 ? <p className="text-body text-muted">No one on the team yet.</p> : null}
             <ul className="divide-y divide-divider">
               {pkg.team.map((m) => {
                 const pair = pairFor.get(m.carerId);
@@ -65,20 +65,20 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
                         {m.primary ? <Badge tone="info">PRIMARY</Badge> : null}
                         <RapportMark level={pairLevel(pair)} />
                       </div>
-                      <div className="flex gap-3 text-[13px]">
+                      <div className="flex gap-3 text-body">
                         {!m.primary ? (
                           <form action={setPrimary}>
                             <input type="hidden" name="memberId" value={m.id} />
-                            <button className="text-muted hover:text-ink">Make primary</button>
+                            <button className="tap text-muted hover:text-ink">Make primary</button>
                           </form>
                         ) : null}
                         <form action={removeTeamMember}>
                           <input type="hidden" name="memberId" value={m.id} />
-                          <button className="text-muted hover:text-bad">Remove</button>
+                          <button className="tap text-muted hover:text-bad">Remove</button>
                         </form>
                       </div>
                     </div>
-                    {pair?.rapport.reasons.length ? <p className="mt-1 text-xs text-muted">{pair.rapport.reasons.slice(0, 4).join(" · ")}</p> : null}
+                    {pair?.rapport.reasons.length ? <p className="mt-1 text-caption text-muted">{pair.rapport.reasons.slice(0, 4).join(" · ")}</p> : null}
                   </li>
                 );
               })}
@@ -93,21 +93,21 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
                     </option>
                   ))}
                 </select>
-                <button className="shrink-0 border border-line px-3 text-sm hover:border-faint">Add to team</button>
+                <button className={cn(ghostButtonClass, "shrink-0")}>Add to team</button>
               </form>
             ) : null}
             {outsideTeam.length ? (
-              <p className="mt-3 text-xs text-muted">
+              <p className="mt-3 text-caption text-muted">
                 Also visited recently: {outsideTeam.slice(0, 4).map((p) => `${p.carerName} (${pairLevel(p).toLowerCase()})`).join(", ")}
               </p>
             ) : null}
-            <p className="mt-3 label-title text-[13px] text-faint">RAPPORT — A PROMPT FOR YOU, NEVER A VERDICT</p>
+            <p className="mt-3 text-body text-faint">Rapport: a prompt for you, never a verdict</p>
           </Card>
 
           <Card>
             <Label>UPCOMING SHIFTS</Label>
-            {pkg.shifts.length === 0 ? <p className="text-sm text-muted">None in the rota yet.</p> : null}
-            <ul className="space-y-1 text-sm">
+            {pkg.shifts.length === 0 ? <p className="text-body text-muted">None in the rota yet.</p> : null}
+            <ul className="space-y-1 text-body">
               {pkg.shifts.map((s) => (
                 <li key={s.id} className="flex justify-between gap-2">
                   <span>{fmtRange(s.startAt, s.endAt)}</span>
@@ -119,10 +119,10 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
 
           <Card>
             <Label>RECENT PRAISE</Label>
-            {pkg.praise.length === 0 ? <p className="text-sm text-muted">No praise yet. Send a key person a praise link.</p> : null}
+            {pkg.praise.length === 0 ? <p className="text-body text-muted">No praise yet. Send a key person a praise link.</p> : null}
             <ul className="space-y-3">
               {pkg.praise.map((p) => (
-                <li key={p.id} className="text-sm">
+                <li key={p.id} className="text-body">
                   <span className="text-ink">For {fullName(p.carer)}</span>
                   <span className="text-muted"> · from {p.fromName} · {ago(p.createdAt)}</span>
                   <p className="text-muted">&ldquo;{p.message}&rdquo;</p>
@@ -170,17 +170,17 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
         <div className="space-y-4">
           <Card>
             <Label>LOGISTICS</Label>
-            <dl className="space-y-2 text-sm">
+            <dl className="space-y-2 text-body">
               <div>
-                <dt className="text-xs text-muted">Postcode</dt>
+                <dt className="text-caption text-muted">Postcode</dt>
                 <dd>{pkg.postcode ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Access (sensitive — never in links or notifications)</dt>
+                <dt className="text-caption text-muted">Access (sensitive — never in links or notifications)</dt>
                 <dd>{pkg.accessInstructions ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Hourly rate</dt>
+                <dt className="text-caption text-muted">Hourly rate</dt>
                 <dd>{pkg.hourlyRate ? `£${pkg.hourlyRate.toFixed(2)}` : "—"}</dd>
               </div>
             </dl>
@@ -190,7 +190,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
             <Label>KEY PERSONS</Label>
             <ul className="space-y-4">
               {pkg.keyPersons.map((k) => (
-                <li key={k.id} className="text-sm">
+                <li key={k.id} className="text-body">
                   <span>{k.name}</span>
                   {k.relationship ? <span className="text-muted"> · {k.relationship}</span> : null}
                   <LinkMaker action={createPraiseLink} submit="Make praise link" className="mt-2">
@@ -201,7 +201,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
             </ul>
             <div className="mt-4">
               <Details summary="Add a key person">
-                <ActionForm action={addKeyPerson} submit="Add">
+                <ActionForm action={addKeyPerson} quiet submit="Add">
                   <input type="hidden" name="packageId" value={pkg.id} />
                   <Field label="Name">
                     <input name="name" required className={inputClass} />

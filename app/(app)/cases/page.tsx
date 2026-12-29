@@ -96,13 +96,13 @@ export default async function CasesPage({
           >
             <p
               className={cn(
-                "font-serif text-[26px] leading-none",
+                "font-serif text-title2 leading-none",
                 s === "REPORTED" && count(s) ? "text-bad" : "text-ink",
               )}
             >
               {count(s)}
             </p>
-            <p className="mt-1 text-[12px] text-muted">
+            <p className="mt-1 text-caption text-muted">
               {STAGE[s].label.toLowerCase()}
             </p>
           </div>
@@ -145,12 +145,12 @@ export default async function CasesPage({
               <Td>
                 <Link
                   href={`/cases/${c.id}`}
-                  className="text-ink hover:underline"
+                  className="tap text-ink hover:underline"
                 >
                   <span className="text-faint">{caseRef(c.number)}</span>{" "}
                   {c.title}
                 </Link>
-                <p className="text-[12px] text-muted">
+                <p className="text-caption text-muted">
                   {CATEGORY[c.category].label}
                 </p>
               </Td>
@@ -160,21 +160,21 @@ export default async function CasesPage({
                 </Badge>
               </Td>
               <Td>{STAGE[c.stage].label}</Td>
-              <Td className="text-[13px] text-muted">
+              <Td className="text-body text-muted">
                 {[c.package?.name, c.carer ? fullName(c.carer) : null]
                   .filter(Boolean)
                   .join(" · ") || "—"}
               </Td>
-              <Td className="text-[13px]">{c.owner?.name ?? "—"}</Td>
+              <Td className="text-body">{c.owner?.name ?? "—"}</Td>
               <Td
                 className={cn(
-                  "text-[13px]",
+                  "text-body",
                   done === c.steps.length ? "text-ok" : "text-muted",
                 )}
               >
                 {done}/{c.steps.length}
               </Td>
-              <Td className="text-[13px] text-muted">
+              <Td className="text-body text-muted">
                 {ago(c.resolvedAt ?? c.createdAt)}
               </Td>
             </tr>

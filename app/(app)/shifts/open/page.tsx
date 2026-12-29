@@ -37,11 +37,11 @@ export default async function OpenPage() {
             <Card key={s.id}>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <Link href={`/shifts/${s.id}`} className="font-serif text-[21px] hover:text-accent">
+                  <Link href={`/shifts/${s.id}`} className="font-serif text-title3 hover:text-accent">
                     {s.package.name}
                   </Link>
-                  <span className="ml-3 text-sm text-muted">{fmtRange(s.startAt, s.endAt)}</span>
-                  {s.jobRole ? <span className="ml-3 text-xs text-muted">{s.jobRole.name}</span> : null}
+                  <span className="ml-3 text-body text-muted">{fmtRange(s.startAt, s.endAt)}</span>
+                  {s.jobRole ? <span className="ml-3 text-caption text-muted">{s.jobRole.name}</span> : null}
                 </div>
                 {s.requests.length ? <Badge tone="info">{s.requests.length} ASKED FOR IT</Badge> : null}
               </div>
@@ -53,20 +53,20 @@ export default async function OpenPage() {
                         {x.name}
                         <RapportMark level={x.rapport} />
                       </span>
-                      <span className="block text-xs text-muted">{x.reasons.join(" · ") || "available"}</span>
+                      <span className="block text-caption text-muted">{x.reasons.join(" · ") || "available"}</span>
                     </div>
-                    <ShiftForm action={bookAction} submit="Book">
+                    <ShiftForm action={bookAction} submit="Book" quiet>
                       <input type="hidden" name="shiftId" value={s.id} />
                       <input type="hidden" name="carerId" value={x.carerId} />
                     </ShiftForm>
                   </li>
                 ))}
-                {ready.length === 0 ? <li className="text-sm text-warn">No one is clear to work this. Ask an agency below.</li> : null}
+                {ready.length === 0 ? <li className="text-body text-warn">No one is clear to work this. Ask an agency below.</li> : null}
               </ul>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {list.filter((x) => x.blockers.length).length ? (
                   <Details summary="Who can't, and why">
-                    <ul className="space-y-1 text-xs text-muted">
+                    <ul className="space-y-1 text-caption text-muted">
                       {list
                         .filter((x) => x.blockers.length)
                         .map((x) => (
@@ -82,7 +82,7 @@ export default async function OpenPage() {
                     <input type="hidden" name="shiftId" value={s.id} />
                     <input name="to" placeholder="Agency name (optional)" className={inputClass} />
                   </LinkMaker>
-                  <p className="mt-2 text-xs text-muted">The link shows the time, area and role only — never the name, address or access details.</p>
+                  <p className="mt-2 text-caption text-muted">The link shows the time, area and role only — never the name, address or access details.</p>
                 </Details>
               </div>
             </Card>

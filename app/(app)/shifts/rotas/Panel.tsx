@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
 import { RapportMark, ReadinessMark } from "@/components/Levels";
-import { Badge, Details, Field, inputClass, linkClass } from "@/components/ui";
+import { Badge, Details, Field, inputClass, linkClass, noticeClass } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { fmtRange, fmtTime, fullName } from "@/lib/format";
 import { bookedShiftScores } from "@/lib/qualifiers";
@@ -22,7 +22,7 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
     where: { id, agencyId },
     include: { package: true, carer: true, jobRole: true, supplyRequests: { where: { status: { in: ["BOOKED", "DONE"] } }, include: { supplyAgency: true } } },
   });
-  if (!s) return <Drawer title="Shift not found" close={href(v)}><p className="text-sm text-muted">It may have been removed.</p></Drawer>;
+  if (!s) return <Drawer title="Shift not found" close={href(v)}><p className="text-body text-muted">It may have been removed.</p></Drawer>;
   const over = s.endAt < new Date();
   const canBook = !over && (s.status === "OPEN" || (s.status === "BOOKED" && !s.checkInAt));
   const [people, [score], clash] = await Promise.all([
@@ -40,12 +40,12 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
   const list = (
     <ul className="divide-y divide-divider">
       {ready.slice(0, 8).map((p) => (
-        <li key={p.carerId} className="flex items-center justify-between gap-3 py-2.5">
-          <span className="flex min-w-0 items-start gap-2.5">
+        <li key={p.carerId} className="flex items-center justify-between gap-3 py-3">
+          <span className="flex min-w-0 items-start gap-3">
             <Avatar name={p.name} />
-            <span className="min-w-0 text-[14px]">
+            <span className="min-w-0 text-body">
               {p.name} <RapportMark level={p.rapport} />
-              <span className="block text-[12px] text-muted">{p.reasons.join(" · ") || "available"}</span>
+              <span className="block text-caption text-muted">{p.reasons.join(" · ") || "available"}</span>
             </span>
           </span>
           <ShiftForm action={bookAction} submit="Book" quiet className="shrink-0">
@@ -60,7 +60,7 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
     <Drawer title={s.package.name} sub={[fmtRange(s.startAt, s.endAt), s.jobRole?.name].filter(Boolean).join(" · ")} close={href(v)}>
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2.5 text-[15px]">
+          <span className="flex items-center gap-3 text-callout">
             {s.carer ? <Avatar name={fullName(s.carer)} /> : null}
             {s.carer ? (
               <Link href={`/workforce/directory/${s.carer.id}`} className={linkClass}>
@@ -78,12 +78,12 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
           <div className="flex flex-wrap items-center gap-2">
             <ReadinessMark level={score.level} />
             <RapportMark level={score.rapport} />
-            {score.reasons.length ? <span className="text-[12.5px] text-muted">{score.reasons.join(" · ")}</span> : null}
+            {score.reasons.length ? <span className="text-caption text-muted">{score.reasons.join(" · ")}</span> : null}
           </div>
         ) : null}
-        {clash.length ? <p className="rounded-lg bg-bad-soft px-3 py-2 text-[13px] text-bad">Clashes with {clash.map((c) => `${c.package.name}, ${fmtRange(c.startAt, c.endAt)}`).join("; ")}.</p> : null}
+        {clash.length ? <p className={noticeClass.bad}>Clashes with {clash.map((c) => `${c.package.name}, ${fmtRange(c.startAt, c.endAt)}`).join("; ")}.</p> : null}
         {s.checkInAt ? (
-          <p className="text-[13px] text-muted">
+          <p className="text-body text-muted">
             Checked in {fmtTime(s.checkInAt)}
             {s.checkOutAt ? `, out ${fmtTime(s.checkOutAt)}` : ""}
           </p>
@@ -92,9 +92,9 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
 
       {s.status === "OPEN" && !over ? (
         <section>
-          <h3 className="text-[15px] font-medium">Who could take it</h3>
-          {ready.length ? list : <p className="mt-2 text-[13px] text-warn">Nobody is clear to work this.</p>}
-          <Link href={`/supply/request?shift=${s.id}`} className={`${linkClass} mt-2 inline-block text-[13px]`}>
+          <h3 className="text-callout font-medium">Who could take it</h3>
+          {ready.length ? list : <p className="mt-2 text-body text-warn">Nobody is clear to work this.</p>}
+          <Link href={`/supply/request?shift=${s.id}`} className={`${linkClass} mt-2 inline-block text-body`}>
             Ask agencies →
           </Link>
         </section>
@@ -103,7 +103,7 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
       ) : null}
       {blocked.length ? (
         <Details summary="Who can't, and why">
-          <ul className="space-y-1.5 text-[12.5px] text-muted">
+          <ul className="space-y-2 text-caption text-muted">
             {blocked.map((p) => (
               <li key={p.carerId}>
                 {p.name}: {p.blockers.join(", ")}
@@ -132,7 +132,7 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
                 <input name="end" type="time" required defaultValue={fmtTime(s.endAt)} className={inputClass} />
               </Field>
             </div>
-            <p className="text-[12.5px] text-muted">
+            <p className="text-caption text-muted">
               {s.carer ? `${s.carer.firstName} stays on it if they're free then. ` : ""}An end before the start means it finishes the next day.
             </p>
           </ShiftForm>
@@ -152,7 +152,7 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
           </ShiftForm>
         </Details>
       ) : null}
-      <Link href={`/shifts/${s.id}`} className={`${linkClass} inline-block text-[13px]`}>
+      <Link href={`/shifts/${s.id}`} className={`${linkClass} inline-block text-body`}>
         Full details →
       </Link>
     </Drawer>
@@ -202,7 +202,7 @@ export async function AddPanel({ agencyId, day, carerId, packageId, v }: { agenc
             ))}
           </select>
         </Field>
-        <p className="text-[12.5px] text-muted">An end before the start means it finishes the next day.</p>
+        <p className="text-caption text-muted">An end before the start means it finishes the next day.</p>
       </ActionForm>
     </Drawer>
   );

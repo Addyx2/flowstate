@@ -1,12 +1,5 @@
 import { ActionForm } from "@/components/ActionForm";
-import {
-  Card,
-  Field,
-  inputClass,
-  Page,
-  PageHeader,
-  Tabs,
-} from "@/components/ui";
+import { Card, Field, inputClass, Page, PageHeader, splitClass, Tabs } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { money } from "@/lib/invoices";
@@ -125,21 +118,21 @@ export default async function RateCardsPage() {
         intro="What each payer is charged: an hourly rate for weekdays, weekends and bank holidays (your nation's, set in Account → Integrations), the shortest visit billed, how time rounds, and any fee per visit."
       />
       <Tabs tabs={PAYER_TABS} active="/office/payers/rate-cards" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className={splitClass}>
         <div className="space-y-4">
           {cards.length === 0 ? (
-            <p className="text-[14px] text-muted">No rate cards yet.</p>
+            <p className="text-body text-muted">No rate cards yet.</p>
           ) : null}
           {cards.map((c) => (
             <Card key={c.id}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-[15px] font-medium text-ink">{c.name}</p>
-                <p className="text-[12px] text-faint">
+                <p className="text-callout font-medium text-ink">{c.name}</p>
+                <p className="text-caption text-faint">
                   {c._count.contracts} contract
                   {c._count.contracts === 1 ? "" : "s"}
                 </p>
               </div>
-              <dl className="mt-3 grid grid-cols-2 gap-3 text-[13px] sm:grid-cols-4">
+              <dl className="mt-3 grid grid-cols-2 gap-3 text-body sm:grid-cols-4">
                 {[
                   ["Weekday", `${money(c.weekdayPence)}/h`],
                   ["Weekend", `${money(c.weekendPence ?? c.weekdayPence)}/h`],
@@ -159,14 +152,14 @@ export default async function RateCardsPage() {
                 ))}
               </dl>
               <details className="mt-4 border-t border-line pt-3">
-                <summary className="cursor-pointer text-[13px] text-accent">
+                <summary className="tap cursor-pointer text-body text-accent">
                   Edit
                 </summary>
                 <div className="mt-3">
                   <RateCardForm card={c} />
                 </div>
                 {c._count.contracts ? (
-                  <p className="mt-2 text-[12px] text-faint">
+                  <p className="mt-2 text-caption text-faint">
                     Changes apply to invoices drafted from now on. Invoices
                     already drafted keep their prices.
                   </p>
@@ -176,7 +169,7 @@ export default async function RateCardsPage() {
           ))}
         </div>
         <Card>
-          <p className="mb-3 text-[15px] font-medium text-ink">New rate card</p>
+          <p className="mb-3 text-callout font-medium text-ink">New rate card</p>
           <RateCardForm />
         </Card>
       </div>

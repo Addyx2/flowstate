@@ -1,11 +1,38 @@
 @import "tailwindcss";
 
-/* Flowstate design tokens — warm, quiet, editorial. Dark sidebar, light canvas. */
+/* Flowstate design tokens — warm, quiet, editorial. Dark sidebar, light canvas.
+   The rules behind them are in docs/design/system.md (D100); lib/design.test.ts
+   fails on anything off these scales. */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   /* Labels used to be monospace; they're now set in the sans face. */
   --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type: six sizes, named after Apple's text styles. In rem, so they grow with
+     the reader's own text size. Line heights sit on the 4px grid. */
+  --text-*: initial;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-callout: 1rem;
+  --text-callout--line-height: 1.5rem;
+  --text-title3: 1.25rem;
+  --text-title3--line-height: 1.75rem;
+  --text-title2: 1.5rem;
+  --text-title2--line-height: 2rem;
+  --text-title1: 2rem;
+  --text-title1--line-height: 2.5rem;
+  --text-title1--letter-spacing: -0.01em;
+
+  /* Three breakpoints: sm 640 (phone → tablet), lg 1024 (the sidebar), xl 1280 (a side column). */
+  --breakpoint-md: initial;
+  --breakpoint-2xl: initial;
+
+  /* Control heights: 40 and 32 with a mouse, 44 for both by touch (below). */
+  --spacing-control: 2.5rem;
+  --spacing-control-sm: 2rem;
 
   --color-canvas: #f4f2ee;
   --color-card: #ffffff;
@@ -13,15 +40,17 @@
   --color-subtle: #efece6;
   --color-hover: #f7f5f1;
   --color-line: #e6e2da;
+  /* The edge of a field: 3:1 against what it sits on. */
+  --color-edge: #8a857c;
   --color-divider: #efebe4;
   --color-ink: #1c1b19;
-  --color-muted: #6b675f;
-  --color-faint: #9b968d;
+  --color-muted: #575249;
+  --color-faint: #6b665e;
   --color-accent: #2f4a63;
   --color-accent-soft: #e8eef4;
-  --color-ok: #2f7a55;
+  --color-ok: #276a49;
   --color-ok-soft: #e6f2eb;
-  --color-warn: #9a6415;
+  --color-warn: #855410;
   --color-warn-soft: #f8eedc;
   --color-bad: #9c3f2e;
   --color-bad-soft: #f6e6e2;
@@ -31,13 +60,13 @@
   --color-note: #fcf1a6;
   --color-note-edge: #efd96a;
   --color-note-ink: #3f3510;
-  --color-note-muted: #7a6a24;
+  --color-note-muted: #6b5c1c;
 
   --color-side: #121110;
   --color-side-hover: #1d1c1a;
   --color-side-active: #2a2826;
   --color-side-ink: #edebe6;
-  --color-side-muted: #8c877f;
+  --color-side-muted: #a19c93;
   --color-side-line: #2a2826;
 }
 
@@ -48,6 +77,60 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+@layer base {
+  /* One focus ring everywhere, for anyone using a keyboard. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  :where(input, textarea, select):focus-visible { outline-offset: -1px; }
+  [tabindex="-1"]:focus-visible { outline: none; }
+  .on-dark :where(a, button, input, summary):focus-visible {
+    outline-color: var(--color-side-ink);
+    outline-offset: -2px;
+  }
+  input[type="checkbox"], input[type="radio"] { width: 1rem; height: 1rem; flex-shrink: 0; accent-color: var(--color-ink); }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  button:not(:disabled), summary, select, [role="button"] { cursor: pointer; }
+}
+
+/* By touch: 44px targets (Apple HIG), and 16px fields so iPhones don't zoom in. */
+@media (pointer: coarse) {
+  :root {
+    --spacing-control: 2.75rem;
+    --spacing-control-sm: 2.75rem;
+  }
+  input, select, textarea { font-size: 1rem !important; }
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 2.75rem; }
+}
+
+/* A field with no edge of its own: the box around it shows the focus. */
+@utility bare {
+  outline: none !important;
+}
+:has(> .bare:focus-visible),
+:has(> * > .bare:focus-visible) { border-color: var(--color-accent); }
+
+/* A small control or text link that keeps its look but takes a full-size tap. */
+@utility tap {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    transform: translate(-50%, -50%);
+  }
+  @media (pointer: coarse) {
+    &::after { min-width: 2.75rem; min-height: 2.75rem; }
+  }
+}
+
 /* Where a dragged shift would land. */
 [data-row][data-over] {
   box-shadow: inset 0 0 0 2px var(--color-accent);
@@ -56,14 +139,6 @@ body {
 /* Approved time off on the rota calendar. */
 .calendar-off {
   background-image: repeating-linear-gradient(135deg, var(--color-subtle) 0 6px, transparent 6px 12px);
-}
-
-/* Section titles inside cards read in sentence case whatever they were written as. */
-.label-title {
-  text-transform: lowercase;
-}
-.label-title::first-letter {
-  text-transform: uppercase;
 }
 
 /* Assist in motion (D29): while Assist works on a prompt, and as replies arrive. */

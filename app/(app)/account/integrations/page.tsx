@@ -22,8 +22,8 @@ const STATE: Record<Availability, { label: string; tone: "ok" | "info" | "muted"
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-[12px] text-faint">{label}</dt>
-      <dd className="text-[14px] text-ink">{children}</dd>
+      <dt className="text-caption text-faint">{label}</dt>
+      <dd className="text-body text-ink">{children}</dd>
     </div>
   );
 }
@@ -31,14 +31,14 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 function IntegrationCard({ def, children, footer }: { def: IntegrationDefinition; children?: React.ReactNode; footer?: React.ReactNode }) {
   const state = STATE[def.availability];
   return (
-    <Card className={cn("flex min-w-0 flex-col p-5", def.availability === "planned" && "self-start border-dashed bg-transparent")}>
+    <Card className={cn("flex min-w-0 flex-col p-6", def.availability === "planned" && "self-start border-dashed bg-transparent")}>
       <div className="flex items-start justify-between gap-3">
-        <p className={cn("text-[15px] font-medium", def.availability === "planned" ? "text-muted" : "text-ink")}>{def.name}</p>
+        <p className={cn("text-callout font-medium", def.availability === "planned" ? "text-muted" : "text-ink")}>{def.name}</p>
         <Badge tone={state.tone}>{state.label}</Badge>
       </div>
-      <p className="mt-1.5 text-[14px] text-muted">{def.description}</p>
+      <p className="mt-2 text-body text-muted">{def.description}</p>
       {children ? <div className="mt-4 flex-1 space-y-3">{children}</div> : null}
-      {footer ? <div className="mt-4 border-t border-line pt-3 text-[13px]">{footer}</div> : null}
+      {footer ? <div className="mt-4 border-t border-line pt-3 text-body">{footer}</div> : null}
     </Card>
   );
 }
@@ -113,7 +113,7 @@ export default async function IntegrationsPage() {
                   {upcoming.map(([d, title]) => (
                     <li key={d}>
                       {fmtDate(new Date(`${d}T12:00:00Z`))}
-                      <span className="block text-[12px] text-muted">{title}</span>
+                      <span className="block text-caption text-muted">{title}</span>
                     </li>
                   ))}
                 </ul>
@@ -155,16 +155,16 @@ export default async function IntegrationsPage() {
         intro={`How Flowstate connects with the systems you already use. ${live} connections are live; ${byFile} come in by file through Import until a direct connection exists. Nothing here is shown as connected unless it is.`}
       />
 
-      <div className="space-y-10">
+      <div className="space-y-12">
         {CATEGORIES.map((cat) => {
           const defs = INTEGRATIONS.filter((i) => i.category === cat.id);
           if (!defs.length) return null;
           return (
             <section key={cat.id} aria-labelledby={`cat-${cat.id}`}>
-              <h2 id={`cat-${cat.id}`} className="font-serif text-[22px] text-ink">
+              <h2 id={`cat-${cat.id}`} className="font-serif text-title3 text-ink">
                 {cat.label}
               </h2>
-              <p className="mb-4 mt-1 max-w-2xl text-[14px] text-muted">{cat.intro}</p>
+              <p className="mb-4 mt-1 max-w-2xl text-body text-muted">{cat.intro}</p>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
                 {defs.map((def) => (
                   <IntegrationCard

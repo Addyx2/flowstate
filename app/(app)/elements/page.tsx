@@ -14,15 +14,15 @@ export default async function ElementsPage() {
   return (
     <Page>
       <PageHeader eyebrow="ELEMENTS ADD-ONS" title="Elements add-ons" intro="They run in the Aultrum Elements console and work with Flowstate. Switch each on for your organisation; its screen then appears here." />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {(Object.keys(ELEMENTS) as ElementModule[]).map((m) => (
           <Link key={m} href={`/elements/${m}`} className="block">
             <Card className="h-full transition hover:border-faint">
               <div className="mb-2 flex items-center justify-between gap-3">
-                <p className="font-serif text-[24px] text-ink">{ELEMENTS[m].title}</p>
+                <p className="font-serif text-title2 text-ink">{ELEMENTS[m].title}</p>
                 {on.has(m) ? <Badge tone="ok">On</Badge> : <Badge>Off</Badge>}
               </div>
-              <p className="text-[14px] text-muted">{ELEMENTS[m].what}</p>
+              <p className="text-body text-muted">{ELEMENTS[m].what}</p>
             </Card>
           </Link>
         ))}

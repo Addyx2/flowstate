@@ -11,9 +11,9 @@ export function SliderArrows({ target }: { target: string }) {
       });
   };
   const btn =
-    "flex h-7 w-7 items-center justify-center rounded-full border border-line bg-card text-muted transition hover:border-faint hover:text-ink";
+    "tap flex size-8 items-center justify-center rounded-full border border-line bg-card text-muted transition hover:border-faint hover:text-ink";
   return (
-    <span className="flex gap-1.5">
+    <span className="flex gap-2">
       <button
         type="button"
         aria-label="Previous notes"

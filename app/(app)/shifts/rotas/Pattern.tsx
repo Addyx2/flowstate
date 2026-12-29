@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
-import { cn, Details, Empty, Field, inputClass } from "@/components/ui";
+import { cn, Details, Empty, Field, ghostButtonClass, inputClass, noticeClass } from "@/components/ui";
 import { hoursLabel, lineClashes, minutes } from "@/lib/calendar";
 import { prisma } from "@/lib/db";
 import { fullName } from "@/lib/format";
@@ -41,7 +41,7 @@ export async function Pattern({ agencyId, v, sp }: { agencyId: string; v: View; 
   const weekday = Number(sp.weekday);
   return (
     <div className="space-y-4">
-      <p className="text-[14px] text-muted">
+      <p className="text-body text-muted">
         Each Package&apos;s usual week. Making a week of shifts books the usual carer where they&apos;re clear to work, leaves the rest open, and skips any already there.
       </p>
       {shown.length === 0 ? <Empty>{v.q ? "No Package by that name has a rota." : "No rotas yet."}</Empty> : (
@@ -49,9 +49,9 @@ export async function Pattern({ agencyId, v, sp }: { agencyId: string; v: View; 
           <table className="w-full min-w-[980px] table-fixed border-separate border-spacing-0">
             <thead>
               <tr>
-                <th className="sticky left-0 top-0 z-30 w-[116px] border-b border-r border-line bg-card px-3 py-2 text-left text-[12px] font-normal text-muted sm:w-[190px]">Package</th>
+                <th className="sticky left-0 top-0 z-30 w-[116px] border-b border-r border-line bg-card px-3 py-2 text-left text-caption font-normal text-muted sm:w-[190px]">Package</th>
                 {DAYS.map((d) => (
-                  <th key={d} scope="col" className="sticky top-0 z-20 border-b border-line bg-card px-2 py-2 text-left text-[13px] font-medium">{d.slice(0, 3)}</th>
+                  <th key={d} scope="col" className="sticky top-0 z-20 border-b border-line bg-card px-2 py-2 text-left text-body font-medium">{d.slice(0, 3)}</th>
                 ))}
               </tr>
             </thead>
@@ -62,9 +62,9 @@ export async function Pattern({ agencyId, v, sp }: { agencyId: string; v: View; 
                   <tr key={r.id}>
                     <th scope="row" className="sticky left-0 z-10 border-b border-r border-line border-b-divider bg-card px-2 py-2 text-left align-top font-normal sm:px-3">
                       <Link scroll={false} prefetch={false} href={href(v, { rota: r.id })} className="block hover:text-accent">
-                        <span className="line-clamp-2 text-[13px] font-medium">{r.package.name}</span>
-                        <span className="block truncate text-[11.5px] text-muted">{r.name}</span>
-                        <span className="block text-[11.5px] text-muted">{hoursLabel(mins)} a week</span>
+                        <span className="line-clamp-2 text-body font-medium">{r.package.name}</span>
+                        <span className="block truncate text-caption text-muted">{r.name}</span>
+                        <span className="block text-caption text-muted">{hoursLabel(mins)} a week</span>
                       </Link>
                     </th>
                     {DAYS.map((d, i) => (
@@ -79,14 +79,14 @@ export async function Pattern({ agencyId, v, sp }: { agencyId: string; v: View; 
                                 prefetch={false}
                                 href={href(v, { rota: r.id, line: l.id })}
                                 title={[`${l.startTime}–${l.endTime}`, name, l.jobRole?.name, clash.has(l.id) ? "clashes with another usual visit" : null].filter(Boolean).join(", ")}
-                                className={cn("block overflow-hidden rounded-lg border px-2 py-1.5 leading-tight transition hover:shadow-md", clash.has(l.id) ? "border-bad/50 bg-bad-soft" : l.carer ? "border-transparent bg-accent-soft" : "border-dashed border-warn/60 bg-warn-soft", sp.line === l.id && "ring-2 ring-accent")}
+                                className={cn("block overflow-hidden rounded-lg border px-2 py-2 transition hover:shadow-md", clash.has(l.id) ? "border-bad/50 bg-bad-soft" : l.carer ? "border-transparent bg-accent-soft" : "border-dashed border-warn/60 bg-warn-soft", sp.line === l.id && "ring-2 ring-accent")}
                               >
-                                <span className="block whitespace-nowrap text-[11px] text-muted">{l.startTime}–{l.endTime}</span>
-                                <span className="mt-0.5 flex items-center gap-1.5">
-                                  {l.carer ? <Avatar name={name} className="size-5 text-[8px]" /> : null}
-                                  <span className={cn("truncate text-[12.5px] font-medium", l.carer ? "text-ink" : "text-warn")}>{name}</span>
+                                <span className="block whitespace-nowrap text-caption text-muted">{l.startTime}–{l.endTime}</span>
+                                <span className="mt-1 flex items-center gap-2">
+                                  {l.carer ? <Avatar name={name} className="size-5 text-caption" /> : null}
+                                  <span className={cn("truncate text-caption font-medium", l.carer ? "text-ink" : "text-warn")}>{name}</span>
                                 </span>
-                                {clash.has(l.id) ? <span className="block text-[11px] font-medium text-bad">Clash</span> : null}
+                                {clash.has(l.id) ? <span className="block text-caption font-medium text-bad">Clash</span> : null}
                               </Link>
                             );
                           })}
@@ -126,18 +126,18 @@ export async function Pattern({ agencyId, v, sp }: { agencyId: string; v: View; 
 
       {picked && line ? (
         <Drawer title={picked.package.name} sub={`Every ${DAYS[line.weekday]}, ${line.startTime}–${line.endTime}`} close={href(v)}>
-          <p className="text-[14px]">{line.carer ? fullName(line.carer) : "Left open"}{line.jobRole ? ` · ${line.jobRole.name}` : ""}</p>
-          {clash.has(line.id) ? <p className="rounded-lg bg-bad-soft px-3 py-2 text-[13px] text-bad">This carer has another usual visit at the same time.</p> : null}
-          <p className="text-[13px] text-muted">Removing it stops it repeating. Shifts already made from it stay.</p>
+          <p className="text-body">{line.carer ? fullName(line.carer) : "Left open"}{line.jobRole ? ` · ${line.jobRole.name}` : ""}</p>
+          {clash.has(line.id) ? <p className={noticeClass.bad}>This carer has another usual visit at the same time.</p> : null}
+          <p className="text-body text-muted">Removing it stops it repeating. Shifts already made from it stay.</p>
           <form action={removeRotaLineAction}>
             <input type="hidden" name="lineId" value={line.id} />
-            <button className="rounded-lg border border-line px-3.5 py-2 text-sm text-bad hover:border-bad">Remove from the repeating week</button>
+            <button className={cn(ghostButtonClass, "text-bad hover:border-bad")}>Remove from the repeating week</button>
           </form>
         </Drawer>
       ) : picked ? (
         <Drawer title={picked.package.name} sub={picked.name} close={href(v)}>
           <section className="space-y-3">
-            <h3 className="text-[15px] font-medium">Add a usual visit</h3>
+            <h3 className="text-callout font-medium">Add a usual visit</h3>
             <ActionForm key={`${picked.id}-${sp.weekday}`} action={addRotaLineAction} submit="Add">
               <input type="hidden" name="rotaId" value={picked.id} />
               <Field label="Day">
@@ -174,7 +174,7 @@ export async function Pattern({ agencyId, v, sp }: { agencyId: string; v: View; 
             </ActionForm>
           </section>
           <section className="space-y-3">
-            <h3 className="text-[15px] font-medium">Make shifts from this rota</h3>
+            <h3 className="text-callout font-medium">Make shifts from this rota</h3>
             <div className="flex flex-wrap items-start gap-2">
               <Generate rotaId={picked.id} week={0} submit="This week" />
               <Generate rotaId={picked.id} week={1} submit="Next week" />

@@ -28,16 +28,16 @@ export function AskAssociate({
           disabled={chat.busy}
           onClick={() => void chat.send(`${p}\n\n(${context})`)}
           className={cn(
-            "block w-full rounded-lg border border-line bg-card px-3 py-2 text-left text-[13px] text-ink transition hover:border-faint disabled:opacity-50",
+            "block w-full rounded-lg border border-line bg-card px-3 py-2 text-left text-body text-ink transition hover:border-faint disabled:opacity-50",
           )}
         >
           {p}
         </button>
       ))}
       {chat.busy ? (
-        <p className="text-[12px] text-muted">Associate is reading the case…</p>
+        <p className="text-caption text-muted">Associate is reading the case…</p>
       ) : null}
-      {chat.error ? <p className="text-[12px] text-bad">{chat.error}</p> : null}
+      {chat.error ? <p className="text-caption text-bad">{chat.error}</p> : null}
     </div>
   );
 }

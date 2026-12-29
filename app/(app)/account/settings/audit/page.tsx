@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Badge, cn, ghostButtonClass, linkClass, Page, PageHeader, Table, Tabs, Td } from "@/components/ui";
+import { Badge, chipClass, cn, ghostButtonClass, linkClass, Page, PageHeader, Table, Tabs, Td } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { areaOf, areaWhere, AUDIT_AREAS, isAuditArea, isSensitive } from "@/lib/audit-format";
 import { prisma } from "@/lib/db";
@@ -50,13 +50,13 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       />
       <Tabs tabs={SETTINGS_TABS} active="/account/settings/audit" />
 
-      <div className="mb-4 flex flex-wrap gap-1.5" role="navigation" aria-label="Filter by area">
+      <div className="mb-4 flex flex-wrap gap-2" role="navigation" aria-label="Filter by area">
         {[{ key: null, label: "All" }, ...AUDIT_AREAS].map((a) => (
           <Link
             key={a.key ?? "all"}
             href={href({ area: a.key, page: 1 })}
             aria-current={area === a.key ? "page" : undefined}
-            className={cn("rounded-full px-3 py-1 text-[13px] transition", area === a.key ? "bg-ink text-white" : "bg-subtle text-muted hover:text-ink")}
+            className={chipClass(area === a.key)}
           >
             {a.label}
           </Link>
@@ -66,20 +66,20 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       <Table head={["When", "Who", "Area", "What happened", "IP"]} empty={area ? "Nothing recorded in this area yet." : "Nothing recorded yet."}>
         {events.map((e) => (
           <tr key={e.id}>
-            <Td className="whitespace-nowrap text-[13px] text-muted">{when.format(e.createdAt)}</Td>
-            <Td className="max-w-[16rem] truncate text-[13px]">{e.actorEmail ?? "System"}</Td>
+            <Td className="whitespace-nowrap text-body text-muted">{when.format(e.createdAt)}</Td>
+            <Td className="max-w-[16rem] truncate text-body">{e.actorEmail ?? "System"}</Td>
             <Td>
               <Badge tone={isSensitive(e.action) ? "warn" : "muted"} raw>
                 {areaOf(e.action)}
               </Badge>
             </Td>
-            <Td className="min-w-[16rem] text-[14px]">{e.summary}</Td>
-            <Td className="whitespace-nowrap font-mono text-[11px] text-faint">{e.ip ?? "—"}</Td>
+            <Td className="min-w-[16rem] text-body">{e.summary}</Td>
+            <Td className="whitespace-nowrap font-mono text-caption text-faint">{e.ip ?? "—"}</Td>
           </tr>
         ))}
       </Table>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-body text-muted">
         <span>
           {total === 0 ? "No events" : `${total} event${total === 1 ? "" : "s"}`}
           {pages > 1 ? ` · page ${page} of ${pages}` : ""} · highlighted: changes to who can sign in and how

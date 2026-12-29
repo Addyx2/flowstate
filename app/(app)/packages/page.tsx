@@ -2,18 +2,7 @@ import Link from "next/link";
 
 import { createPackage } from "@/app/(app)/workforce/actions";
 import { ActionForm } from "@/components/ActionForm";
-import {
-  Badge,
-  Card,
-  Field,
-  inputClass,
-  linkClass,
-  Page,
-  PageHeader,
-  Table,
-  Tabs,
-  Td,
-} from "@/components/ui";
+import { Badge, Card, chipClass, Field, inputClass, linkClass, Page, PageHeader, splitClass, Table, Tabs, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fullName } from "@/lib/format";
@@ -26,9 +15,6 @@ import {
 } from "@/lib/package-types";
 
 export const metadata = { title: "Packages" };
-
-const chip = (on: boolean) =>
-  `rounded-full border px-3 py-1 text-[13px] ${on ? "border-ink bg-ink text-card" : "border-line bg-card text-muted hover:text-ink"}`;
 
 export default async function PackagesPage({
   searchParams,
@@ -95,10 +81,10 @@ export default async function PackagesPage({
       />
       <Tabs tabs={PACKAGE_VIEWS} active="/packages" />
 
-      <div className="grid gap-4 md:grid-cols-[1fr_320px]">
+      <div className={splitClass}>
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={href(undefined)} className={chip(!type)}>
+            <Link href={href(undefined)} className={chipClass(!type)}>
               All {total}
             </Link>
             {PACKAGE_TYPES.filter(
@@ -107,13 +93,13 @@ export default async function PackagesPage({
               <Link
                 key={t.kind}
                 href={href(t.slug)}
-                className={chip(type?.kind === t.kind)}
+                className={chipClass(type?.kind === t.kind)}
               >
                 {t.plural} {count.get(t.kind) ?? 0}
               </Link>
             ))}
             <form
-              className="ml-auto flex items-center gap-2"
+              className="w-full sm:ml-auto sm:w-56"
               action="/packages"
             >
               {type ? (
@@ -126,7 +112,8 @@ export default async function PackagesPage({
                 name="q"
                 defaultValue={q}
                 placeholder="Name, postcode or funder"
-                className={`${inputClass} w-56`}
+                aria-label="Find a Package"
+                className={inputClass}
               />
             </form>
           </div>
@@ -147,7 +134,7 @@ export default async function PackagesPage({
                     <Link href={packageHref(p)} className={linkClass}>
                       {p.name}
                     </Link>
-                    <span className="block text-xs text-muted">
+                    <span className="block text-caption text-muted">
                       {[p.postcode, p.fundingBody, p.active ? null : "Ended"]
                         .filter(Boolean)
                         .join(" · ")}
@@ -183,7 +170,7 @@ export default async function PackagesPage({
               );
             })}
           </Table>
-          <p className="text-[13px] text-muted">
+          <p className="text-body text-muted">
             <Link href={href(type?.slug, !showEnded)} className={linkClass}>
               {showEnded ? "Hide ended Packages" : "Show ended Packages too"}
             </Link>
@@ -191,7 +178,7 @@ export default async function PackagesPage({
         </div>
 
         <Card className="h-fit">
-          <p className="mb-3 text-[13px] text-accent">New Package</p>
+          <p className="mb-3 text-body text-accent">New Package</p>
           <ActionForm action={createPackage} submit="Add Package">
             <Field label="Type">
               <select
@@ -245,7 +232,7 @@ export default async function PackagesPage({
               />
             </Field>
           </ActionForm>
-          <p className="mt-3 text-xs text-muted">
+          <p className="mt-3 text-caption text-muted">
             Logistics only: no health details, needs or medication.
           </p>
         </Card>

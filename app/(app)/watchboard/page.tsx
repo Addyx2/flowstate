@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { HBars, Hairlines, Legend, PairedBars, Stat } from "@/components/charts";
 import { LayerCards } from "@/components/LayerCards";
-import { Badge, buttonClass, Card, Page } from "@/components/ui";
+import { Badge, buttonClass, Card, cn, linkClass, Page, smallButtonClass } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtRange, fmtTime, fullName, hoursBetween, startOfWeek } from "@/lib/format";
@@ -86,8 +86,8 @@ export default async function WatchboardPage() {
     <Page>
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-[36px] leading-tight tracking-[-0.01em] md:text-[42px]">{user.agency.name}&rsquo;s Watchboard</h1>
-          <p className="mt-1 text-[16px] text-muted">{daySummary({ visits: todayShifts.length, open: openSoon.length, inbox: waiting, stepsLeft: left.length })}</p>
+          <h1 className="font-serif text-title1">{user.agency.name}&rsquo;s Watchboard</h1>
+          <p className="mt-1 text-callout text-muted">{daySummary({ visits: todayShifts.length, open: openSoon.length, inbox: waiting, stepsLeft: left.length })}</p>
         </div>
         <div className="flex gap-2">
           <AskAssistButton className={buttonClass} />
@@ -95,12 +95,12 @@ export default async function WatchboardPage() {
       </header>
 
       {left.length ? (
-        <Card className="mb-3 p-5">
-          <h2 className="mb-3 text-[17px] font-medium">Finish setting up</h2>
-          <ul className="space-y-2 text-[14px]">
+        <Card className="mb-3">
+          <h2 className="mb-3 text-callout font-medium">Finish setting up</h2>
+          <ul className="space-y-2 text-body">
             {steps.map((x) => (
               <li key={x.key} className="flex items-center gap-3">
-                <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] ${x.done ? "border-ok bg-ok text-white" : "border-faint"}`}>
+                <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-caption ${x.done ? "border-ok bg-ok text-white" : "border-faint"}`}>
                   {x.done ? "✓" : ""}
                 </span>
                 {x.done ? (
@@ -109,7 +109,7 @@ export default async function WatchboardPage() {
                     <span className="sr-only"> (done)</span>
                   </span>
                 ) : (
-                  <Link href={x.href} className="text-accent hover:underline">
+                  <Link href={x.href} className={linkClass}>
                     {x.title}
                   </Link>
                 )}
@@ -120,18 +120,18 @@ export default async function WatchboardPage() {
       ) : null}
 
       {waiting ? (
-        <Card className="mb-3 p-5">
+        <Card className="mb-3">
           <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 className="text-[17px] font-medium">Inbox</h2>
-            <Link href="/watchboard/inbox" className="text-[13px] text-accent hover:underline">
+            <h2 className="text-callout font-medium">Inbox</h2>
+            <Link href="/watchboard/inbox" className={cn(linkClass, "text-body")}>
               {waiting > inbox.length ? `See all ${waiting}` : "Open inbox"}
             </Link>
           </div>
-          <ul className="space-y-2 text-[14px]">
+          <ul className="space-y-2 text-body">
             {inbox.map((i) => (
               <li key={i.id} className="flex items-start gap-3">
                 {i.urgent ? <Badge tone="bad">Urgent</Badge> : null}
-                <Link href="/watchboard/inbox" className="min-w-0 hover:underline">
+                <Link href="/watchboard/inbox" className="tap min-w-0 hover:underline">
                   {i.title}
                 </Link>
               </li>
@@ -140,8 +140,8 @@ export default async function WatchboardPage() {
         </Card>
       ) : null}
 
-      <Link href="#qualifiers" className="mb-6 flex items-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-[14px] text-ink hover:border-faint">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-ink font-serif text-[13px] text-white">F</span>
+      <Link href="#qualifiers" className="mb-6 flex items-center gap-3 rounded-2xl border border-line bg-card px-6 py-4 text-body text-ink hover:border-faint">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-ink font-serif text-body text-white">F</span>
         {flags ? (
           <span>
             The Aultrum Layers have flagged {flags} thing{flags === 1 ? "" : "s"} to look at{blocking ? `, ${blocking} blocking a booking` : ""}.
@@ -151,11 +151,11 @@ export default async function WatchboardPage() {
         )}
       </Link>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_1.35fr]">
+      <div className="grid gap-6 lg:grid-cols-[5fr_7fr]">
         <Card className="flex flex-col gap-6">
           <div className="flex items-start justify-between gap-3">
             <Stat value={`${rate}%`} label="Visits started on time, last 28 days" delta={rateDelta === null ? null : rateDelta === 0 ? "No change" : `${rateDelta > 0 ? "↑" : "↓"} ${Math.abs(rateDelta)} pts`} deltaGood={(rateDelta ?? 0) >= 0} />
-            <span className="rounded-lg border border-line px-2.5 py-1 text-[12px] text-muted">28 days</span>
+            <span className="rounded-lg border border-line px-3 py-1 text-caption text-muted">28 days</span>
           </div>
           <Hairlines values={perDay} labels={dayLabels} highlight={27} />
           <Legend items={[{ label: "Visits completed per day", tone: "bar" }]} />
@@ -164,12 +164,12 @@ export default async function WatchboardPage() {
         <Card className="flex flex-col gap-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-[17px] font-medium">This week&rsquo;s cover</h2>
-              <p className="mt-1 text-[13px] text-muted">
+              <h2 className="text-callout font-medium">This week&rsquo;s cover</h2>
+              <p className="mt-1 text-body text-muted">
                 {coveredThisWeek} shifts covered, {openThisWeek} still open
               </p>
             </div>
-            <Link href="/shifts/open" className="rounded-lg border border-line px-2.5 py-1 text-[12px] text-muted hover:border-faint">
+            <Link href="/shifts/open" className={smallButtonClass}>
               Fill open shifts
             </Link>
           </div>
@@ -188,27 +188,27 @@ export default async function WatchboardPage() {
 
       <section id="qualifiers" className="mt-8 scroll-mt-6">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[17px] font-medium">Qualifiers</h2>
-          <span className="text-[13px] text-muted">Every carer, Package and shift has its own Qualifiers tab</span>
+          <h2 className="text-callout font-medium">Qualifiers</h2>
+          <span className="text-body text-muted">Every carer, Package and shift has its own Qualifiers tab</span>
         </div>
         <LayerCards layers={layers} />
       </section>
 
-      <div className="mt-8 grid gap-5 lg:grid-cols-3">
+      <div className="mt-8 grid gap-6 lg:grid-cols-3">
         <Card>
-          <div className="mb-5 flex items-baseline justify-between">
-            <h2 className="text-[17px] font-medium">Today</h2>
-            <span className="text-[13px] text-muted">
+          <div className="mb-6 flex items-baseline justify-between">
+            <h2 className="text-callout font-medium">Today</h2>
+            <span className="text-body text-muted">
               {todayShifts.filter((s) => s.checkInAt).length} of {todayShifts.length} checked in
             </span>
           </div>
-          {missed.length + late.length === 0 ? <p className="text-[14px] text-ok">Every visit so far started on time.</p> : null}
-          <ul className="space-y-3 text-[14px]">
+          {missed.length + late.length === 0 ? <p className="text-body text-ok">Every visit so far started on time.</p> : null}
+          <ul className="space-y-3 text-body">
             {missed.map((s) => (
               <li key={s.id} className="flex items-start justify-between gap-2">
                 <span>
                   {s.package.name} · {fmtTime(s.startAt)}
-                  <span className="block text-[12px] text-muted">{s.carer ? fullName(s.carer) : s.status === "SUPPLIED" ? "Agency worker" : "—"}</span>
+                  <span className="block text-caption text-muted">{s.carer ? fullName(s.carer) : s.status === "SUPPLIED" ? "Agency worker" : "—"}</span>
                 </span>
                 <Badge tone="bad">Not checked in</Badge>
               </li>
@@ -217,7 +217,7 @@ export default async function WatchboardPage() {
               <li key={s.id} className="flex items-start justify-between gap-2">
                 <span>
                   {s.package.name} · {fmtTime(s.startAt)}
-                  <span className="block text-[12px] text-muted">{s.carer ? fullName(s.carer) : s.status === "SUPPLIED" ? "Agency worker" : "—"}</span>
+                  <span className="block text-caption text-muted">{s.carer ? fullName(s.carer) : s.status === "SUPPLIED" ? "Agency worker" : "—"}</span>
                 </span>
                 <Badge tone="warn">{`${Math.round((s.checkInAt!.getTime() - s.startAt.getTime()) / 60_000)} min late`}</Badge>
               </li>
@@ -226,23 +226,23 @@ export default async function WatchboardPage() {
         </Card>
 
         <Card>
-          <div className="mb-5 flex items-baseline justify-between">
-            <h2 className="text-[17px] font-medium">Open in the next 48 hours</h2>
+          <div className="mb-6 flex items-baseline justify-between">
+            <h2 className="text-callout font-medium">Open in the next 48 hours</h2>
             {requests ? (
-              <Link href="/shifts/requests" className="text-[13px] text-accent hover:underline">
+              <Link href="/shifts/requests" className={cn(linkClass, "text-body")}>
                 {requests} request{requests === 1 ? "" : "s"}
               </Link>
             ) : null}
           </div>
-          {openSoon.length === 0 ? <p className="text-[14px] text-ok">Nothing open.</p> : null}
-          <ul className="space-y-3 text-[14px]">
+          {openSoon.length === 0 ? <p className="text-body text-ok">Nothing open.</p> : null}
+          <ul className="space-y-3 text-body">
             {openSoon.slice(0, 6).map((s) => (
               <li key={s.id} className="flex items-start justify-between gap-2">
                 <span>
                   {s.package.name}
-                  <span className="block text-[12px] text-muted">{fmtRange(s.startAt, s.endAt)}</span>
+                  <span className="block text-caption text-muted">{fmtRange(s.startAt, s.endAt)}</span>
                 </span>
-                <Link href="/shifts/open" className="text-[13px] text-accent hover:underline">
+                <Link href="/shifts/open" className={cn(linkClass, "text-body")}>
                   Fill
                 </Link>
               </li>
@@ -251,11 +251,11 @@ export default async function WatchboardPage() {
         </Card>
 
         <Card>
-          <div className="mb-5">
-            <h2 className="text-[17px] font-medium">Hours by Package</h2>
-            <p className="mt-1 text-[13px] text-muted">Covered this week</p>
+          <div className="mb-6">
+            <h2 className="text-callout font-medium">Hours by Package</h2>
+            <p className="mt-1 text-body text-muted">Covered this week</p>
           </div>
-          {hourRows.length ? <HBars rows={hourRows} suffix=" h" /> : <p className="text-[14px] text-muted">No hours yet this week.</p>}
+          {hourRows.length ? <HBars rows={hourRows} suffix=" h" /> : <p className="text-body text-muted">No hours yet this week.</p>}
         </Card>
       </div>
     </Page>

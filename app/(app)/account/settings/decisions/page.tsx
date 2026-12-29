@@ -51,7 +51,7 @@ export default async function DecisionsPage() {
       ) : (
         <>
           <Label>LAST {DAYS} DAYS</Label>
-          <Table head={["", "Booked", ...COLUMNS.map((c) => c.head)]}>
+          <Table head={["Suggestion", "Booked", ...COLUMNS.map((c) => c.head)]}>
             {groups.map((g) => (
               <tr key={g.name}>
                 <Td>{g.name}</Td>
@@ -64,9 +64,9 @@ export default async function DecisionsPage() {
               </tr>
             ))}
           </Table>
-          {reasons.length ? <p className="mt-3 text-sm text-muted">Reasons given: {reasons.map((r) => `${r.label.toLowerCase()} (${r.n})`).join(", ")}.</p> : null}
+          {reasons.length ? <p className="mt-3 text-body text-muted">Reasons given: {reasons.map((r) => `${r.label.toLowerCase()} (${r.n})`).join(", ")}.</p> : null}
 
-          <div className="mt-10">
+          <div className="mt-12">
             <Label>LATEST</Label>
             <div className="space-y-2">
               {all.slice(0, SHOWN).map((d) => {
@@ -76,10 +76,10 @@ export default async function DecisionsPage() {
                   <article key={d.id} className="rounded-2xl border border-line bg-card p-4">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <Link href={`/shifts/${d.shiftId}`} className="hover:text-accent">
+                        <Link href={`/shifts/${d.shiftId}`} className="tap hover:text-accent">
                           {fullName(d.carer)} for {fmtRange(d.startAt, d.endAt)} at {d.package.name}
                         </Link>
-                        <p className="text-sm text-muted">
+                        <p className="text-body text-muted">
                           {d.first === true
                             ? "The first suggestion"
                             : d.first === null
@@ -87,7 +87,7 @@ export default async function DecisionsPage() {
                               : `${top ? `${fullName(top.carer)} was suggested first` : "Someone else was suggested first"}${d.rank ? `; ${d.carer.firstName} was number ${d.rank} of ${d.clearCount}` : ""}`}
                           {chosen?.blockers.length ? `. Flagged then: ${chosen.blockers.join(", ")}` : ""}
                         </p>
-                        <p className="text-xs text-faint">
+                        <p className="text-caption text-faint">
                           Booked {VIA[d.via] ?? d.via}, {ago(d.createdAt)}
                         </p>
                       </div>
@@ -96,7 +96,7 @@ export default async function DecisionsPage() {
                     <div className="mt-3 grid items-start gap-2 sm:grid-cols-2">
                       {d.options.length ? (
                         <Details summary="Who was suggested">
-                          <ol className="space-y-1 text-xs text-muted">
+                          <ol className="space-y-1 text-caption text-muted">
                             {d.options
                               .filter((o) => o.rank)
                               .map((o) => (
@@ -118,23 +118,23 @@ export default async function DecisionsPage() {
                 );
               })}
             </div>
-            {all.length > SHOWN ? <p className="mt-3 text-sm text-muted">Showing the latest {SHOWN} of {all.length}. The table counts them all.</p> : null}
+            {all.length > SHOWN ? <p className="mt-3 text-body text-muted">Showing the latest {SHOWN} of {all.length}. The table counts them all.</p> : null}
           </div>
         </>
       )}
       {reports.length ? (
-        <div className="mt-10">
+        <div className="mt-12">
           <Label>ANSWERS MARKED WRONG</Label>
           <div className="space-y-2">
             {reports.map((r) => (
               <Details key={r.id} summary={`${r.why}, ${ago(r.createdAt)}: ${r.question.slice(0, 80)}`}>
-                <p className="whitespace-pre-wrap text-sm text-muted">{r.answer}</p>
+                <p className="whitespace-pre-wrap text-body text-muted">{r.answer}</p>
               </Details>
             ))}
           </div>
         </div>
       ) : null}
-      <p className="mt-6 text-xs text-muted">Kept for two years, inside your organisation. Shifts made from a repeating week aren&apos;t logged, because nobody is choosing.</p>
+      <p className="mt-6 text-caption text-muted">Kept for two years, inside your organisation. Shifts made from a repeating week aren&apos;t logged, because nobody is choosing.</p>
     </Page>
   );
 }

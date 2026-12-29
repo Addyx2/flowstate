@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import type { FormState } from "@/components/ActionForm";
-import { buttonClass, inputClass } from "@/components/ui";
+import { buttonClass, inputClass, linkClass } from "@/components/ui";
 import type { CoverPlan } from "@/lib/cover";
 
 import { offerTexts, Texts } from "../../shifts/Texts";
@@ -39,15 +39,15 @@ export function Planner({ plan: made, demo }: { plan: CoverPlan; demo: boolean }
         </p>
       )}
       {done.ok ? (
-        <div className="rounded-2xl border border-line bg-card p-5">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-6">
           <p role="status">{done.ok}</p>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-body text-muted">
             See it on the{" "}
-            <Link href="/shifts/rotas" className="text-accent hover:underline">
+            <Link href="/shifts/rotas" className={linkClass}>
               rota
             </Link>
             . For anything still open,{" "}
-            <Link href="/shifts/open" className="text-accent hover:underline">
+            <Link href="/shifts/open" className={linkClass}>
               ask an agency
             </Link>
             .
@@ -60,12 +60,12 @@ export function Planner({ plan: made, demo }: { plan: CoverPlan; demo: boolean }
               const options = [...(s.pick ? [s.pick] : []), ...s.others];
               const chosen = options.find((o) => o.carerId === picks[s.shiftId]);
               return (
-                <li key={s.shiftId} className="flex flex-wrap items-start gap-x-6 gap-y-2 px-5 py-4">
+                <li key={s.shiftId} className="flex flex-wrap items-start gap-x-6 gap-y-2 px-6 py-4">
                   <div className="min-w-0 flex-1 basis-52">
-                    <Link href={`/shifts/${s.shiftId}`} className="hover:text-accent">
+                    <Link href={`/shifts/${s.shiftId}`} className="tap hover:text-accent">
                       {s.package}
                     </Link>
-                    <p className="text-sm text-muted">{s.when}</p>
+                    <p className="text-body text-muted">{s.when}</p>
                   </div>
                   <div className="w-full sm:w-80">
                     {options.length ? (
@@ -79,10 +79,10 @@ export function Planner({ plan: made, demo }: { plan: CoverPlan; demo: boolean }
                           ))}
                           <option value="open">Leave open</option>
                         </select>
-                        <p className="mt-1 text-xs text-muted">{chosen ? chosen.why.join(" · ") || "available" : "Nobody will be booked."}</p>
+                        <p className="mt-1 text-caption text-muted">{chosen ? chosen.why.join(" · ") || "available" : "Nobody will be booked."}</p>
                       </>
                     ) : (
-                      <p className="text-sm text-warn">Nobody is clear to work this, so it stays open. {s.stuck.length ? `Why: ${s.stuck.join(", ")}.` : ""}</p>
+                      <p className="text-body text-warn">Nobody is clear to work this, so it stays open. {s.stuck.length ? `Why: ${s.stuck.join(", ")}.` : ""}</p>
                     )}
                   </div>
                 </li>
@@ -93,10 +93,10 @@ export function Planner({ plan: made, demo }: { plan: CoverPlan; demo: boolean }
             <button type="button" disabled={pending || (!plan.away && !covered)} onClick={approve} className={buttonClass}>
               {pending ? "Working…" : `Approve: ${covered} of ${plan.steps.length} covered`}
             </button>
-            <p className="text-sm text-muted">Nothing changes until you approve. You can undo it for a day.</p>
+            <p className="text-body text-muted">Nothing changes until you approve. You can undo it for a day.</p>
           </div>
           {done.error ? (
-            <p role="alert" className="mt-3 text-sm text-bad">
+            <p role="alert" className="mt-3 text-body text-bad">
               {done.error}
             </p>
           ) : null}

@@ -62,14 +62,14 @@ export function ChatThread({
           className={cn(
             "assist-in",
             t.role === "user"
-              ? "ml-auto max-w-[85%] rounded-2xl rounded-br-md border border-line bg-subtle px-4 py-2.5"
+              ? "ml-auto max-w-[85%] rounded-2xl rounded-br border border-line bg-subtle px-4 py-3"
               : "max-w-[95%] px-1",
           )}
         >
           <p
             className={cn(
-              "whitespace-pre-wrap leading-relaxed",
-              compact ? "text-sm" : "text-[15px]",
+              "whitespace-pre-wrap",
+              compact ? "text-body" : "text-callout",
             )}
           >
             {hideObjectIds(t.text)}
@@ -79,10 +79,10 @@ export function ChatThread({
               key={p.id}
               className="mt-3 rounded-xl border border-accent/30 bg-accent-soft p-3"
             >
-              <p className="text-[12px] font-medium text-accent">
+              <p className="text-caption font-medium text-accent">
                 Proposed change
               </p>
-              <p className="my-1 whitespace-pre-line text-sm">{p.summary}</p>
+              <p className="my-1 whitespace-pre-line text-body">{p.summary}</p>
               {p.state === "pending" ? (
                 <div className="mt-2 flex gap-2">
                   <button
@@ -103,7 +103,7 @@ export function ChatThread({
               ) : (
                 <p
                   className={cn(
-                    "text-xs",
+                    "text-caption",
                     p.state === "done"
                       ? "text-ok"
                       : p.state === "failed"
@@ -116,7 +116,7 @@ export function ChatThread({
                     <button
                       type="button"
                       onClick={() => chat.undo(p.id, p.undoId!)}
-                      className="ml-2 text-accent underline-offset-2 hover:underline"
+                      className="tap ml-2 text-accent underline-offset-2 hover:underline"
                     >
                       Undo
                     </button>
@@ -144,14 +144,14 @@ export function ChatThread({
           <button
             type="button"
             onClick={chat.stop}
-            className={cn(ghostButtonClass, "py-1 text-[13px]")}
+            className={cn(ghostButtonClass, "py-1 text-body")}
           >
             Stop
           </button>
         </div>
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-bad">
+        <p role="alert" className="text-body text-bad">
           {error}
         </p>
       ) : null}
@@ -175,19 +175,19 @@ function AfterAnswer({
   onAgain?: () => void;
 }) {
   const [step, setStep] = useState<"idle" | "why" | "sent" | "failed">("idle");
-  const link = "text-[13px] text-muted hover:text-ink";
+  const link = "text-body text-muted hover:text-ink";
   if (step === "why")
     return (
       <div className="space-y-2 px-1">
-        <p className="text-[13px] text-muted">
+        <p className="text-body text-muted">
           What was wrong? Your admin will see this question and answer.
         </p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {WHY_WRONG.map((w) => (
             <button
               key={w}
               type="button"
-              className="rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-faint"
+              className="rounded-full border border-line bg-card px-3 py-1 text-body hover:border-faint"
               onClick={async () =>
                 setStep(
                   (await reportAnswer(chatId, w).catch(() => false))
@@ -217,7 +217,7 @@ function AfterAnswer({
           This was wrong
         </button>
       ) : (
-        <span role="status" className="text-[13px] text-muted">
+        <span role="status" className="text-body text-muted">
           {step === "sent"
             ? "Thank you. It's noted."
             : "That didn't save. Try later."}
@@ -232,7 +232,7 @@ function Working({ who }: { who: string }) {
   return (
     <div
       role="status"
-      className="assist-in flex items-center gap-2.5 px-1 text-[13px] text-muted"
+      className="assist-in flex items-center gap-3 px-1 text-body text-muted"
     >
       <svg
         viewBox="0 0 24 24"
@@ -301,7 +301,7 @@ export function Composer({
             e.currentTarget.form?.requestSubmit();
           }
         }}
-        className="max-h-40 min-h-[40px] w-full resize-none rounded-lg border border-line bg-field px-3 py-2 text-sm text-ink outline-none [field-sizing:content] placeholder:text-faint focus:border-faint"
+        className="max-h-40 min-h-control w-full resize-none rounded-lg border border-edge bg-field px-3 py-2 text-body text-ink [field-sizing:content] placeholder:text-faint focus:border-accent"
       />
       <button
         type="submit"

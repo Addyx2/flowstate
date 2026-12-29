@@ -118,16 +118,16 @@ export default async function PayersPage({
       />
       <Tabs tabs={PAYER_TABS} active="/office/payers" />
 
-      <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <aside className="space-y-2">
           <Link
             href="/office/payers?new=1"
-            className="mb-2 flex items-center justify-center rounded-lg border border-dashed border-line bg-card px-3 py-2 text-[13px] text-muted hover:border-faint hover:text-ink"
+            className="mb-2 flex items-center justify-center rounded-lg border border-dashed border-line bg-card px-3 py-2 text-body text-muted hover:border-faint hover:text-ink"
           >
             + New payer
           </Link>
           {payers.length === 0 ? (
-            <p className="px-1 text-[13px] text-muted">
+            <p className="px-1 text-body text-muted">
               No payers yet. Add the councils and people who pay for care.
             </p>
           ) : null}
@@ -143,17 +143,17 @@ export default async function PayersPage({
               )}
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="text-[14px] font-medium text-ink">{p.name}</p>
+                <p className="text-body font-medium text-ink">{p.name}</p>
                 {!p.active ? <Badge raw>Inactive</Badge> : null}
               </div>
-              <p className="mt-0.5 text-[12px] text-muted">
+              <p className="mt-1 text-caption text-muted">
                 {PAYER_KINDS[p.kind as keyof typeof PAYER_KINDS]?.split(
                   " (",
                 )[0] ?? p.kind}{" "}
                 · {p.contracts.length} contract
                 {p.contracts.length === 1 ? "" : "s"}
               </p>
-              <p className="text-[12px] text-faint">
+              <p className="text-caption text-faint">
                 {
                   PAYMENT_METHODS[
                     p.paymentMethod as keyof typeof PAYMENT_METHODS
@@ -168,7 +168,7 @@ export default async function PayersPage({
         <section className="min-w-0 space-y-6">
           {!payer ? (
             <Card>
-              <p className="mb-4 text-[15px] font-medium text-ink">New payer</p>
+              <p className="mb-4 text-callout font-medium text-ink">New payer</p>
               <PayerForm />
             </Card>
           ) : (
@@ -176,22 +176,22 @@ export default async function PayersPage({
               <Card>
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[12px] text-faint">Payer profile</p>
-                    <h2 className="font-serif text-[24px] text-ink">
+                    <p className="text-caption text-faint">Payer profile</p>
+                    <h2 className="font-serif text-title2 text-ink">
                       {payer.name}
                     </h2>
                   </div>
                   <div className="text-right">
-                    <p className="font-serif text-[22px] leading-none text-ink">
+                    <p className="font-serif text-title3 leading-none text-ink">
                       {money(outstanding?._sum.totalPence ?? 0)}
                     </p>
-                    <p className="text-[12px] text-muted">
+                    <p className="text-caption text-muted">
                       outstanding on {outstanding?._count ?? 0} issued invoice
                       {outstanding?._count === 1 ? "" : "s"}
                     </p>
                   </div>
                 </div>
-                <dl className="grid gap-x-6 gap-y-3 text-[13px] sm:grid-cols-3">
+                <dl className="grid gap-x-6 gap-y-3 text-body sm:grid-cols-3">
                   {[
                     [
                       "Who",
@@ -223,8 +223,8 @@ export default async function PayersPage({
                     </div>
                   ))}
                 </dl>
-                <details className="mt-5 border-t border-line pt-4">
-                  <summary className="cursor-pointer text-[13px] text-accent">
+                <details className="mt-6 border-t border-line pt-4">
+                  <summary className="tap cursor-pointer text-body text-accent">
                     Edit payer
                   </summary>
                   <div className="mt-4">
@@ -234,10 +234,10 @@ export default async function PayersPage({
               </Card>
 
               <Card>
-                <p className="mb-1 text-[15px] font-medium text-ink">
+                <p className="mb-1 text-callout font-medium text-ink">
                   Contracts
                 </p>
-                <p className="mb-4 text-[13px] text-muted">
+                <p className="mb-4 text-body text-muted">
                   Hours this week are visits done, then everything booked. When
                   more is booked than commissioned and no other payer covers it,
                   the visits show as unfunded on the Package and when you
@@ -252,7 +252,7 @@ export default async function PayersPage({
                         <li key={c.id} className="py-4">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <p className="text-[14px] font-medium text-ink">
+                              <p className="text-body font-medium text-ink">
                                 <Link
                                   href={`/packages/${c.packageId}`}
                                   className={linkClass}
@@ -261,7 +261,7 @@ export default async function PayersPage({
                                 </Link>{" "}
                                 · {c.service}
                               </p>
-                              <p className="text-[12px] text-muted">
+                              <p className="text-caption text-muted">
                                 {c.rateCard.name} · invoiced{" "}
                                 {CYCLES[c.cycle as Cycle]?.toLowerCase() ??
                                   c.cycle}
@@ -279,7 +279,7 @@ export default async function PayersPage({
                               ) : f ? (
                                 <span
                                   className={cn(
-                                    "text-[13px]",
+                                    "text-body",
                                     f.state === "over"
                                       ? "text-bad"
                                       : f.state === "under"
@@ -299,7 +299,7 @@ export default async function PayersPage({
                               {!ended && !c.endsOn ? (
                                 <form action={endContractAction}>
                                   <input type="hidden" name="id" value={c.id} />
-                                  <button className="text-[12px] text-muted hover:text-bad">
+                                  <button className="tap text-body text-muted hover:text-bad">
                                     End today
                                   </button>
                                 </form>
@@ -311,17 +311,17 @@ export default async function PayersPage({
                     })}
                   </ul>
                 ) : (
-                  <p className="text-[13px] text-muted">No contracts yet.</p>
+                  <p className="text-body text-muted">No contracts yet.</p>
                 )}
                 <details
                   className="mt-4 border-t border-line pt-4"
                   open={!payer.contracts.length}
                 >
-                  <summary className="cursor-pointer text-[13px] text-accent">
+                  <summary className="tap cursor-pointer text-body text-accent">
                     Add a contract
                   </summary>
                   {cards.length === 0 ? (
-                    <p className="mt-3 text-[13px] text-muted">
+                    <p className="mt-3 text-body text-muted">
                       Add a{" "}
                       <Link
                         href="/office/payers/rate-cards"
@@ -335,7 +335,7 @@ export default async function PayersPage({
                     <div className="mt-4">
                       <ActionForm
                         action={addContractAction}
-                        submit="Add contract"
+                        submit="Add contract" quiet
                       >
                         <input type="hidden" name="payerId" value={payer.id} />
                         <div className="grid gap-3 sm:grid-cols-2">

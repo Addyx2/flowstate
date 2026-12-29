@@ -72,14 +72,14 @@ export default async function NewCasePage({
       <Card className="max-w-3xl">
         <ActionForm action={reportCase} submit="Report case">
           <fieldset>
-            <legend className="mb-2 text-[13px] text-muted">
+            <legend className="mb-2 text-body text-muted">
               What kind of case?
             </legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {CATEGORIES.map((c) => (
                 <label
                   key={c}
-                  className="flex cursor-pointer gap-2.5 rounded-xl border border-line p-3 has-[:checked]:border-ink has-[:checked]:bg-subtle"
+                  className="flex cursor-pointer gap-3 rounded-xl border border-line p-3 has-[:checked]:border-ink has-[:checked]:bg-subtle"
                 >
                   <input
                     type="radio"
@@ -89,10 +89,10 @@ export default async function NewCasePage({
                     className="mt-1"
                   />
                   <span>
-                    <span className="block text-[14px] text-ink">
+                    <span className="block text-body text-ink">
                       {CATEGORY[c].label}
                     </span>
-                    <span className="block text-[12px] text-muted">
+                    <span className="block text-caption text-muted">
                       {CATEGORY[c].hint}
                     </span>
                   </span>
@@ -139,14 +139,14 @@ export default async function NewCasePage({
               placeholder="e.g. The 08:00 visit wasn't checked in. Office rang the carer at 08:20; car broke down."
             />
           </Field>
-          <p className="-mt-1 text-[12px] text-warn">
+          <p className="-mt-1 text-caption text-warn">
             No clinical or medication details here: Flowstate holds no care
             records. Record those in your care-records system and add its
             reference below.
           </p>
 
           {shift ? (
-            <div className="rounded-xl border border-line bg-subtle px-3 py-2 text-[13px]">
+            <div className="rounded-xl border border-line bg-subtle px-3 py-2 text-body">
               <input type="hidden" name="shiftId" value={shift.id} />
               Visit: {fmtRange(shift.startAt, shift.endAt)} ·{" "}
               {shift.package.name}

@@ -53,12 +53,12 @@ export default async function PackagesPage() {
             >
               <Card className="h-full transition hover:border-faint">
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-serif text-[24px] text-ink">{t.plural}</p>
-                  <span className="font-serif text-[28px] text-ink">{n}</span>
+                  <p className="font-serif text-title2 text-ink">{t.plural}</p>
+                  <span className="font-serif text-title2 text-ink">{n}</span>
                 </div>
-                <p className="mt-2 text-[14px] text-muted">{t.intro}</p>
+                <p className="mt-2 text-body text-muted">{t.intro}</p>
                 {t.members ? (
-                  <p className="mt-3 text-[13px] text-accent">
+                  <p className="mt-3 text-body text-accent">
                     {people}{" "}
                     {people === 1
                       ? t.members.singular.toLowerCase()

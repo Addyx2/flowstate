@@ -116,14 +116,12 @@ export function AssistPanel({ firstName }: { firstName: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`fixed bottom-5 right-5 z-40 inline-flex print:hidden items-center gap-2 rounded-full bg-ink py-2.5 pl-3.5 pr-4 text-sm font-medium text-white shadow-lg transition hover:bg-black ${chat.busy ? "assist-ring" : ""}`}
-        aria-label={
-          chat.busy ? "Open Assist (working on your request)" : "Open Assist"
-        }
+        className={`fixed bottom-4 right-4 min-h-11 z-40 inline-flex print:hidden items-center gap-2 rounded-full bg-ink py-3 pl-4 pr-4 text-body font-medium text-white shadow-lg transition hover:bg-black ${chat.busy ? "assist-ring" : ""}`}
+        aria-expanded={false}
       >
         <Spark className={`h-4 w-4 ${chat.busy ? "assist-spark" : ""}`} />
         {chat.busy ? "Working…" : "Assist"}
-        <kbd className="ml-1 hidden rounded bg-white/10 px-1.5 text-[10px] text-white/70 sm:inline">
+        <kbd aria-hidden="true" className="ml-1 hidden rounded bg-white/10 px-2 text-caption text-white/80 sm:inline">
           ⌘J
         </kbd>
       </button>
@@ -145,17 +143,17 @@ export function AssistPanel({ firstName }: { firstName: string }) {
             <span className="assist-sweep block h-full w-2/5 bg-accent" />
           </span>
         ) : null}
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ink text-white">
             <Spark
               className={`h-3.5 w-3.5 ${chat.busy ? "assist-spark" : ""}`}
             />
           </span>
-          <div className="min-w-0 leading-tight">
+          <div className="min-w-0">
             <div
               role="radiogroup"
               aria-label="Who to ask"
-              className="inline-flex rounded-full border border-line bg-subtle p-0.5 text-[12px]"
+              className="inline-flex rounded-full border border-line bg-subtle p-1 text-caption"
             >
               {(["ASSIST", "ASSOCIATE"] as const).map((m) => (
                 <button
@@ -168,13 +166,13 @@ export function AssistPanel({ firstName }: { firstName: string }) {
                     chat.reset();
                     setMode(m);
                   }}
-                  className={`rounded-full px-2.5 py-0.5 ${(chat.chat?.mode ?? mode) === m ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"}`}
+                  className={`tap rounded-full px-3 py-1 ${(chat.chat?.mode ?? mode) === m ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink"}`}
                 >
                   {m === "ASSIST" ? "Assist" : "Associate"}
                 </button>
               ))}
             </div>
-            <p className="mt-0.5 truncate text-[11px] text-muted">
+            <p className="mt-1 truncate text-caption text-muted">
               {chat.chat?.title ??
                 (associate
                   ? "Coordinates today's care with you"
@@ -182,12 +180,12 @@ export function AssistPanel({ firstName }: { firstName: string }) {
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1 text-[12px]">
+        <div className="flex shrink-0 items-center gap-1 text-caption">
           {chat.turns.length ? (
             <button
               type="button"
               onClick={chat.reset}
-              className="rounded-md px-2 py-1 text-muted hover:bg-hover hover:text-ink"
+              className="tap rounded-lg px-2 py-1 text-muted hover:bg-hover hover:text-ink"
             >
               New chat
             </button>
@@ -202,7 +200,7 @@ export function AssistPanel({ firstName }: { firstName: string }) {
                   ? "/persona"
                   : "/persona/assist"
             }
-            className="rounded-md px-2 py-1 text-muted hover:bg-hover hover:text-ink"
+            className="tap rounded-lg px-2 py-1 text-muted hover:bg-hover hover:text-ink"
           >
             Full page
           </Link>
@@ -210,7 +208,7 @@ export function AssistPanel({ firstName }: { firstName: string }) {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close Assist"
-            className="rounded-md px-2 py-1 text-muted hover:bg-hover hover:text-ink"
+            className="tap rounded-lg px-2 py-1 text-muted hover:bg-hover hover:text-ink"
           >
             ✕
           </button>
@@ -219,17 +217,17 @@ export function AssistPanel({ firstName }: { firstName: string }) {
 
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto px-4 py-5"
+        className="flex-1 overflow-y-auto px-4 py-6"
         aria-live="polite"
       >
         {chat.turns.length === 0 ? (
           <div className="mb-4">
-            <p className="font-serif text-[20px] text-ink">
+            <p className="font-serif text-title3 text-ink">
               {associate
                 ? `${firstName}, let's get today's care right.`
                 : `Hi ${firstName}, what do you need?`}
             </p>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-body text-muted">
               {associate
                 ? "Associate looks across today's visits, cover and checks, puts them in order and proposes a plan. You confirm every change."
                 : "Ask about this page or tell Assist what to do. Anything that changes a rota waits for you to confirm."}
@@ -263,7 +261,7 @@ export function AssistPanel({ firstName }: { firstName: string }) {
             inputRef={inputRef}
           />
         )}
-        <p className="mt-1.5 text-[11px] text-faint">
+        <p className="mt-2 text-caption text-faint">
           If anyone is in danger, ring 999. {associate ? "Associate" : "Assist"}{" "}
           can&apos;t call for help.
         </p>

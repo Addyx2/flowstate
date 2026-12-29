@@ -35,7 +35,7 @@ export function LinkMaker({
         disabled={pending}
         className={
           quiet
-            ? "text-[12px] text-accent hover:underline disabled:opacity-50"
+            ? "tap text-body text-accent hover:underline disabled:opacity-50"
             : children
               ? buttonClass
               : ghostButtonClass
@@ -43,18 +43,18 @@ export function LinkMaker({
       >
         {pending ? "Making…" : submit}
       </button>
-      {state.error ? <p className="text-sm text-bad">{state.error}</p> : null}
+      {state.error ? <p className="text-body text-bad">{state.error}</p> : null}
       {state.url ? (
-        <div className="flex flex-wrap items-center gap-2 border border-accent/30 bg-accent-soft p-2">
-          <code className="min-w-0 flex-1 break-all text-xs text-ink">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-accent/30 bg-accent-soft p-2">
+          <code className="min-w-0 flex-1 break-all text-caption text-ink">
             {state.url}
           </code>
           {state.ok ? (
-            <span className="text-[13px] text-muted">{state.ok}</span>
+            <span className="text-body text-muted">{state.ok}</span>
           ) : null}
           <button
             type="button"
-            className="label-title text-[13px] text-accent"
+            className="tap text-body text-accent"
             onClick={() => {
               navigator.clipboard?.writeText(state.url!).then(
                 () => setCopied(true),

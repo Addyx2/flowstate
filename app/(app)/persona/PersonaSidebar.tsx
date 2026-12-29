@@ -10,7 +10,7 @@ type Chat = { id: string; title: string; pinned: boolean };
 
 const row = (active: boolean) =>
   cn(
-    "flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[14px] transition-colors",
+    "flex min-h-9 items-center gap-3 rounded-lg px-3 py-2 text-body transition-colors",
     active
       ? "bg-card font-medium text-ink shadow-sm"
       : "text-muted hover:bg-hover hover:text-ink",
@@ -43,7 +43,7 @@ function Heading({
   open?: boolean;
 }) {
   const cls =
-    "flex w-full items-center gap-1 px-2.5 pb-1 pt-6 text-left text-[13px] font-medium text-muted";
+    "flex w-full items-center gap-1 px-3 pb-1 pt-6 text-left text-body font-medium text-muted";
   if (!onClick) return <p className={cls}>{children}</p>;
   return (
     <button
@@ -94,7 +94,7 @@ function ChatLinks({
           >
             <span className="min-w-0 flex-1 truncate">{c.title}</span>
             {c.pinned ? (
-              <span className="text-[12px] text-faint">Pinned</span>
+              <span className="text-caption text-faint">Pinned</span>
             ) : null}
           </Link>
         );
@@ -103,7 +103,7 @@ function ChatLinks({
         <button
           type="button"
           onClick={() => setAll(!all)}
-          className="block px-2.5 py-1.5 text-left text-[13px] text-muted hover:text-ink"
+          className="block px-3 py-2 text-left text-body text-muted hover:text-ink"
         >
           {all ? "Show less" : `Show ${chats.length - limit} more`}
         </button>
@@ -156,7 +156,7 @@ export function PersonaSidebar({
       <Link
         href="/persona"
         onClick={() => setMenu(false)}
-        className="mb-2 flex min-h-10 items-center gap-2.5 rounded-lg border border-line bg-card px-2.5 text-[14px] font-medium text-ink hover:border-faint"
+        className="mb-2 flex min-h-10 items-center gap-3 rounded-lg border border-line bg-card px-3 text-body font-medium text-ink hover:border-faint"
       >
         <Glyph d="M12 5v14M5 12h14" />
         New chat
@@ -182,7 +182,7 @@ export function PersonaSidebar({
           limit={12}
         />
       ) : (
-        <p className="px-2.5 py-1 text-[13px] text-muted">
+        <p className="px-3 py-1 text-body text-muted">
           Your chats with Associate appear here.
         </p>
       )}
@@ -200,7 +200,7 @@ export function PersonaSidebar({
           />
           <Link
             href="/persona/assist"
-            className="block px-2.5 py-1.5 text-[13px] text-muted hover:text-ink"
+            className="block px-3 py-2 text-body text-muted hover:text-ink"
           >
             {assist.length ? "All Assists" : "None yet. What is Assist?"}
           </Link>
@@ -213,11 +213,11 @@ export function PersonaSidebar({
     <>
       <nav
         aria-label="Persona"
-        className="sticky top-0 hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-line bg-subtle/60 px-2.5 py-5 lg:block"
+        className="sticky top-0 hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-line bg-subtle/60 px-3 py-6 lg:block"
       >
         <Link
           href="/persona"
-          className="block px-2.5 pb-3 font-serif text-[20px] text-ink"
+          className="block px-3 pb-3 font-serif text-title3 text-ink"
         >
           Persona
         </Link>
@@ -231,7 +231,7 @@ export function PersonaSidebar({
           type="button"
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
-          className="flex min-h-11 w-full items-center justify-between px-5 text-left text-[14px]"
+          className="flex min-h-11 w-full items-center justify-between px-6 text-left text-body"
         >
           <span>
             <span className="text-muted">Persona · </span>

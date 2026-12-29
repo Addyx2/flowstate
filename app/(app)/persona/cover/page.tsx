@@ -32,7 +32,7 @@ export default async function CoverPage({ searchParams }: { searchParams: Promis
         intro={q.open ? "Shifts in the next two days with nobody booked, and who could take each." : "Persona looks at every visit they have, finds who can take each one, and gives you one plan to approve. You don't need to say why they're off."}
       />
       {q.open ? null : (
-        <form className="mb-8 grid items-end gap-3 rounded-2xl border border-line bg-card p-5 sm:grid-cols-[1fr_auto_auto_auto]">
+        <form className="mb-8 grid items-end gap-3 rounded-2xl border border-line bg-card p-4 sm:p-6 sm:grid-cols-[1fr_auto_auto_auto]">
           <Field label="Who can't work?">
             <select name="carer" required defaultValue={q.carer ?? ""} className={inputClass}>
               <option value="" disabled>

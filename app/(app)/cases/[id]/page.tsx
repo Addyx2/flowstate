@@ -4,18 +4,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { CaseFactors } from "@/components/CaseFactors";
 import { AskAssociate } from "@/components/assist/AskAssociate";
-import {
-  Badge,
-  Card,
-  cn,
-  Details,
-  Field,
-  inputClass,
-  Label,
-  linkClass,
-  Page,
-  PageHeader,
-} from "@/components/ui";
+import { Badge, Card, cn, Details, Field, inputClass, Label, linkClass, Page, PageHeader, splitClass } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import {
   CATEGORY,
@@ -111,7 +100,7 @@ export default async function CasePage({
             <li key={s} className="text-center">
               <span
                 className={cn(
-                  "mb-1.5 block h-1.5 rounded-full",
+                  "mb-2 block h-1.5 rounded-full",
                   i <= at
                     ? c.stage === "RESOLVED"
                       ? "bg-ok"
@@ -121,7 +110,7 @@ export default async function CasePage({
               />
               <span
                 className={cn(
-                  "text-[12px]",
+                  "text-caption",
                   i === at ? "font-medium text-ink" : "text-muted",
                 )}
               >
@@ -148,14 +137,14 @@ export default async function CasePage({
               />
             ) : null}
             {done < c.steps.length ? (
-              <p className="w-full text-[12px] text-faint">
+              <p className="w-full text-caption text-faint">
                 {c.steps.length - done} of {c.steps.length} steps still open.
               </p>
             ) : null}
           </ActionForm>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[14px] text-ok">
+            <p className="text-body text-ok">
               Resolved {c.resolvedAt ? ago(c.resolvedAt) : ""}: {c.outcome}
             </p>
             <ActionForm action={moveStage} submit="Reopen" quiet>
@@ -166,7 +155,7 @@ export default async function CasePage({
         )}
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className={splitClass}>
         <div className="space-y-6">
           {c.stage !== "RESOLVED" ? (
             <CaseFactors agencyId={user.agencyId} caseId={c.id} />
@@ -176,7 +165,7 @@ export default async function CasePage({
               <Label>Steps</Label>
               <span
                 className={cn(
-                  "text-[13px]",
+                  "text-body",
                   done === c.steps.length ? "text-ok" : "text-muted",
                 )}
               >
@@ -188,7 +177,7 @@ export default async function CasePage({
                 <li key={s.id}>
                   <form
                     action={toggleStep}
-                    className="flex items-start gap-3 py-2.5"
+                    className="flex items-start gap-3 py-3"
                   >
                     <input type="hidden" name="id" value={c.id} />
                     <input type="hidden" name="stepId" value={s.id} />
@@ -204,17 +193,17 @@ export default async function CasePage({
                           : `Mark done: ${s.text}`
                       }
                       className={cn(
-                        "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[12px]",
+                        "tap flex size-5 shrink-0 items-center justify-center rounded border text-caption",
                         s.doneAt
                           ? "border-ok bg-ok text-white"
-                          : "border-line hover:border-faint",
+                          : "border-edge hover:border-ink",
                       )}
                     >
                       {s.doneAt ? "✓" : ""}
                     </button>
                     <span
                       className={cn(
-                        "text-[14px]",
+                        "text-body",
                         s.doneAt
                           ? "text-muted line-through decoration-faint"
                           : "text-ink",
@@ -228,7 +217,7 @@ export default async function CasePage({
             </ul>
             <div className="mt-3">
               <Details summary="Add a step">
-                <ActionForm action={newStep} submit="Add">
+                <ActionForm action={newStep} quiet submit="Add">
                   <input type="hidden" name="id" value={c.id} />
                   <input
                     name="text"
@@ -246,7 +235,7 @@ export default async function CasePage({
             <Label>Timeline</Label>
             <ActionForm
               action={postUpdate}
-              submit="Add update"
+              submit="Add update" quiet
               className="mb-4"
             >
               <input type="hidden" name="id" value={c.id} />
@@ -264,13 +253,13 @@ export default async function CasePage({
                 <li key={e.id}>
                   <p
                     className={cn(
-                      "text-[14px]",
+                      "text-body",
                       e.kind === "NOTE" ? "text-ink" : "text-muted",
                     )}
                   >
                     {e.body}
                   </p>
-                  <p className="text-[11px] text-faint">
+                  <p className="text-caption text-faint">
                     {e.author?.name ?? "Flowstate"} · {when.format(e.createdAt)}
                   </p>
                 </li>
@@ -281,7 +270,7 @@ export default async function CasePage({
 
         <aside className="space-y-6">
           <Card>
-            <p className="mb-3 text-[15px] font-medium text-ink">Work it through with Associate</p>
+            <p className="mb-3 text-callout font-medium text-ink">Work it through with Associate</p>
             <AskAssociate
               context={context}
               prompts={[
@@ -294,7 +283,7 @@ export default async function CasePage({
 
           <Card>
             <Label>Details</Label>
-            <dl className="space-y-2 text-[13px]">
+            <dl className="space-y-2 text-body">
               <div>
                 <dt className="text-faint">Happened</dt>
                 <dd>{when.format(c.occurredAt)}</dd>
@@ -352,7 +341,7 @@ export default async function CasePage({
             </dl>
             <div className="mt-4">
               <Details summary="Owner, severity and due date">
-                <ActionForm action={saveDetails} submit="Save">
+                <ActionForm action={saveDetails} quiet submit="Save">
                   <input type="hidden" name="id" value={c.id} />
                   <Field label="Owner">
                     <select
@@ -400,7 +389,7 @@ export default async function CasePage({
                 </ActionForm>
               </Details>
             </div>
-            <p className="mt-3 text-[12px] text-faint">
+            <p className="mt-3 text-caption text-faint">
               Owner: {c.owner?.name ?? "nobody"}
               {c.dueOn ? ` · due ${c.dueOn.toISOString().slice(0, 10)}` : ""}
             </p>

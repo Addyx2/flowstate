@@ -11,7 +11,7 @@ import { undoAction } from "./actions";
 export function Undo({ id, onDone }: { id: string; onDone: (said: string) => void }) {
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
-  if (error) return <span className="max-w-60 text-[13px] text-bad">{error}.</span>;
+  if (error) return <span className="max-w-60 text-body text-bad">{error}.</span>;
   return (
     <button
       type="button"

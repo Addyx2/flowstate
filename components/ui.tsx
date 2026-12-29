@@ -6,6 +6,16 @@ export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
+/** Text written in capitals, in sentence case; anything else as written, so names keep theirs. */
+function sentence(children: React.ReactNode): React.ReactNode {
+  const parts = Array.isArray(children) ? children : [children];
+  if (!parts.every((p) => typeof p === "string" || typeof p === "number"))
+    return children;
+  const text = parts.join("");
+  const plain = /[a-z]/.test(text) ? text : text.toLowerCase();
+  return plain.replace(/^\w/, (c) => c.toUpperCase());
+}
+
 /** "SHIFTS // OPEN" → "Shifts · Open" */
 function crumb(eyebrow: string) {
   return eyebrow
@@ -34,12 +44,12 @@ export function PageHeader({
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <p className="mb-1.5 text-[13px] text-faint">{crumb(eyebrow)}</p>
-        <h1 className="font-serif text-[34px] leading-tight tracking-[-0.01em] text-ink md:text-[40px]">
+        <p className="mb-2 text-body text-faint">{crumb(eyebrow)}</p>
+        <h1 className="font-serif text-title1 text-ink">
           {title}
         </h1>
         {intro ? (
-          <p className="mt-2 max-w-2xl text-[15px] text-muted">{intro}</p>
+          <p className="mt-2 max-w-2xl text-callout text-muted">{intro}</p>
         ) : null}
       </div>
       {actions ? (
@@ -51,7 +61,7 @@ export function PageHeader({
 
 export function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 md:px-10">{children}</div>
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6 lg:px-8 lg:pt-12">{children}</div>
   );
 }
 
@@ -64,19 +74,19 @@ export function Card({
 }) {
   return (
     <div
-      className={cn("rounded-2xl border border-line bg-card p-6", className)}
+      className={cn("rounded-2xl border border-line bg-card p-4 sm:p-6", className)}
     >
       {children}
     </div>
   );
 }
 
-/** A card's title. Written in any case; shown in sentence case. */
+/** A card's title. */
 export function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p className="label-title mb-3 text-[15px] font-medium text-ink">
-      {children}
-    </p>
+    <h2 className="mb-3 text-callout font-medium text-ink">
+      {sentence(children)}
+    </h2>
   );
 }
 
@@ -101,12 +111,11 @@ export function Badge({
   return (
     <span
       className={cn(
-        !raw && "label-title",
-        "inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium",
+        "inline-block whitespace-nowrap rounded-full px-2 py-1 text-caption font-medium",
         TONES[tone],
       )}
     >
-      {children}
+      {raw ? children : sentence(children)}
     </span>
   );
 }
@@ -124,16 +133,22 @@ export function Table({
     ? children.some(Boolean)
     : Boolean(children);
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-card">
-      <table className="w-full text-sm">
+    <div
+      role="group"
+      aria-label={`Table: ${head.filter(Boolean).join(", ")}`}
+      tabIndex={0}
+      className="relative overflow-x-auto rounded-2xl border border-line bg-card"
+    >
+      <table className="w-full text-body">
         <thead>
           <tr className="border-b border-line text-left">
             {head.map((h) => (
               <th
                 key={h}
-                className="px-4 py-3 text-[12px] font-normal text-faint"
+                scope="col"
+                className="px-4 py-3 text-caption font-normal text-faint"
               >
-                {h}
+                {h || <span className="sr-only">Actions</span>}
               </th>
             ))}
           </tr>
@@ -145,7 +160,7 @@ export function Table({
             <tr>
               <td
                 colSpan={head.length}
-                className="px-4 py-10 text-center text-muted"
+                className="px-4 py-12 text-center text-muted"
               >
                 {empty ?? "Nothing here yet."}
               </td>
@@ -173,13 +188,46 @@ export function Td({
   );
 }
 
+// Controls (docs/design/system.md): 40px high, 32px where they repeat in a row,
+// 44px by touch. The focus ring comes from globals.css.
+const control =
+  "inline-flex items-center justify-center gap-2 rounded-lg text-body transition disabled:opacity-50";
 export const inputClass =
-  "w-full rounded-lg border border-line bg-field px-3 py-2 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/10";
-export const buttonClass =
-  "rounded-lg bg-ink px-3.5 py-2 text-sm font-medium text-white transition hover:bg-black disabled:opacity-50";
-export const ghostButtonClass =
-  "rounded-lg border border-line bg-card px-3.5 py-2 text-sm text-ink transition hover:border-faint disabled:opacity-50";
-export const linkClass = "text-accent underline-offset-2 hover:underline";
+  "min-h-control w-full rounded-lg border border-edge bg-field px-3 py-2 text-body text-ink transition placeholder:text-faint focus:border-accent";
+/** The one main action on a screen. */
+export const buttonClass = `${control} min-h-control bg-ink px-4 py-2 font-medium text-white hover:bg-black`;
+/** Everything else. */
+export const ghostButtonClass = `${control} min-h-control border border-line bg-card px-4 py-2 text-ink hover:border-faint`;
+/** An action repeated on every row or card. */
+export const smallButtonClass = `${control} min-h-control-sm border border-line bg-card px-3 py-1 text-ink hover:border-faint`;
+/** A filter: one of several, the chosen one filled in. */
+export const chipClass = (on: boolean) =>
+  cn(
+    "inline-flex min-h-control-sm items-center gap-1 rounded-full border px-3 py-1 text-body transition disabled:opacity-50",
+    on
+      ? "border-ink bg-ink text-white"
+      : "border-line bg-card text-muted hover:border-faint hover:text-ink",
+  );
+/** Views of the same thing, side by side in one box. */
+export const segmentsClass =
+  "inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-line bg-card p-1";
+export const segmentClass = (on: boolean) =>
+  cn(
+    "inline-flex min-h-control-sm items-center gap-2 rounded-lg px-3 py-1 text-body transition",
+    on ? "bg-ink text-white" : "text-muted hover:bg-hover hover:text-ink",
+  );
+/** Main content with one side column, always 320px, below it until there's room. */
+export const splitClass =
+  "grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]";
+/** A message in a box; pair with a tone. */
+export const noticeClass = {
+  ok: "rounded-lg bg-ok-soft px-4 py-3 text-body text-ok",
+  warn: "rounded-lg bg-warn-soft px-4 py-3 text-body text-warn",
+  bad: "rounded-lg bg-bad-soft px-4 py-3 text-body text-bad",
+  info: "rounded-lg bg-subtle px-4 py-3 text-body text-ink",
+} as const;
+export const linkClass =
+  "tap text-accent underline-offset-2 hover:underline";
 
 export function Field({
   label,
@@ -190,7 +238,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[13px] text-muted">{label}</span>
+      <span className="mb-1 block text-body text-muted">{label}</span>
       {children}
     </label>
   );
@@ -204,26 +252,17 @@ export function Tabs({
   active: string;
 }) {
   return (
-    <nav className="mb-6 inline-flex flex-wrap gap-1 rounded-xl border border-line bg-card p-1">
+    <nav className={cn("mb-6", segmentsClass)}>
       {tabs.map((t) => (
         <Link
           key={t.href}
           href={t.href}
-          className={cn(
-            "rounded-lg px-3 py-1.5 text-[13px] transition",
-            active === t.href
-              ? "bg-ink text-white"
-              : "text-muted hover:bg-hover hover:text-ink",
-          )}
+          aria-current={active === t.href ? "page" : undefined}
+          className={segmentClass(active === t.href)}
         >
           {t.label}
           {t.count !== undefined ? (
-            <span
-              className={cn(
-                "ml-1.5",
-                active === t.href ? "text-white/60" : "text-faint",
-              )}
-            >
+            <span className={active === t.href ? "text-white/80" : "text-faint"}>
               {t.count}
             </span>
           ) : null}
@@ -235,7 +274,7 @@ export function Tabs({
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line bg-card/50 p-10 text-center text-sm text-muted">
+    <div className="rounded-2xl border border-dashed border-line bg-card/50 p-12 text-center text-body text-muted">
       {children}
     </div>
   );
@@ -250,7 +289,7 @@ export function Details({
 }) {
   return (
     <details className="group rounded-xl border border-line bg-card">
-      <summary className="cursor-pointer list-none px-4 py-3 text-sm text-ink marker:hidden">
+      <summary className="cursor-pointer list-none px-4 py-3 text-body text-ink marker:hidden">
         <span className="mr-2 inline-block text-faint transition group-open:rotate-90">
           ›
         </span>

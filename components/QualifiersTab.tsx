@@ -251,7 +251,7 @@ export async function QualifiersTab({
   return (
     <Card className="max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2.5 text-[15px] text-ink">
+        <p className="flex items-center gap-3 text-callout text-ink">
           <span
             className={cn(
               "h-2.5 w-2.5 rounded-full",
@@ -274,7 +274,8 @@ export async function QualifiersTab({
       {object.kind !== "shift" && scored.length ? (
         <div className="mt-4">
           <div
-            className="flex flex-wrap gap-1.5"
+            role="group"
+            className="-mx-1 flex flex-wrap"
             aria-label="Readiness of coming shifts"
           >
             {scored.map((s) => (
@@ -282,14 +283,16 @@ export async function QualifiersTab({
                 key={s.shift.id}
                 href={`/shifts/${s.shift.id}`}
                 title={`${fmtRange(s.shift.startAt, s.shift.endAt)} · ${object.kind === "carer" ? s.shift.package.name : fullName(s.shift.carer!)} · ${s.level}${s.reasons.length ? ` — ${s.reasons.join(" · ")}` : ""}`}
-                className={cn(
-                  "h-3 w-3 rounded-full transition hover:scale-125",
-                  DOT[READINESS_LIGHT[s.level]],
-                )}
-              />
+                className="flex size-6 items-center justify-center transition hover:scale-125"
+              >
+                <span
+                  className={cn("size-3 rounded-full", DOT[READINESS_LIGHT[s.level]])}
+                />
+                <span className="sr-only">{`${fmtRange(s.shift.startAt, s.shift.endAt)}, ${s.level}`}</span>
+              </Link>
             ))}
           </div>
-          <p className="mt-1.5 text-[12px] text-faint">
+          <p className="mt-2 text-caption text-faint">
             {scored.length} coming shift{scored.length === 1 ? "" : "s"}, next
             two weeks
           </p>
@@ -301,11 +304,11 @@ export async function QualifiersTab({
           {points.map((p) => (
             <li
               key={p.key}
-              className="flex items-start gap-3 py-2.5 text-[13px]"
+              className="flex items-start gap-3 py-3 text-body"
             >
               <span
                 className={cn(
-                  "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full",
+                  "mt-2 h-1.5 w-1.5 shrink-0 rounded-full",
                   p.severity === "fix" ? DOT.red : DOT.orange,
                 )}
                 aria-hidden
@@ -322,7 +325,7 @@ export async function QualifiersTab({
               {p.action ? (
                 <Link
                   href={p.action.href}
-                  className="shrink-0 text-accent hover:underline"
+                  className="tap shrink-0 text-accent hover:underline"
                 >
                   {p.action.label}
                 </Link>
@@ -333,11 +336,11 @@ export async function QualifiersTab({
       ) : null}
 
       {rapport.length && object.kind !== "shift" ? (
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-divider pt-3 text-[13px]">
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-divider pt-3 text-body">
           {rapport.slice(0, 8).map((r) => (
             <span
               key={r.key}
-              className="flex items-center gap-1.5"
+              className="flex items-center gap-2"
               title={r.why || undefined}
             >
               <span className="text-muted">{r.who}</span>
@@ -347,14 +350,14 @@ export async function QualifiersTab({
         </div>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3 border-t border-divider pt-3 text-[12px] text-faint">
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3 border-t border-divider pt-3 text-caption text-faint">
         <span>
           {clear.length
             ? `Clear: ${clear.join(", ")}`
             : "Qualifiers judge the work, never the person receiving care."}
         </span>
         <details className="group open:basis-full">
-          <summary className="cursor-pointer list-none text-accent">
+          <summary className="tap cursor-pointer list-none text-accent">
             What the levels mean
           </summary>
           <div className="mt-3 text-left">

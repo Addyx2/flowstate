@@ -12,7 +12,7 @@ function Shell({ agency, children }: { agency?: string; children: React.ReactNod
   return (
     <main className="min-h-screen px-4 py-12">
       <div className="mx-auto max-w-md">
-        <p className="mb-8 text-[13px] text-muted">{agency ? `${agency} · via ` : ""}<span className="font-serif text-[16px] text-ink">Flowstate</span></p>
+        <p className="mb-8 text-body text-muted">{agency ? `${agency} · via ` : ""}<span className="font-serif text-callout text-ink">Flowstate</span></p>
         {children}
       </div>
     </main>
@@ -25,7 +25,7 @@ export default async function PublicLink({ params }: { params: Promise<{ token: 
   if (!link || !live) {
     return (
       <Shell>
-        <h1 className="font-serif text-[28px] mb-2">This link has ended</h1>
+        <h1 className="font-serif text-title2 mb-2">This link has ended</h1>
         <p className="text-muted">Ask the person who sent it for a new one.</p>
       </Shell>
     );
@@ -35,7 +35,7 @@ export default async function PublicLink({ params }: { params: Promise<{ token: 
     const team = link.package.team.map((m) => ({ id: m.carer.id, name: `${m.carer.firstName} ${m.carer.lastName.charAt(0)}.` }));
     return (
       <Shell agency={link.agency.name}>
-        <h1 className="font-serif text-[28px] mb-2">Say thank you</h1>
+        <h1 className="font-serif text-title2 mb-2">Say thank you</h1>
         <p className="mb-6 text-muted">A few words go straight to the carer, and help {link.agency.name} recognise great care.</p>
         {team.length ? <PraiseForm token={token} team={team} defaultName={link.keyPerson?.name ?? ""} /> : <p>There&apos;s no one to thank yet.</p>}
       </Shell>
@@ -48,8 +48,8 @@ export default async function PublicLink({ params }: { params: Promise<{ token: 
     const ours = s.status !== "OPEN" ? await prisma.supplyRequest.findUnique({ where: { linkId: link.id }, select: { status: true, workerName: true } }) : null;
     return (
       <Shell agency={link.agency.name}>
-        <h1 className="font-serif text-[28px] mb-2">Can you cover this shift?</h1>
-        <dl className="mb-6 space-y-2 border border-line bg-card p-4 text-sm">
+        <h1 className="font-serif text-title2 mb-2">Can you cover this shift?</h1>
+        <dl className="mb-6 space-y-2 rounded-2xl border border-line bg-card p-4 text-body">
           <div className="flex justify-between gap-2">
             <dt className="text-muted">When</dt>
             <dd>{fmtRange(s.startAt, s.endAt)}</dd>
@@ -76,7 +76,7 @@ export default async function PublicLink({ params }: { params: Promise<{ token: 
 
   return (
     <Shell agency={link.agency.name}>
-      <h1 className="font-serif text-[28px]">Nothing to do here</h1>
+      <h1 className="font-serif text-title2">Nothing to do here</h1>
     </Shell>
   );
 }

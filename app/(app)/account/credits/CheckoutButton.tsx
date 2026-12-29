@@ -13,7 +13,7 @@ export function CheckoutButton({ name, value, className, children }: { name: "pl
         {pending ? "Opening…" : children}
       </button>
       {state.error ? (
-        <p role="alert" className="mt-1.5 text-[13px] text-bad">
+        <p role="alert" className="mt-2 text-body text-bad">
           {state.error}
         </p>
       ) : null}

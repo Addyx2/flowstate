@@ -1,16 +1,6 @@
 import { ActionForm } from "@/components/ActionForm";
 import { LinkMaker } from "@/components/LinkMaker";
-import {
-  Badge,
-  Card,
-  Field,
-  inputClass,
-  Label,
-  Page,
-  PageHeader,
-  Table,
-  Td,
-} from "@/components/ui";
+import { Badge, Card, cn, Field, inputClass, Label, Page, PageHeader, splitClass, Table, Td } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ago } from "@/lib/format";
@@ -54,8 +44,8 @@ export default async function OrganisationPage() {
         intro="Your organisation's name and the people who run it in Flowstate. Carers aren't here: they join through the Aultrum carer app."
       />
 
-      <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-5">
+      <div className="space-y-6">
+        <div className="space-y-6">
           <Table head={["Person", "Role", "Aultrum ID", ""]}>
             {people.map((p) => {
               const lastAdmin =
@@ -68,14 +58,14 @@ export default async function OrganisationPage() {
                   <Td>
                     <span className="text-ink">{p.name}</span>
                     {p.id === me.id ? (
-                      <span className="ml-1.5 text-[12px] text-faint">
+                      <span className="ml-2 text-caption text-faint">
                         (you)
                       </span>
                     ) : null}
-                    <span className="block text-[12px] text-muted">
+                    <span className="block text-caption text-muted">
                       {p.email}
                     </span>
-                    <span className="block text-[12px] text-faint">
+                    <span className="block text-caption text-faint">
                       {p.lastLoginAt
                         ? `Signed in ${ago(p.lastLoginAt)}`
                         : "Hasn't signed in yet"}
@@ -93,12 +83,13 @@ export default async function OrganisationPage() {
                         <select
                           name="role"
                           defaultValue={p.role}
-                          className="rounded-md border border-line bg-field px-2 py-1 text-[13px]"
+                          aria-label={`Role for ${p.name}`}
+                          className={cn(inputClass, "w-auto min-w-36 min-h-control-sm py-1")}
                         >
                           <option value="ADMIN">Admin</option>
                           <option value="COORDINATOR">Coordinator</option>
                         </select>
-                        <button className="text-[12px] text-accent hover:underline">
+                        <button className="tap text-body text-accent hover:underline">
                           Save
                         </button>
                       </form>
@@ -138,7 +129,7 @@ export default async function OrganisationPage() {
                             value={p.deactivatedAt ? "yes" : "no"}
                           />
                           <button
-                            className={`text-[12px] ${p.deactivatedAt ? "text-accent" : "text-muted hover:text-bad"}`}
+                            className={`tap text-body ${p.deactivatedAt ? "text-accent" : "text-muted hover:text-bad"}`}
                           >
                             {p.deactivatedAt
                               ? "Restore access"
@@ -154,10 +145,10 @@ export default async function OrganisationPage() {
           </Table>
 
           <Card>
-            <p className="mb-3 text-[15px] font-medium">
+            <p className="mb-3 text-callout font-medium">
               Signing in with Aultrum ID
             </p>
-            <ol className="list-decimal space-y-1.5 pl-5 text-[14px] text-muted">
+            <ol className="list-decimal space-y-2 pl-6 text-body text-muted">
               <li>
                 Add the person here with the email they use for Aultrum ID.
               </li>
@@ -175,7 +166,7 @@ export default async function OrganisationPage() {
           </Card>
         </div>
 
-        <div className="grid content-start gap-5 md:grid-cols-2 2xl:grid-cols-1">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
           <Card>
             <Label>Add someone</Label>
             <LinkMaker action={addMember} submit="Add">
@@ -208,21 +199,21 @@ export default async function OrganisationPage() {
           </Card>
 
           <Card>
-            <p className="mb-1 text-[15px] font-medium">Two-step sign-in</p>
-            <p className="mb-3 text-[13px] text-muted">
+            <p className="mb-1 text-callout font-medium">Two-step sign-in</p>
+            <p className="mb-3 text-body text-muted">
               {me.agency.requireTwoStep
                 ? "Required. Everyone signs in with Aultrum ID and an authenticator code; password sign-in is off."
                 : "When required, everyone signs in with Aultrum ID and an authenticator code, and password sign-in is turned off."}
             </p>
             {!me.agency.requireTwoStep && notLinked ? (
-              <p className="mb-3 text-[12px] text-warn">
+              <p className="mb-3 text-caption text-warn">
                 {notLinked}{" "}
                 {notLinked === 1 ? "person hasn't" : "people haven't"} linked
                 Aultrum ID yet; they'll need to before they can sign in.
               </p>
             ) : null}
             <ActionForm
-              action={setRequireTwoStep}
+              action={setRequireTwoStep} quiet
               submit={
                 me.agency.requireTwoStep
                   ? "Stop requiring two-step"
@@ -236,7 +227,7 @@ export default async function OrganisationPage() {
               />
             </ActionForm>
             {!me.lastTwoStepAt ? (
-              <p className="mt-2 text-[12px] text-faint">
+              <p className="mt-2 text-caption text-faint">
                 Turn on two-step in your Aultrum ID account and sign in with it
                 once first.
               </p>
@@ -244,14 +235,14 @@ export default async function OrganisationPage() {
           </Card>
 
           <Card>
-            <p className="mb-1 text-[15px] font-medium">Alerts</p>
-            <p className="mb-3 text-[13px] text-muted">
+            <p className="mb-1 text-callout font-medium">Alerts</p>
+            <p className="mb-3 text-body text-muted">
               When a watch in Persona → Associate comes true, it always shows in
               Flowstate. Choose how else it reaches people. Texts use the
               organisation's Pushbot number and spend credits.
             </p>
-            <ActionForm action={setNotifyChannels} submit="Save">
-              <label className="flex items-center gap-2 text-[14px]">
+            <ActionForm action={setNotifyChannels} quiet submit="Save">
+              <label className="flex items-center gap-2 text-body">
                 <input
                   type="checkbox"
                   name="email"
@@ -259,7 +250,7 @@ export default async function OrganisationPage() {
                 />{" "}
                 By email
               </label>
-              <label className="flex items-center gap-2 text-[14px]">
+              <label className="flex items-center gap-2 text-body">
                 <input
                   type="checkbox"
                   name="text"
@@ -272,9 +263,10 @@ export default async function OrganisationPage() {
 
           <Card>
             <Label>Organisation name</Label>
-            <ActionForm action={renameOrganisation} submit="Save">
+            <ActionForm action={renameOrganisation} quiet submit="Save">
               <input
                 name="name"
+                aria-label="Organisation name"
                 defaultValue={me.agency.name}
                 required
                 className={inputClass}
@@ -282,7 +274,7 @@ export default async function OrganisationPage() {
             </ActionForm>
           </Card>
 
-          <p className="px-1 text-[12px] text-faint md:col-span-2 2xl:col-span-1">
+          <p className="px-1 text-caption text-faint lg:col-span-2">
             Removing access signs the person out everywhere at once. There must
             always be at least one admin.
           </p>

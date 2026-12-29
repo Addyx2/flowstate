@@ -29,13 +29,13 @@ const chatHref = (mode: ChatMode, id: string) =>
 function ChatList({ chats }: { chats: ChatSummary[] }) {
   if (!chats.length)
     return (
-      <p className="mt-8 text-[14px] text-muted">
+      <p className="mt-8 text-body text-muted">
         No chats yet. Ask here, or press ⌘J on any page.
       </p>
     );
   return (
-    <section aria-labelledby="assist-chats" className="mt-10">
-      <h2 id="assist-chats" className="mb-2 text-[15px] font-medium text-ink">
+    <section aria-labelledby="assist-chats" className="mt-12">
+      <h2 id="assist-chats" className="mb-2 text-callout font-medium text-ink">
         Your chats
       </h2>
       <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
@@ -45,10 +45,10 @@ function ChatList({ chats }: { chats: ChatSummary[] }) {
             <li key={c.id}>
               <Link
                 href={chatHref("ASSIST", c.id)}
-                className="flex items-baseline justify-between gap-4 px-5 py-3 hover:bg-hover"
+                className="flex items-baseline justify-between gap-4 px-6 py-3 hover:bg-hover"
               >
-                <span className="truncate text-[15px] text-ink">{c.title}</span>
-                <span className="shrink-0 text-[13px] text-muted">
+                <span className="truncate text-callout text-ink">{c.title}</span>
+                <span className="shrink-0 text-body text-muted">
                   {c.pinned ? "Pinned · " : ""}
                   {day.format(new Date(c.updatedAt))}
                 </span>
@@ -56,7 +56,7 @@ function ChatList({ chats }: { chats: ChatSummary[] }) {
             </li>
           ))}
       </ul>
-      <p className="mt-2 text-[13px] text-muted">
+      <p className="mt-2 text-body text-muted">
         Only you can see these. They&apos;re deleted after 90 days without use.
       </p>
     </section>
@@ -115,7 +115,7 @@ export function Workspace({
       ) : (
         <Composer onSend={chat.send} busy={chat.busy} unsent={chat.unsent} />
       )}
-      <p className="mt-1.5 text-[12px] text-muted">
+      <p className="mt-2 text-caption text-muted">
         Don&apos;t type anyone&apos;s health details. If anyone is in danger,
         ring 999.
       </p>
@@ -141,12 +141,12 @@ export function Workspace({
 
   return (
     <section
-      className="mx-auto flex min-h-[calc(100dvh-7.5rem)] w-full max-w-3xl flex-col px-5 lg:min-h-dvh"
+      className="mx-auto flex min-h-[calc(100dvh-7.5rem)] w-full max-w-3xl flex-col px-4 sm:px-6 lg:min-h-dvh"
       aria-label={current?.title ?? "New chat"}
     >
       {current ? (
         <header className="sticky top-16 z-20 flex items-center justify-between gap-3 bg-canvas py-4 lg:top-0">
-          <h1 className="min-w-0 truncate text-[16px] font-medium text-ink">
+          <h1 className="min-w-0 truncate text-callout font-medium text-ink">
             {current.title}
           </h1>
           <ChatMenu key={`${current.title}-${current.pinned}`} chat={current} />
@@ -184,7 +184,7 @@ function ChatMenu({
     };
   }, [open]);
   const item =
-    "block w-full rounded-md px-3 py-2 text-left text-[14px] text-ink hover:bg-hover";
+    "block w-full rounded-lg px-3 py-2 text-left text-body text-ink hover:bg-hover";
   return (
     <div ref={box} className="relative shrink-0">
       <button
@@ -225,7 +225,7 @@ function ChatMenu({
                 className={inputClass}
                 aria-label="Chat name"
               />
-              <button className="text-[14px] text-accent">Save</button>
+              <button className="tap text-body text-accent">Save</button>
             </form>
           ) : (
             <div key="menu">
