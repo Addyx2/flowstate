@@ -13,7 +13,7 @@ import { whyAsk } from "@/lib/decisions";
 import { readShift, shiftTexts } from "@/lib/shift-texts";
 
 function refresh() {
-  for (const p of ["/shifts/rotas", "/shifts/open", "/shifts/manage", "/shifts/requests", "/persona/decisions", "/watchboard", "/workforce/teams"]) revalidatePath(p, "layout");
+  for (const p of ["/shifts/rotas", "/shifts/open", "/shifts/manage", "/shifts/requests", "/account/settings/decisions", "/watchboard", "/workforce/teams"]) revalidatePath(p, "layout");
 }
 
 /** Runs a change from the registry, as Assist's confirmed ones are (D79). */

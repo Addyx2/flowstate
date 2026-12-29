@@ -58,7 +58,6 @@ beside the page (D27).
 | Item | Route | Purpose |
 |---|---|---|
 | Assist | `/persona/assist` | AI assistant that answers and does work, with confirmation |
-| Decisions | `/persona/decisions` | Who was suggested for each shift, who was chosen, why, and how it went (D91) |
 | Pushbots | `/persona/pushbots` | The agency's texting bot for carers and office staff |
 | Associate | `/persona/associate` | Routines, each user's directives, and qualifying Packages or workforces |
 
@@ -77,7 +76,7 @@ _Hidden while the pilot runs (D54): set `NEXT_PUBLIC_ELEMENTS_ON=1` to show this
 
 | Item | Route | Purpose |
 |---|---|---|
-| Settings | `/account/settings` → `/account/settings/audit` | The audit log for now (D31); other settings join as tabs |
+| Settings | `/account/settings` → `/account/settings/audit` | The audit log (D31) and Decisions (`/account/settings/decisions`, D92), as tabs |
 | Integrations | `/account/integrations` | How Flowstate connects with other systems: live, by file (through Import) or planned (D26) |
 | Organisation | `/account/organisation` | The organisation's details, team and roles |
 | Links | `/account/links` | Manage everything published as a link (`spec/links.md`) |

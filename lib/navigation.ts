@@ -178,13 +178,6 @@ const ALL_SECTIONS: NavSection[] = [
         built: true,
       },
       {
-        href: "/persona/decisions",
-        label: "Decisions",
-        purpose:
-          "What Persona learns from: who the Aultrum Layers suggested for each shift, who was chosen, why, and how it went.",
-        built: true,
-      },
-      {
         href: "/persona/pushbots",
         label: "Pushbots",
         purpose:
@@ -424,6 +417,12 @@ export const QUICK_ACTIONS: {
     label: "Audit log",
     href: "/account/settings/audit",
     keywords: "history activity changes who did export",
+    adminOnly: true,
+  },
+  {
+    label: "Decisions: who was suggested and chosen",
+    href: "/account/settings/decisions",
+    keywords: "log why carer picked suggestion booking learn",
     adminOnly: true,
   },
 ];

@@ -27,6 +27,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Sidebar | `components/AppSidebar.tsx`, `lib/sidebar.ts` | **Done** (D55) — icons only by default with fly-outs; Expand at the top (or ⌘\) lists categories folded, click to show pages (D57) |
 | Search and Assist panel | `components/CommandPalette.tsx`, `components/assist/*`, `app/(app)/search` | **Done** (D27) — ⌘K search and go, ⌘J Assist beside any page |
 | Organisation | `/account/organisation`, `lib/password.ts`, `/login/set-password` | **Done** (D22) — add people, roles, remove access, set-password links |
+| Decision log | `/account/settings/decisions`, `lib/decisions.ts` | **Done** (D91, D92) — recorded on every booking; Associate raising what it shows is not built |
 | Audit log | `/account/settings/audit`, `lib/audit-format.ts` | **Done** (D31) — filter by area, pages, CSV export |
 | Integrations | `/account/integrations`, `lib/integrations/*` | **Done** (D26) — catalog (live / by file / planned), bank holidays from GOV.UK |
 | Import | `/account/import`, `lib/import.ts`, `lib/import-run.ts` | **Done** (D24) — carers, Packages, visits from CSV; preview first; care columns stripped |
@@ -111,7 +112,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
-| 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Decision log in Persona: who was suggested, chosen, why, how it went (D91) |
+| 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Decision log: who was suggested, chosen, why, how it went (D91); its page is in admin settings (D92) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Texts to carers offered on Open and Manage as well (D90) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | After a shift changes on the rota, a text is ready to send to each carer affected (D89) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Shifts can be moved: change the time in the side panel, or drag on the rota (D88) |

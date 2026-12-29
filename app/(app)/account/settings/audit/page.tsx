@@ -1,9 +1,11 @@
 import Link from "next/link";
 
-import { Badge, cn, ghostButtonClass, linkClass, Page, PageHeader, Table, Td } from "@/components/ui";
+import { Badge, cn, ghostButtonClass, linkClass, Page, PageHeader, Table, Tabs, Td } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { areaOf, areaWhere, AUDIT_AREAS, isAuditArea, isSensitive } from "@/lib/audit-format";
 import { prisma } from "@/lib/db";
+
+import { SETTINGS_TABS } from "../tabs";
 
 export const metadata = { title: "Audit log" };
 export const dynamic = "force-dynamic";
@@ -46,6 +48,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           </a>
         }
       />
+      <Tabs tabs={SETTINGS_TABS} active="/account/settings/audit" />
 
       <div className="mb-4 flex flex-wrap gap-1.5" role="navigation" aria-label="Filter by area">
         {[{ key: null, label: "All" }, ...AUDIT_AREAS].map((a) => (

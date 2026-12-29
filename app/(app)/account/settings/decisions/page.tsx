@@ -1,12 +1,13 @@
 import Link from "next/link";
 
-import { Badge, Details, Empty, Label, Page, PageHeader, Table, Td } from "@/components/ui";
-import { requireOffice } from "@/lib/auth";
+import { Badge, Details, Empty, Label, Page, PageHeader, Table, Tabs, Td } from "@/components/ui";
+import { requireAdmin } from "@/lib/auth";
 import { REASONS, VIA, type Reason } from "@/lib/decision-words";
 import { OUTCOMES, outcomeOf, readDecisions, tookFirst, type Outcome } from "@/lib/decisions";
 import { ago, fmtRange, fullName } from "@/lib/format";
 
-import { Why } from "../../shifts/Why";
+import { Why } from "../../../shifts/Why";
+import { SETTINGS_TABS } from "../tabs";
 
 export const metadata = { title: "Decisions" };
 
@@ -22,7 +23,7 @@ const COLUMNS: { head: string; of: Outcome[] }[] = [
 ];
 
 export default async function DecisionsPage() {
-  const user = await requireOffice();
+  const user = await requireAdmin();
   const now = new Date();
   const all = (await readDecisions(user.agencyId, DAYS, now)).map((d) => ({ ...d, outcome: outcomeOf(d, now), first: tookFirst(d) }));
   const groups = [
@@ -38,10 +39,11 @@ export default async function DecisionsPage() {
   return (
     <Page>
       <PageHeader
-        eyebrow="PERSONA // DECISIONS"
+        eyebrow="ACCOUNT // SETTINGS"
         title="Decisions"
-        intro="The Aultrum Layers set out what good care coordination looks like. This is the evidence: who was suggested for each shift, who was chosen, why, and how it went. It doesn't change suggestions by itself, and it isn't a score of anyone."
+        intro="Who was suggested for each shift, who was chosen, why, and how it went. Look here if a carer asks why they weren't chosen, or what you hold about them. It doesn't change suggestions by itself, and it isn't a score of anyone."
       />
+      <Tabs tabs={SETTINGS_TABS} active="/account/settings/decisions" />
       {all.length === 0 ? (
         <Empty>Nothing yet. Book someone on an open shift and it will show here.</Empty>
       ) : (

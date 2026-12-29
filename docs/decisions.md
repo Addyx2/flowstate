@@ -1134,3 +1134,13 @@ D73 and D74 where they differ:
   using it to train a model, or across organisations, needs contract terms, a
   data-protection assessment and a new decision first.
 - Recording never blocks a booking: if it fails, the booking stands.
+
+### D92 — The decision log works in the background; its page is for admins (29 Dec 2026)
+Supersedes D91 on where the page is; the rest of D91 stands.
+- Persona's panel holds what people use. A record of its own workings isn't one
+  of those, so Decisions is a tab beside the audit log
+  (`/account/settings/decisions`), for admins, for when someone asks why a carer
+  wasn't chosen or what is held about them.
+- Coordinators still get the one-press question after booking.
+- Later, once there are real bookings, Associate raises what the log shows in
+  the conversation, as a suggestion someone confirms. Not built.
