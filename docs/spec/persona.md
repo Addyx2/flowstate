@@ -18,7 +18,14 @@ Elements (see `spec/navigation.md`).
 background; admins can read it in Account → Settings (D92). The
 Aultrum Layers are the philosophy: what good care coordination means. The
 decision log is the evidence: who the Layers suggested, who was chosen, why,
-and how it went. People read it and change the rules; it changes none itself.
+and how it went. When it shows a pattern, Persona suggests a change on
+**Memory** and an admin decides (D95).
+
+**Efficiency** (D93) is how care is going beyond the Layers, empathy included.
+**Memory** (D95) is what the office has told it. **Cover** (D94) does a whole
+job in one approval. **Ethics and Character** (D96) are in every answer, and
+people can read them. In a chat you can stop an answer, try again, or say it
+was wrong; an admin sees those beside the decision log.
 
 Assist and Pushbots follow Pleasant's design (`/persona/assist`, Pushbots in
 Pleasant) — reuse the pattern, adapted to Packages.

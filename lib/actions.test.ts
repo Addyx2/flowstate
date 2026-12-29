@@ -144,7 +144,10 @@ test(
 test("Assist only sees the changes a role allows, and none in a routine", () => {
   const names = (role: string, readOnly = false) =>
     toolsFor(role, readOnly).filter((t) => t.name.startsWith("propose_"));
-  assert.equal(names("ADMIN").length, Object.keys(ACTIONS).length);
+  assert.equal(
+    names("ADMIN").length,
+    Object.values(ACTIONS).filter((a) => !a.hidden).length,
+  );
   assert.equal(names("CARER").length, 0);
   assert.equal(names("ADMIN", true).length, 0);
 });

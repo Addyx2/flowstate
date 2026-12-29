@@ -6,7 +6,9 @@ import { buttonClass, cn, ghostButtonClass } from "@/components/ui";
 
 import { hideObjectIds } from "@/lib/object-kinds";
 
-import type { Turn } from "./useAssistChat";
+import { reportAnswer } from "@/app/(app)/persona/assist/actions";
+
+import type { Turn, useAssistChat } from "./useAssistChat";
 
 export const STARTERS = [
   "What needs me today?",
@@ -23,25 +25,21 @@ export const ASSOCIATE_STARTERS = [
 
 /** The conversation, with proposed changes to confirm or decline. Used by the Assist page and panel. */
 export function ChatThread({
-  turns,
-  busy,
-  error,
-  onDecide,
+  chat,
   onStart,
   starters = STARTERS,
   compact = false,
   who = "Assist",
 }: {
-  turns: Turn[];
-  busy: boolean;
-  error: string | null;
-  onDecide: (id: string, approve: boolean) => void;
+  chat: ReturnType<typeof useAssistChat>;
   onStart: (text: string) => void;
   starters?: string[];
   compact?: boolean;
   /** Who is answering, named while it works. */
   who?: "Assist" | "Associate";
 }) {
+  const { turns, busy, error, decide: onDecide } = chat;
+  const last = turns.at(-1);
   return (
     <div className="space-y-4">
       {turns.length === 0 ? (
@@ -84,7 +82,7 @@ export function ChatThread({
               <p className="text-[12px] font-medium text-accent">
                 Proposed change
               </p>
-              <p className="my-1 text-sm">{p.summary}</p>
+              <p className="my-1 whitespace-pre-line text-sm">{p.summary}</p>
               {p.state === "pending" ? (
                 <div className="mt-2 flex gap-2">
                   <button
@@ -114,18 +112,117 @@ export function ChatThread({
                   )}
                 >
                   {p.note}
+                  {p.undoId ? (
+                    <button
+                      type="button"
+                      onClick={() => chat.undo(p.id, p.undoId!)}
+                      className="ml-2 text-accent underline-offset-2 hover:underline"
+                    >
+                      Undo
+                    </button>
+                  ) : null}
                 </p>
               )}
             </div>
           ))}
         </div>
       ))}
-      {busy ? <Working who={who} /> : null}
+      {!busy && chat.chat && last?.role === "assistant" ? (
+        <AfterAnswer
+          key={`${chat.chat.id}-${turns.length}`}
+          chatId={chat.chat.id}
+          onAgain={
+            last.proposals?.some((p) => p.state === "done")
+              ? undefined
+              : chat.again
+          }
+        />
+      ) : null}
+      {busy ? (
+        <div className="flex items-center gap-3">
+          <Working who={who} />
+          <button
+            type="button"
+            onClick={chat.stop}
+            className={cn(ghostButtonClass, "py-1 text-[13px]")}
+          >
+            Stop
+          </button>
+        </div>
+      ) : null}
       {error ? (
         <p role="alert" className="text-sm text-bad">
           {error}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+const WHY_WRONG = [
+  "The facts were wrong",
+  "It missed the point",
+  "Not how we'd do it",
+  "The way it was said",
+];
+
+/** Under the latest answer: ask for another, or say it was wrong. */
+function AfterAnswer({
+  chatId,
+  onAgain,
+}: {
+  chatId: string;
+  onAgain?: () => void;
+}) {
+  const [step, setStep] = useState<"idle" | "why" | "sent" | "failed">("idle");
+  const link = "text-[13px] text-muted hover:text-ink";
+  if (step === "why")
+    return (
+      <div className="space-y-2 px-1">
+        <p className="text-[13px] text-muted">
+          What was wrong? Your admin will see this question and answer.
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {WHY_WRONG.map((w) => (
+            <button
+              key={w}
+              type="button"
+              className="rounded-full border border-line bg-card px-3 py-1 text-[13px] hover:border-faint"
+              onClick={async () =>
+                setStep(
+                  (await reportAnswer(chatId, w).catch(() => false))
+                    ? "sent"
+                    : "failed",
+                )
+              }
+            >
+              {w}
+            </button>
+          ))}
+          <button type="button" className={link} onClick={() => setStep("idle")}>
+            Never mind
+          </button>
+        </div>
+      </div>
+    );
+  return (
+    <div className="flex gap-4 px-1">
+      {onAgain ? (
+        <button type="button" className={link} onClick={onAgain}>
+          Try again
+        </button>
+      ) : null}
+      {step === "idle" ? (
+        <button type="button" className={link} onClick={() => setStep("why")}>
+          This was wrong
+        </button>
+      ) : (
+        <span role="status" className="text-[13px] text-muted">
+          {step === "sent"
+            ? "Thank you. It's noted."
+            : "That didn't save. Try later."}
+        </span>
+      )}
     </div>
   );
 }

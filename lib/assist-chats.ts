@@ -6,6 +6,8 @@ import { prisma } from "./db";
 import type { Provider } from "./ai";
 import { MAX_HISTORY, runAssist } from "./assist";
 import { CreditsRefused, spend, spent } from "./credits";
+import { notesForPersona } from "./memory";
+import { usable } from "./undo";
 
 /** The person's own rules (Associate directives), which Assist follows in their chats. */
 export async function userRules(userId: string): Promise<string[]> {
@@ -46,6 +48,8 @@ export interface ChatView {
       summary: string;
       state: ProposalState;
       note?: string;
+      /** Set while it can still be undone (D94). */
+      undoId?: string;
     }[];
   }[];
 }
@@ -61,6 +65,10 @@ export interface ChatSummary {
 type Owner = { id: string; agencyId: string };
 
 export class ChatNotFound extends Error {}
+/** A change from that answer was already confirmed. */
+export class AnswerUsed extends Error {}
+/** They pressed Stop. */
+export class Stopped extends Error {}
 
 function stored(turns: unknown): StoredTurn[] {
   return Array.isArray(turns)
@@ -126,6 +134,17 @@ export async function chatView(
       })
     : [];
   const byId = new Map(actions.map((a) => [a.id, a]));
+  const undoIds = actions.flatMap((a) => a.undoId ?? []);
+  const canUndo = new Set(
+    undoIds.length
+      ? (
+          await prisma.changeUndo.findMany({
+            where: { id: { in: undoIds }, ...usable(user) },
+            select: { id: true },
+          })
+        ).map((u) => u.id)
+      : [],
+  );
   return {
     id: chat.id,
     title: chat.title,
@@ -157,6 +176,9 @@ export async function chatView(
                   summary: a.summary,
                   state,
                   ...(note ? { note } : {}),
+                  ...(a.undoId && canUndo.has(a.undoId)
+                    ? { undoId: a.undoId }
+                    : {}),
                 },
               ];
             }),
@@ -175,16 +197,39 @@ export async function sendMessage(
   id: string | null,
   text: string,
   providers?: Provider[],
-  opts: { readOnly?: boolean; title?: string; mode?: ChatMode } = {},
+  opts: {
+    readOnly?: boolean;
+    title?: string;
+    mode?: ChatMode;
+    /** Answer the last question again, in place of the last answer. */
+    again?: boolean;
+    /** Set when the person pressed Stop: nothing is saved. */
+    signal?: AbortSignal;
+  } = {},
 ): Promise<ChatView> {
-  const message = text.trim().slice(0, 4000);
   const existing = id
     ? await prisma.assistConversation.findFirst({
         where: { id, userId: user.id, agencyId: user.agencyId },
       })
     : null;
   if (id && !existing) throw new ChatNotFound();
-  const turns = stored(existing?.turns);
+  let turns = stored(existing?.turns);
+  let message = text.trim().slice(0, 4000);
+  if (opts.again) {
+    const last = turns.at(-2);
+    if (!last || last.role !== "user") throw new ChatNotFound();
+    // A change already confirmed from that answer stays in the chat, so it isn't answered over.
+    const ids = turns.at(-1)?.proposals ?? [];
+    if (
+      ids.length &&
+      (await prisma.assistAction.count({
+        where: { id: { in: ids }, status: { in: ["DONE", "RUNNING"] } },
+      }))
+    )
+      throw new AnswerUsed();
+    message = last.text;
+    turns = turns.slice(0, -2);
+  }
   // An odd count, ending with this question, so the history starts with a question too.
   const history = [
     ...turns.map((t) => ({ role: t.role, text: t.text })),
@@ -197,11 +242,18 @@ export async function sendMessage(
   const reply = await runAssist(user.agencyId, user.id, history, providers, {
     readOnly: opts.readOnly,
     rules: await userRules(user.id),
+    notes: await notesForPersona(user.agencyId),
     associate:
       (existing ? chatMode(existing.mode) : (opts.mode ?? "ASSIST")) ===
       "ASSOCIATE",
   });
   await spend(user.agencyId, "assist_turn", 1, undefined, user.id);
+  if (opts.signal?.aborted) {
+    await prisma.assistAction.deleteMany({
+      where: { id: { in: reply.proposals.map((p) => p.id) }, status: "PROPOSED" },
+    });
+    throw new Stopped();
+  }
   const answer: StoredTurn = {
     role: "assistant",
     text: reply.text,

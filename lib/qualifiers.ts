@@ -286,7 +286,7 @@ export interface ReadinessShift {
 
 export const MAX_SHIFT_HOURS = 12;
 export const MIN_REST_HOURS = 11;
-const TRAVEL_MPH = 20;
+export const TRAVEL_MPH = 20;
 
 export function readinessIssues(
   shifts: ReadinessShift[],

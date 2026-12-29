@@ -11,6 +11,7 @@ import { genderFit, preferenceWords } from "./gender";
 import { milesBetween } from "./geo";
 import {
   complianceGate,
+  RAPPORT_LOW,
   pairLevel,
   rapportPairs,
   readinessIssues,
@@ -23,6 +24,7 @@ import {
 } from "./elements-sync";
 import { releaseShift } from "./supply";
 import { addDays, londonTime } from "./time";
+import { readTuning, weights } from "./tuning";
 
 export type Result =
   | { ok: true; message: string }
@@ -596,20 +598,37 @@ export interface Suggestion {
   rapport: RapportLevel;
 }
 
+/** A booking a plan makes before anything is saved. */
+export interface PlannedShift {
+  id: string;
+  carerId: string;
+  packageId: string;
+  startAt: Date;
+  endAt: Date;
+  package: { name: string; lat: number | null; lng: number | null };
+}
+
 /** Rank carers for an open shift: team and Rapport first, then distance; blockers shown, never hidden. */
 export async function suggestCarers(
   agencyId: string,
   shiftId: string,
   now = new Date(),
+  /** While planning several shifts (D94): bookings the plan already makes, and who to leave out. */
+  plan: { taken?: PlannedShift[]; without?: string[] } = {},
 ): Promise<Suggestion[]> {
   const shift = await prisma.shift.findFirst({
     where: { id: shiftId, agencyId },
-    include: { package: { include: { team: true } }, jobRole: true },
+    include: {
+      package: { include: { team: true } },
+      jobRole: true,
+      agency: { select: { suggestTuning: true } },
+    },
   });
   if (!shift) return [];
+  const weigh = weights(readTuning(shift.agency.suggestTuning));
   const weekAgo = new Date(shift.startAt.getTime() - 7 * 86_400_000);
   const weekOn = new Date(shift.startAt.getTime() + 7 * 86_400_000);
-  const [carers, pairs, nearby, timeOff] = await Promise.all([
+  const [carers, pairs, booked, timeOff] = await Promise.all([
     prisma.carer.findMany({
       where: { agencyId, status: "ACTIVE" },
       include: { checks: true },
@@ -634,25 +653,41 @@ export async function suggestCarers(
       },
     }),
   ]);
+  const planned = new Set(plan.taken?.map((t) => t.id));
+  const nearby = [
+    ...booked.filter((b) => !planned.has(b.id)),
+    ...(plan.taken ?? []),
+  ];
   const team = new Set(shift.package.team.map((t) => t.carerId));
   const rapport = new Map(pairs.map((p) => [p.carerId, p.rapport]));
   const off = new Set(timeOff.map((t) => t.carerId));
 
   const out: Suggestion[] = [];
   for (const c of carers) {
+    if (plan.without?.includes(c.id)) continue;
     const reasons: string[] = [];
     const blockers: string[] = [];
     let score = 0;
+    const r = rapport.get(c.id);
     if (team.has(c.id)) {
-      score += 30;
+      // Being on the team doesn't make up for a pairing that isn't working.
+      if (!r || r.score >= RAPPORT_LOW) score += 30;
       reasons.push("on this Package's team");
     }
     const pair = pairs.find((p) => p.carerId === c.id);
-    const r = rapport.get(c.id);
-    if (r && pair && pair.stats.visits > 0) score += r.score / 3;
+    // Knowing each other helps; a pairing that hasn't been working counts against (D97).
+    if (r && pair && (pair.stats.visits > 0 || r.score < RAPPORT_LOW)) {
+      score += (r.score - RAPPORT_LOW) * weigh.rapport;
+      if (r.score < RAPPORT_LOW)
+        reasons.push("low Rapport with this person");
+      else
+        reasons.push(
+          `${pair.stats.visits} visit${pair.stats.visits === 1 ? "" : "s"} together`,
+        );
+    }
     const miles = milesBetween(c, shift.package);
     if (miles !== null) {
-      score -= miles * 1.5;
+      score -= miles * weigh.mile;
       reasons.push(`${miles.toFixed(1)} miles away`);
     }
     for (const s of [
@@ -685,23 +720,49 @@ export async function suggestCarers(
       reasons.push("matches the preferred carer gender");
     if (off.has(c.id)) blockers.push("on approved time off");
     const mine = nearby.filter((n) => n.carerId === c.id && n.id !== shift.id);
+    // Fewer different faces in a week (NICE asks for a small, familiar team).
+    // Kept small, so it never outweighs rest or weekly hours.
+    if (
+      (!r || r.score >= RAPPORT_LOW) &&
+      mine.some((n) => n.packageId === shift.packageId)
+    ) {
+      score += 6;
+      reasons.push("already going there around then");
+    }
+    if (weigh.hour) {
+      // Hours in the week around it: 3½ days either side.
+      const half = 3.5 * 86_400_000;
+      const hours = mine
+        .filter((n) => Math.abs(+n.startAt - +shift.startAt) < half)
+        .reduce((h, n) => h + (+n.endAt - +n.startAt) / 3_600_000, 0);
+      score -= hours * weigh.hour;
+      reasons.push(`${Math.round(hours)} hours booked that week`);
+    }
     if (mine.some((n) => n.startAt < shift.endAt && n.endAt > shift.startAt))
       blockers.push("already booked then");
     else {
-      const issues = readinessIssues(
-        [...mine, { ...shift, package: shift.package }].map((s) => ({
-          id: s.id,
-          startAt: s.startAt,
-          endAt: s.endAt,
-          lat: s.package.lat,
-          lng: s.package.lng,
-          label: s.package.name,
-        })),
-        c.maxWeeklyHours,
-      ).filter((i) => i.shiftId === shift.id);
-      for (const i of issues) {
+      const day = (list: typeof mine) =>
+        readinessIssues(
+          list.map((s) => ({
+            id: s.id,
+            startAt: s.startAt,
+            endAt: s.endAt,
+            lat: s.package.lat,
+            lng: s.package.lng,
+            label: s.package.name,
+          })),
+          c.maxWeeklyHours,
+        );
+      // What booking this would cause, including for the visits around it.
+      const already = new Set(day(mine).map((i) => i.shiftId + i.reason));
+      for (const i of day([...mine, shift])) {
+        if (already.has(i.shiftId + i.reason)) continue;
         score -= 15;
-        reasons.push(i.reason);
+        reasons.push(
+          i.shiftId === shift.id || i.reason.includes("this week")
+            ? i.reason
+            : `their next visit: ${i.reason}`,
+        );
       }
     }
     out.push({

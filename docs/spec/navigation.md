@@ -58,6 +58,8 @@ beside the page (D27).
 | Item | Route | Purpose |
 |---|---|---|
 | Assist | `/persona/assist` | AI assistant that answers and does work, with confirmation |
+| Efficiency | `/persona/efficiency` | How care is going beyond the Layers, empathy included (D93) |
+| Memory | `/persona/memory` | What the office has told Persona, and what its decisions suggest (D95) |
 | Pushbots | `/persona/pushbots` | The agency's texting bot for carers and office staff |
 | Associate | `/persona/associate` | Routines, each user's directives, and qualifying Packages or workforces |
 

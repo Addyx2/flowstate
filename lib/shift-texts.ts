@@ -52,25 +52,27 @@ export function draftsFor(before: ShiftNow, after: ShiftNow, now = new Date()): 
   return out;
 }
 
-/** The same, with why anyone can't be texted. */
-export async function shiftTexts(agencyId: string, before: ShiftNow | null, after: ShiftNow | null, now = new Date()): Promise<DraftText[]> {
-  if (!before || !after) return [];
-  const drafts = draftsFor(before, after, now);
-  if (!drafts.length) return [];
+/** Why someone can't be texted before a time, in words. Undefined when they can. */
+export async function problemFor(agencyId: string, now = new Date()) {
   const [demo, bot] = await Promise.all([isDemo(agencyId), prisma.pushbot.findUnique({ where: { agencyId } })]);
   const ready = demo || (smsConfigured() && !!bot?.enabled && !!bot.number);
-  return drafts.map(({ carer, message, before: by }) => ({
-    carerId: carer.id,
-    name: fullName(carer),
-    message,
-    problem: !ready
+  return (carer: { phone: string | null; smsOptOutAt: Date | null }, by: Date | null): string | undefined =>
+    !ready
       ? "texting isn't set up yet"
       : !toE164(carer.phone)
         ? "they have no mobile number"
         : carer.smsOptOutAt
           ? "they've turned texts off"
-          : !demo && nextTextingTime(now) >= by && by > now
+          : !demo && by && nextTextingTime(now) >= by && by > now
             ? "texts only go out from 8am, after this shift starts"
-            : undefined,
-  }));
+            : undefined;
+}
+
+/** The same, with why anyone can't be texted. */
+export async function shiftTexts(agencyId: string, before: ShiftNow | null, after: ShiftNow | null, now = new Date()): Promise<DraftText[]> {
+  if (!before || !after) return [];
+  const drafts = draftsFor(before, after, now);
+  if (!drafts.length) return [];
+  const problem = await problemFor(agencyId, now);
+  return drafts.map(({ carer, message, before: by }) => ({ carerId: carer.id, name: fullName(carer), message, problem: problem(carer, by) }));
 }

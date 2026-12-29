@@ -14,6 +14,8 @@ export interface FormState {
   texts?: DraftText[];
   /** Someone other than the first suggestion was booked (D91). */
   why?: AskWhy;
+  /** Set when it can be undone (D94). */
+  undoId?: string;
 }
 
 /** A form bound to a server action that returns { error } or { ok }. */

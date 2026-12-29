@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { AiError, AiNotSetUp } from "@/lib/ai";
-import { ChatNotFound, sendMessage } from "@/lib/assist-chats";
+import { AnswerUsed, ChatNotFound, sendMessage, Stopped } from "@/lib/assist-chats";
 import { getSessionUser } from "@/lib/auth";
 import { CreditsRefused } from "@/lib/credits";
 import { isOfficeRole } from "@/lib/permissions";
@@ -12,9 +12,11 @@ export const maxDuration = 120;
 
 const body = z.object({
   conversationId: z.string().min(1).max(64).nullable().optional(),
-  message: z.string().trim().min(1).max(4000),
+  message: z.string().trim().max(4000),
+  /** Answer the last question again. */
+  again: z.boolean().optional(),
   mode: z.enum(["ASSIST", "ASSOCIATE"]).optional(),
-});
+}).refine((b) => (b.again ? !!b.conversationId : !!b.message));
 
 /**
  * POST /api/assist {conversationId?, message, mode?}: the next turn of a saved chat
@@ -31,9 +33,11 @@ export async function POST(request: Request) {
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Bad request" }, { status: 400 });
   try {
-    return Response.json({ chat: await sendMessage(user, parsed.data.conversationId ?? null, parsed.data.message, undefined, { mode: parsed.data.mode }) });
+    return Response.json({ chat: await sendMessage(user, parsed.data.conversationId ?? null, parsed.data.message, undefined, { mode: parsed.data.mode, again: parsed.data.again, signal: request.signal }) });
   } catch (error) {
     if (error instanceof CreditsRefused) return Response.json({ error: error.message }, { status: error.reason === "limit" ? 429 : 402 });
+    if (error instanceof Stopped) return Response.json({ error: "Stopped" }, { status: 499 });
+    if (error instanceof AnswerUsed) return Response.json({ error: "You've already confirmed a change from that answer. Ask a new question instead." }, { status: 409 });
     if (error instanceof ChatNotFound) return Response.json({ error: "That chat was deleted. Start a new one." }, { status: 404 });
     if (error instanceof AiNotSetUp) {
       console.error("assist: no AI key is set (ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY)");

@@ -28,6 +28,7 @@ export const shiftActions: Record<string, Action> = {
     input: z.object({ shiftId: id, carerId: id }),
     audit: "shift.book",
     target: "Shift",
+    shifts: (i) => [i.shiftId],
     describe: async (i, { user }) => {
       const [s, c] = await Promise.all([
         shiftOf(user.agencyId, i.shiftId),
@@ -47,6 +48,7 @@ export const shiftActions: Record<string, Action> = {
     input: z.object({ shiftId: id }),
     audit: "shift.unassign",
     target: "Shift",
+    shifts: (i) => [i.shiftId],
     describe: async (i, { user }) => {
       const s = await shiftOf(user.agencyId, i.shiftId);
       return s?.carer
@@ -70,6 +72,7 @@ export const shiftActions: Record<string, Action> = {
     }),
     audit: "shift.move",
     target: "Shift",
+    shifts: (i) => [i.shiftId],
     describe: async (i, { user }) => {
       const [s, c] = await Promise.all([
         shiftOf(user.agencyId, i.shiftId),
@@ -111,6 +114,7 @@ export const shiftActions: Record<string, Action> = {
     }),
     audit: "shift.cancel",
     target: "Shift",
+    shifts: (i) => [i.shiftId],
     describe: async (i, { user }) => {
       const s = await shiftOf(user.agencyId, i.shiftId);
       return s

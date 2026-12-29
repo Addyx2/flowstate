@@ -1144,3 +1144,54 @@ Supersedes D91 on where the page is; the rest of D91 stands.
 - Coordinators still get the one-press question after booking.
 - Later, once there are real bookings, Associate raises what the log shows in
   the conversation, as a suggestion someone confirms. Not built.
+
+### D93 — Efficiency: Persona's library of quality social care beyond the Layers (29 Dec 2026)
+- The Layers ask whether a booking is right. Efficiency (`/persona/efficiency`,
+  `lib/efficiency.ts`) asks how the care around a person is going: familiar
+  faces, visits kept, on time, full time given, long enough, room to travel and
+  empathy. Each field says why it matters, its source, and what it can't tell.
+- Four weeks against the four before, and nothing below ten visits. It points
+  to Packages, never carers, and is not evidence of meeting any standard.
+- **Empathy** isn't a foundation like the Layers; it's something to work
+  towards. It comes only from what people said: praise and kind feedback
+  against complaints and requests for someone else, over 90 days. Two or more
+  concerns put a carer under "Worth a conversation", listed by name, with the
+  good said first and a supportive next step. Never a score, a rank or a label,
+  and it changes no suggestion.
+
+### D94 — Whole jobs and undo (29 Dec 2026)
+- "A carer can't work" is one job (`/persona/cover`, `lib/cover.ts`): every
+  visit they have, who could take each, counting what the plan has already
+  given out. One approval (`cover_shifts`) does it all and marks them away,
+  with no reason asked or kept. Visits that changed meanwhile are left alone.
+- Each morning after 6, if shifts in the next two days have nobody, the inbox
+  gets one item with a plan ready. It never books by itself.
+- Any change to shifts can be undone for 24 hours by the person who made it,
+  all together or not at all (`lib/undo.ts`). Never over a later change, once a
+  visit has started, or for an agency worker. It can't call back a text.
+
+### D95 — Memory, and learning from decisions (29 Dec 2026)
+- `/persona/memory` holds up to 60 short notes for everyone in the office. They
+  go into each answer as information, not instructions, and are checked for
+  care detail.
+- When someone else is chosen for the same reason often enough (20 bookings, 5
+  of that reason, a third of all reasons given), Persona suggests weighing
+  travel, knowing each other or shared hours more. An admin agrees or puts it
+  back. Supersedes D91's "it changes no suggestion" to that extent, and builds
+  what D92 left for later. It learns inside one organisation only.
+
+### D96 — Persona's Ethics and Character (29 Dec 2026)
+- `lib/character.ts` is the one source: the same words go into every answer and
+  onto "How Persona behaves" (`/persona/behaviour`). Written with the
+  government's "AI in social care" guidance (20 November 2026) in mind; nobody
+  has checked or approved it, and we don't say they have.
+
+### D97 — Test problems for Persona's judgement (29 Dec 2026)
+- `evals/cover-problems.ts`: 27 cover problems with the answers we expect, run
+  with the tests. `evals/behaviour.ts`: 24 awkward questions, asked of a real
+  AI with `npm run evals` (needs a key). The answers are drafts for experienced
+  coordinators to correct.
+- They changed the suggestions at once. Low Rapport now counts against a carer
+  instead of merely adding less, even on the team; whoever already goes there
+  that week is preferred, so people see fewer faces; and problems a booking causes for the visits
+  around it (weekly hours, travel to the next one) are now counted and shown.

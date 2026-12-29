@@ -4,6 +4,7 @@ import { Badge, Details, Empty, Label, Page, PageHeader, Table, Tabs, Td } from 
 import { requireAdmin } from "@/lib/auth";
 import { REASONS, VIA, type Reason } from "@/lib/decision-words";
 import { OUTCOMES, outcomeOf, readDecisions, tookFirst, type Outcome } from "@/lib/decisions";
+import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
 
 import { Why } from "../../../shifts/Why";
@@ -26,6 +27,7 @@ export default async function DecisionsPage() {
   const user = await requireAdmin();
   const now = new Date();
   const all = (await readDecisions(user.agencyId, DAYS, now)).map((d) => ({ ...d, outcome: outcomeOf(d, now), first: tookFirst(d) }));
+  const reports = await prisma.answerReport.findMany({ where: { agencyId: user.agencyId }, orderBy: { createdAt: "desc" }, take: 20 });
   const groups = [
     { name: "Took the first suggestion", rows: all.filter((d) => d.first === true) },
     { name: "Chose someone else", rows: all.filter((d) => d.first === false) },
@@ -120,6 +122,18 @@ export default async function DecisionsPage() {
           </div>
         </>
       )}
+      {reports.length ? (
+        <div className="mt-10">
+          <Label>ANSWERS MARKED WRONG</Label>
+          <div className="space-y-2">
+            {reports.map((r) => (
+              <Details key={r.id} summary={`${r.why}, ${ago(r.createdAt)}: ${r.question.slice(0, 80)}`}>
+                <p className="whitespace-pre-wrap text-sm text-muted">{r.answer}</p>
+              </Details>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <p className="mt-6 text-xs text-muted">Kept for two years, inside your organisation. Shifts made from a repeating week aren&apos;t logged, because nobody is choosing.</p>
     </Page>
   );

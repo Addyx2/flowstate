@@ -237,10 +237,7 @@ export function AssistPanel({ firstName }: { firstName: string }) {
           </div>
         ) : null}
         <ChatThread
-          turns={chat.turns}
-          busy={chat.busy}
-          error={chat.error}
-          onDecide={chat.decide}
+          chat={chat}
           onStart={chat.send}
           starters={associate ? ASSOCIATE_STARTERS : undefined}
           who={associate ? "Associate" : "Assist"}

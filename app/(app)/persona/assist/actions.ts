@@ -19,7 +19,7 @@ import { logRound, objectOfInput } from "@/lib/rounds";
 export async function decideProposal(
   id: string,
   approve: boolean,
-): Promise<{ ok: boolean; message: string }> {
+): Promise<{ ok: boolean; message: string; undoId?: string }> {
   const user = await requireOffice();
   // Only the person Assist proposed it to, only once.
   const mine = { id, agencyId: user.agencyId, userId: user.id };
@@ -48,6 +48,7 @@ export async function decideProposal(
     data: {
       status: result.ok ? "DONE" : "FAILED",
       result: result.ok ? result.message : result.error,
+      undoId: result.ok ? result.undoId : undefined,
     },
   });
   if (result.ok) {
@@ -68,7 +69,30 @@ export async function decideProposal(
     ])
       revalidatePath(p);
   }
-  return { ok: result.ok, message: result.ok ? result.message : result.error };
+  return result.ok
+    ? { ok: true, message: result.message, undoId: result.undoId }
+    : { ok: false, message: result.error };
+}
+
+const WHY_WRONG = ["The facts were wrong", "It missed the point", "Not how we'd do it", "The way it was said"];
+
+/** Marks the last answer in a chat as wrong, and keeps it so it can be put right. */
+export async function reportAnswer(chatId: string, why: string): Promise<boolean> {
+  const user = await requireOffice();
+  if (!WHY_WRONG.includes(why)) return false;
+  const chat = await chatView(user, String(chatId).slice(0, 64));
+  const answer = chat?.turns.at(-1);
+  if (!answer || answer.role !== "assistant") return false;
+  await prisma.answerReport.create({
+    data: {
+      agencyId: user.agencyId,
+      userId: user.id,
+      why,
+      question: (chat!.turns.at(-2)?.text ?? "").slice(0, 1000),
+      answer: answer.text.slice(0, 2000),
+    },
+  });
+  return true;
 }
 
 /** A saved chat, for the Assist panel. Null if it's gone or not yours. */

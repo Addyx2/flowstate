@@ -17,10 +17,13 @@ export function PersonaHome({
   greeting,
   items,
   summary,
+  open,
 }: {
   greeting: string;
   items: CareItem[];
   summary: string;
+  /** Shifts with nobody booked in the next 48 hours. */
+  open: number;
 }) {
   const router = useRouter();
   const [all, setAll] = useState(false);
@@ -37,10 +40,7 @@ export function PersonaHome({
     return (
       <div className="mx-auto w-full max-w-3xl px-5 py-10">
         <ChatThread
-          turns={chat.turns}
-          busy={chat.busy}
-          error={chat.error}
-          onDecide={chat.decide}
+          chat={chat}
           onStart={ask}
           who="Associate"
         />
@@ -64,6 +64,12 @@ export function PersonaHome({
         </p>
       ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
+        <Link
+          href="/persona/cover"
+          className="rounded-full border border-ink bg-card px-3 py-1.5 text-[13px] text-ink transition hover:bg-hover"
+        >
+          A carer can&apos;t work
+        </Link>
         {ASSOCIATE_STARTERS.map((s) => (
           <button
             key={s}
@@ -80,7 +86,20 @@ export function PersonaHome({
         <h2 id="needs-you" className="font-serif text-[22px] text-ink">
           {items.length ? "Needs you today" : "Nothing needs you right now"}
         </h2>
-        <p className="mb-3 mt-0.5 text-[14px] text-muted">{summary}</p>
+        <p className="mb-3 mt-0.5 text-[14px] text-muted">
+          {summary}
+          {open ? (
+            <>
+              {" · "}
+              <Link
+                href="/persona/cover?open=1"
+                className="text-accent hover:underline"
+              >
+                Plan cover
+              </Link>
+            </>
+          ) : null}
+        </p>
         {items.length ? (
           <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
             {shown.map((i) => (
@@ -128,7 +147,10 @@ export function PersonaHome({
 
       <p className="mt-8 text-[12px] text-muted">
         Associate proposes; you confirm every change. It holds no care records.
-        If anyone is in danger, ring 999.
+        If anyone is in danger, ring 999.{" "}
+        <Link href="/persona/behaviour" className="text-accent hover:underline">
+          How Persona behaves
+        </Link>
       </p>
     </div>
   );

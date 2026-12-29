@@ -178,6 +178,20 @@ const ALL_SECTIONS: NavSection[] = [
         built: true,
       },
       {
+        href: "/persona/efficiency",
+        label: "Efficiency",
+        purpose:
+          "How care is going beyond the Layers: familiar faces, visits kept, time given, travel and empathy.",
+        built: true,
+      },
+      {
+        href: "/persona/memory",
+        label: "Memory",
+        purpose:
+          "What your office has asked Persona to remember, and what it has learned from your decisions.",
+        built: true,
+      },
+      {
         href: "/persona/pushbots",
         label: "Pushbots",
         purpose:
@@ -380,6 +394,16 @@ export const QUICK_ACTIONS: {
     href: "/account/organisation",
     keywords: "people team user invite role",
     adminOnly: true,
+  },
+  {
+    label: "A carer can't work: plan their cover",
+    href: "/persona/cover",
+    keywords: "sick off absent away cover plan swap all shifts",
+  },
+  {
+    label: "How Persona behaves: ethics and character",
+    href: "/persona/behaviour",
+    keywords: "ai rules safe fair trust guidance",
   },
   {
     label: "Fill a shift by text",

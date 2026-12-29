@@ -8,6 +8,7 @@ import type { AskWhy } from "@/lib/decision-words";
 import type { DraftText } from "@/lib/shift-texts";
 
 import { textAboutShiftAction } from "./actions";
+import { Undo } from "./Undo";
 import { Why } from "./Why";
 
 const EVENT = "flowstate:shift-texts";
@@ -16,12 +17,13 @@ interface Offer {
   said: string;
   texts: DraftText[];
   why?: AskWhy;
+  undoId?: string;
 }
 
 /** Hands what follows a change (texts, and why) to the card below. True when there is anything. */
 export function offerTexts(result: FormState): boolean {
-  if (!result.ok || !(result.texts?.length || result.why)) return false;
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: { said: result.ok, texts: result.texts ?? [], why: result.why } satisfies Offer }));
+  if (!result.ok || !(result.texts?.length || result.why || result.undoId)) return false;
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { said: result.ok, texts: result.texts ?? [], why: result.why, undoId: result.undoId } satisfies Offer }));
   return true;
 }
 
@@ -57,7 +59,7 @@ function Draft({ text }: { text: DraftText }) {
 }
 
 /** After a shift changes: the carers it affects, with a text ready to check and send. */
-export function Texts({ demo }: { demo: boolean }) {
+export function Texts({ demo, onUndone }: { demo: boolean; onUndone?: () => void }) {
   const [offer, setOffer] = useState<(Offer & { n: number }) | null>(null);
   useEffect(() => {
     const on = (e: Event) => setOffer((old) => ({ ...(e as CustomEvent<Offer>).detail, n: (old?.n ?? 0) + 1 }));
@@ -72,9 +74,15 @@ export function Texts({ demo }: { demo: boolean }) {
         <p role="status" className="text-[14px]">
           {offer.said}
         </p>
-        <button type="button" onClick={() => setOffer(null)} className={`${ghostButtonClass} shrink-0`}>
-          Close
-        </button>
+        <div className="flex shrink-0 gap-2">
+          {offer.undoId ? <Undo key={offer.undoId} id={offer.undoId} onDone={(said) => {
+            setOffer({ said, texts: [], n: offer.n + 1 });
+            onUndone?.();
+          }} /> : null}
+          <button type="button" onClick={() => setOffer(null)} className={ghostButtonClass}>
+            Close
+          </button>
+        </div>
       </div>
       {offer.texts.map((t) => (
         <Draft key={`${offer.n}-${t.carerId}`} text={t} />

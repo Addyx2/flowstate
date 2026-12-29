@@ -147,6 +147,11 @@ model Agency {
   demoFor          User?                @relation("Demo", fields: [demoForId], references: [id], onDelete: Cascade)
   roundTasks       RoundTask[]
   decisions        Decision[]
+  teamNotes        TeamNote[]
+  undos            ChangeUndo[]
+  answerReports    AnswerReport[]
+  /// How much suggestions weigh travel, rapport and shared hours, once an admin has agreed a change (D95).
+  suggestTuning    Json?
 }
 
 model User {
@@ -297,6 +302,7 @@ model Package {
   members    PackageMember[]
   incidents  Incident[]
   decisions  Decision[]
+  teamNotes  TeamNote[]
   contracts  Contract[]
 
   @@index([agencyId])
@@ -564,6 +570,51 @@ model DecisionOption {
   @@index([carerId])
 }
 
+/// Something the whole office has told Persona to remember (D95). Never care details.
+model TeamNote {
+  id        String   @id @default(cuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  packageId String?
+  package   Package? @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  text      String   @db.VarChar(240)
+  byName    String
+  createdAt DateTime @default(now())
+
+  @@index([agencyId, createdAt])
+}
+
+/// What shifts were like before a change, so it can be put back within a day (D94).
+model ChangeUndo {
+  id        String    @id @default(cuid())
+  agencyId  String
+  agency    Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId    String
+  title     String    @db.VarChar(1000)
+  before    Json
+  after     Json
+  requestId String?
+  startedAt DateTime
+  createdAt DateTime  @default(now())
+  usedAt    DateTime?
+
+  @@index([agencyId, createdAt])
+}
+
+/// An answer someone marked as wrong, kept so it can be put right.
+model AnswerReport {
+  id        String   @id @default(cuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId    String
+  why       String
+  question  String   @db.VarChar(1000)
+  answer    String   @db.VarChar(2000)
+  createdAt DateTime @default(now())
+
+  @@index([agencyId, createdAt])
+}
+
 model AuditEvent {
   id         String   @id @default(cuid())
   agencyId   String
@@ -595,6 +646,8 @@ model AssistAction {
   result         String?
   /// The saved chat it was proposed in (D33).
   conversationId String?
+  /// Set when the change can be undone (D94).
+  undoId         String?
   createdAt      DateTime @default(now())
 
   @@index([conversationId])

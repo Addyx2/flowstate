@@ -3,14 +3,17 @@
 import { z } from "zod";
 
 import { caseForAssociate, openCasesForAssociate } from "../cases";
+import { planAway, planOpen } from "../cover";
 import { prisma } from "../db";
+import { efficiency, FIELDS } from "../efficiency";
 import { fmtRange, fullName } from "../format";
 import { fundingFor } from "../funding";
+import { teamNotes } from "../memory";
 import { computeLayers, pairLevel, rapportPairs } from "../qualifiers";
 import { comingUp, historyFor } from "../rounds";
 import { suggestCarers } from "../shifts";
 import { londonDayRange } from "../time";
-import { id, type Lookup } from "./action";
+import { day, id, type Lookup } from "./action";
 
 export const LOOKUPS: Record<string, Lookup> = {
   today_overview: {
@@ -61,6 +64,28 @@ export const LOOKUPS: Record<string, Lookup> = {
     description: "The coordinator's Rounds: what Associate has done for them lately (changes they confirmed, routine runs, close watches that came true, tasks done), and what's coming up (open tasks, routines, active watches), with the object each is about.",
     input: z.object({}),
   },
+  plan_cover: {
+    description:
+      "Works out a whole cover plan without changing anything. With carerId, from and to (YYYY-MM-DD, UK days): every visit that carer has, and who could take each. Without them: shifts nobody is booked on in the next 2 days. Then propose it with propose_cover_shifts.",
+    input: z.object({ carerId: id.optional(), from: day.optional(), to: day.optional() }),
+  },
+  efficiency: {
+    description:
+      "How care has gone over the last 4 weeks against the 4 before, as percentages: familiar faces, visits kept, on time, full time given, long enough, room to travel, and empathy (90 days). Says which Packages to look at first.",
+    input: z.object({}),
+  },
+  team_memory: {
+    description: "What the office has asked Persona to remember, with each noteId.",
+    input: z.object({}),
+  },
+  checks_expiring: {
+    description: "Active carers whose DBS, right to work or training has expired or expires in the next 60 days.",
+    input: z.object({}),
+  },
+  supply_requests: {
+    description: "Agency cover: shifts from today that supply agencies were asked about, and where each stands.",
+    input: z.object({}),
+  },
   package_funding: {
     description: "Who pays for care this week (D75): for one Package (packageId) or every Package with a payer, each contract's payer, service, rate card and hours commissioned, done and booked, and any visits beyond what's commissioned that no payer covers. Money and hours only.",
     input: z.object({ packageId: id.optional() }),
@@ -76,6 +101,44 @@ export async function runLookup(
 ): Promise<unknown> {
   const now = new Date();
   switch (name) {
+    case "plan_cover":
+      if (!input.carerId) return planOpen(agencyId, 2, now);
+      if (!input.from || !input.to) return { error: "Give the days from and to" };
+      return (
+        (await planAway(agencyId, String(input.carerId), String(input.from), String(input.to), now)) ?? {
+          error: "Check the carer and dates: up to a month at a time",
+        }
+      );
+    case "efficiency": {
+      const { readings, talks } = await efficiency(agencyId, now);
+      return {
+        fields: FIELDS.map((f) => {
+          const r = readings.find((x) => x.id === f.id)!;
+          return { field: f.name, measures: f.measures, percent: r.now ?? "not enough to say yet", fourWeeksBefore: r.before ?? "not enough to say", outOf: r.of, lookAt: r.look.map((l) => l.label), limits: f.limits };
+        }),
+        worthAConversation: talks.map((t) => ({ carer: t.name, said: t.said, idea: t.idea })),
+      };
+    }
+    case "team_memory":
+      return (await teamNotes(agencyId)).map((n) => ({ noteId: n.id, about: n.package?.name ?? null, text: n.text, from: n.byName }));
+    case "checks_expiring":
+      return (
+        await prisma.check.findMany({
+          where: { carer: { agencyId, status: "ACTIVE" }, expiresAt: { lte: new Date(now.getTime() + 60 * 86_400_000) } },
+          include: { carer: true },
+          orderBy: { expiresAt: "asc" },
+          take: 40,
+        })
+      ).map((c) => ({ carer: fullName(c.carer), carerId: c.carerId, check: c.name, expires: c.expiresAt!.toISOString().slice(0, 10), expired: c.expiresAt! < now }));
+    case "supply_requests":
+      return (
+        await prisma.supplyRequest.findMany({
+          where: { agencyId, shift: { endAt: { gte: now } } },
+          include: { shift: { include: { package: true } }, supplyAgency: true },
+          orderBy: { shift: { startAt: "asc" } },
+          take: 40,
+        })
+      ).map((r) => ({ shift: `${fmtRange(r.shift.startAt, r.shift.endAt)} at ${r.shift.package.name}`, agency: r.supplyAgency.name, status: r.status }));
     case "today_overview": {
       const { from: start, to: end } = londonDayRange(now);
       const visits = await prisma.shift.findMany({

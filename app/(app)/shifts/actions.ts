@@ -13,7 +13,7 @@ import { whyAsk } from "@/lib/decisions";
 import { readShift, shiftTexts } from "@/lib/shift-texts";
 
 function refresh() {
-  for (const p of ["/shifts/rotas", "/shifts/open", "/shifts/manage", "/shifts/requests", "/account/settings/decisions", "/watchboard", "/workforce/teams"]) revalidatePath(p, "layout");
+  for (const p of ["/shifts/rotas", "/shifts/open", "/shifts/manage", "/shifts/requests", "/account/settings/decisions", "/watchboard", "/workforce/teams", "/persona"]) revalidatePath(p, "layout");
 }
 
 /** Runs a change from the registry, as Assist's confirmed ones are (D79). */
@@ -22,7 +22,12 @@ async function act(name: string, input: Record<string, unknown>): Promise<FormSt
   const result = await runAction(name, input, { user, via: "form" });
   if (!result.ok) return { error: result.error };
   refresh();
-  return { ok: result.message };
+  return { ok: result.message, undoId: result.undoId };
+}
+
+/** Puts back a change to shifts just made. */
+export async function undoAction(undoId: string): Promise<FormState> {
+  return act("undo_change", { undoId });
 }
 
 /** The same, with a text ready for each carer it affects, and a question if the first suggestion was passed over. */

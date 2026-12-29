@@ -21,7 +21,15 @@ export interface Ctx {
 }
 
 export type Outcome =
-  | { ok: true; message: string; id?: string }
+  | {
+      ok: true;
+      message: string;
+      id?: string;
+      /** Time off this change added, so undoing takes it away again. */
+      requestId?: string;
+      /** Set when it can be undone (D94). */
+      undoId?: string;
+    }
   | { ok: false; error: string };
 
 export interface Action {
@@ -36,6 +44,10 @@ export interface Action {
   logged?: boolean;
   /** Only an admin may run it. */
   admin?: boolean;
+  /** The shifts it changes, so it can be undone. */
+  shifts?: (input: Record<string, any>) => string[];
+  /** Not offered to an AI. */
+  hidden?: boolean;
   /** The line shown for approval, or null if the ids aren't this organisation's. */
   describe: (
     input: Record<string, any>,

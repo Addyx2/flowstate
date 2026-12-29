@@ -123,10 +123,7 @@ export function Workspace({
   );
   const thread = (
     <ChatThread
-      turns={chat.turns}
-      busy={chat.busy}
-      error={chat.error}
-      onDecide={chat.decide}
+      chat={chat}
       onStart={chat.send}
       starters={mode === "ASSOCIATE" ? ASSOCIATE_STARTERS : undefined}
       who={who}

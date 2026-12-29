@@ -6,7 +6,10 @@ import { recordAudit } from "../audit";
 import { isOfficeRole } from "../permissions";
 import type { Action, Ctx, Outcome } from "./action";
 import { caseActions } from "./cases";
+import { keepUndo, snapshot } from "../undo";
+import { coverActions } from "./cover";
 import { decisionActions } from "./decisions";
+import { personaActions } from "./persona";
 import { pushbotActions } from "./pushbots";
 import { roundActions } from "./rounds";
 import { shiftActions } from "./shifts";
@@ -17,6 +20,8 @@ export { LOOKUPS, runLookup } from "./lookups";
 export const ACTIONS: Record<string, Action> = {
   ...shiftActions,
   ...decisionActions,
+  ...coverActions,
+  ...personaActions,
   ...caseActions,
   ...roundActions,
   ...pushbotActions,
@@ -57,7 +62,19 @@ export async function runAction(
       ok: false,
       error: parsed.error.issues[0]?.message ?? "Check the details.",
     };
+  const startedAt = new Date();
+  const before = action.shifts
+    ? await snapshot(ctx.user.agencyId, action.shifts(parsed.data))
+    : null;
   const result = await action.run(parsed.data, ctx);
+  if (result.ok && before)
+    result.undoId = await keepUndo(
+      ctx.user,
+      result.message,
+      before,
+      startedAt,
+      result.requestId,
+    );
   // The function behind some actions writes its own line; what came through Assist or a text always gets one that says so.
   if (result.ok && (ctx.via !== "form" || !action.logged))
     await recordAudit(ctx.user, {

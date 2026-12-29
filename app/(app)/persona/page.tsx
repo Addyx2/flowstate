@@ -38,6 +38,7 @@ export default async function PersonaPage() {
       greeting={`${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}, ${first}`}
       items={care.items}
       summary={summary}
+      open={care.open}
     />
   );
 }
