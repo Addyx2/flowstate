@@ -3,6 +3,6 @@
   "framework": "nextjs",
   "crons": [
     { "path": "/api/cron/bank-holidays", "schedule": "17 4 * * *" },
-    { "path": "/api/cron/associate", "schedule": "*/15 * * * *" }
+    { "path": "/api/cron/associate", "schedule": "23 5 * * *" }
   ]
 }
