@@ -1219,3 +1219,12 @@ rules on empathy stand.
   under the Equality Act, and an NIHR review found the evidence for matching by
   ethnicity equivocal at best. In a complaint, Persona asks whether it's about
   what happened or about who the carer is.
+
+### D99 — Associate's schedule runs on Vercel, not GitHub (29 Dec 2026)
+Supersedes the scheduling part of D34; the rest of D34 stands.
+- GitHub ran the 15-minute job only a few times a day, too late for reminders,
+  watches and shift offers. Vercel Cron now calls `/api/cron/associate` every
+  15 minutes (`vercel.json`) and `.github/workflows/associate.yml` is gone.
+- It needs only `CRON_SECRET` (16+ characters) on Vercel; no GitHub secrets.
+- It needs Vercel Pro: Hobby refuses to deploy a job that runs more than daily.
+- Uptime checks stay on GitHub: a check has to run from outside what it checks.

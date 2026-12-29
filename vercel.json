@@ -1,5 +1,8 @@
 {
   "buildCommand": "bash scripts/vercel-build.sh",
   "framework": "nextjs",
-  "crons": [{ "path": "/api/cron/bank-holidays", "schedule": "17 4 * * *" }]
+  "crons": [
+    { "path": "/api/cron/bank-holidays", "schedule": "17 4 * * *" },
+    { "path": "/api/cron/associate", "schedule": "*/15 * * * *" }
+  ]
 }

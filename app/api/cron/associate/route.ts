@@ -14,7 +14,7 @@ export const maxDuration = 60;
  * Runs due Associate routines, checks watches (D34) and moves Pushbots'
  * shift offers on to their next wave (D36). Once a day per organisation it
  * also reports active carers to Aultrum ID for billing (D77). Called every 15
- * minutes by .github/workflows/associate.yml with `Authorization: Bearer
+ * minutes by Vercel Cron (vercel.json, D99), which sends `Authorization: Bearer
  * $CRON_SECRET`. Refused without a secret of 16+ characters: routines use
  * Assist, which costs money to run.
  */

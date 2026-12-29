@@ -36,7 +36,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Audit log | `/account/settings/audit`, `lib/audit-format.ts` | **Done** (D31) — filter by area, pages, CSV export |
 | Integrations | `/account/integrations`, `lib/integrations/*` | **Done** (D26) — catalog (live / by file / planned), bank holidays from GOV.UK |
 | Import | `/account/import`, `lib/import.ts`, `lib/import-run.ts` | **Done** (D24) — carers, Packages, visits from CSV; preview first; care columns stripped |
-| Associate | `/persona` (home: ask + Care today, D71), `/persona/c/[id]`, `lib/care-today.ts`, Routines and watches at `/persona/associate`, `lib/associate.ts`, `lib/schedule.ts`, `app/api/cron/associate` | **Done** (D34) — routines, rules and watches; needs `CRON_SECRET` + the GitHub workflow's secrets to run on schedule |
+| Associate | `/persona` (home: ask + Care today, D71), `/persona/c/[id]`, `lib/care-today.ts`, Routines and watches at `/persona/associate`, `lib/associate.ts`, `lib/schedule.ts`, `app/api/cron/associate` | **Done** (D34) — routines, rules and watches; runs every 15 minutes by Vercel Cron (D99); needs `CRON_SECRET` on Vercel |
 | Cases | `/cases`, `lib/cases.ts`, `lib/case-kinds.ts` | **Done** (D72) — report, steps, timeline, four stages, owner and severity; Associate reads and proposes changes; demo cases seeded |
 | Rounds | `/persona/rounds`, `lib/rounds.ts`, `lib/objects.ts`, `components/assist/ObjectPicker.tsx` | **Done** (D73, D74, D76) — history of what Associate did (changes, routine runs, watches, tasks); tasks to tick off and what's running beside it; Add button in the ask box; Persona side panel, on phones too |
 | Pushbots | `/persona/pushbots`, `lib/pushbots.ts`, `lib/sms.ts`, `app/api/webhooks/pushbot/[id]` | **Built** (D36, D81) — shifts filled in waves, reminders, texts from the office with answers back to whoever wrote, numbers bought through Twilio. Tested against a stand-in; needs `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and Twilio's approved UK mobile bundle to really send |
@@ -67,7 +67,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
   for Preview and Development (both free plan, London `lhr1`) — D23. Builds migrate over the direct connection and seed
   demo data only into an empty database (`vercel.json`).
 - **Reset demo:** GitHub → Actions → *Reset demo* → Run workflow (type `reset demo`) replaces only the demo organisation (`admin@flowstate.demo`) with fresh data; other organisations are untouched. Needs repository secrets `PRODUCTION_DATABASE_URL` / `PREVIEW_DATABASE_URL` (Neon direct connection). Locally: `RESET_DEMO=1 npm run db:seed`.
-- **Neon compute:** the free plan's monthly allowance runs out if the database never sleeps. Uptime touches it hourly (D35); the Associate scheduler (every 15 minutes, once `CRON_SECRET` is set) keeps it awake, so move `flowstate-db` to a paid plan before turning that on or when the pilot starts.
+- **Neon compute:** the free plan's monthly allowance runs out if the database never sleeps. Uptime touches it hourly (D35); the Associate scheduler (Vercel Cron every 15 minutes; it only reaches the database once `CRON_SECRET` is set) wakes it each time, so move `flowstate-db` to a paid plan before turning that on or when the pilot starts.
 - `ANTHROPIC_API_KEY` on Vercel may be empty: Assist says "isn't set up" until a key is added.
 
 ## Next
@@ -78,7 +78,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
    Aultrum → Aultrum ID, then switch Peak on in Elements~~ — done 3 Dec 2026.
    Checked live: coordinators and carers both see Peak.
 2. **Shared demo sign-in** is closed in production (D86); admins use Demo in the sidebar.
-   **Infrastructure:** Vercel on a paid plan; check production `DATABASE_URL` is Neon's pooled address (builds already use the direct one).
+   **Infrastructure:** Vercel Pro (required to deploy: Hobby refuses the 15-minute job, D99); check production `DATABASE_URL` is Neon's pooled address (builds already use the direct one).
    **Settings on Vercel:** `ANTHROPIC_API_KEY` (Assist), `CRON_SECRET` and
    `APP_URL` (Associate), Twilio (Pushbots), `RESEND_API_KEY` (email),
    `SIGNUP_CODE`.
@@ -117,6 +117,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Associate's scheduled jobs moved from GitHub Actions to Vercel Cron (D99) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Efficiency rebuilt as background knowledge: determinants by class, drawn on by job type; skill mix and ethnic barriers added; its page removed (D98) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Persona: Efficiency with empathy, Ethics and Character, cover plans, undo, memory, learning, chat controls, test problems (D93–D97) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Decision log: who was suggested, chosen, why, how it went (D91); its page is in admin settings (D92) |
