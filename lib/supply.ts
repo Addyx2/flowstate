@@ -228,7 +228,7 @@ async function closeOthers(
   shiftId: string,
   keepId: string | null,
   note: string,
-) {
+): Promise<number> {
   const others = await prisma.supplyRequest.findMany({
     where: {
       shiftId,
@@ -237,7 +237,7 @@ async function closeOthers(
     },
     include: { supplyAgency: true },
   });
-  if (!others.length) return;
+  if (!others.length) return 0;
   await prisma.supplyRequest.updateMany({
     where: { id: { in: others.map((o) => o.id) } },
     data: { status: "CANCELLED" },
@@ -253,9 +253,10 @@ async function closeOthers(
       await sendEmail({
         agencyId: others[0]!.agencyId,
         to: o.supplyAgency.email,
-        subject: note.split(":")[0]!,
+        subject: note.split(". ")[0]!,
         text: note,
       }).catch(() => undefined);
+  return others.length;
 }
 
 /** After the visit: the hours the agency worker did. The visit is then done, and can be invoiced. */
@@ -382,10 +383,11 @@ export async function cancelBooking(
 export async function releaseShift(
   shiftId: string,
   note: string,
-): Promise<void> {
-  await closeOthers(shiftId, null, note);
+): Promise<number> {
+  const told = await closeOthers(shiftId, null, note);
   await prisma.supplyRequest.updateMany({
     where: { shiftId, status: "BOOKED" },
     data: { status: "CANCELLED" },
   });
+  return told;
 }

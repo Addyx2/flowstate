@@ -379,6 +379,9 @@ model Shift {
   breakMins      Int          @default(0)
   breakStartedAt DateTime?
   carerSignedAt  DateTime?
+  /// Where the rota put it, once it's been moved, so making that week again doesn't add it twice.
+  rotaStartAt    DateTime?
+  rotaEndAt      DateTime?
   createdAt      DateTime     @default(now())
 
   requests       ShiftRequest[]

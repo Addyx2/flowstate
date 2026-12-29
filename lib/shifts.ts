@@ -143,6 +143,146 @@ export async function unassignShift(
   };
 }
 
+/**
+ * Move a shift: another time, another carer, or both. Leave carerId out to keep
+ * whoever is on it; null leaves it open. Nothing changes unless all of it can.
+ */
+export async function moveShift(
+  agencyId: string,
+  shiftId: string,
+  to: { startAt: Date; endAt: Date; carerId?: string | null },
+  now = new Date(),
+): Promise<Result> {
+  const shift = await prisma.shift.findFirst({
+    where: { id: shiftId, agencyId },
+    include: { package: true, carer: true },
+  });
+  if (!shift) return { ok: false, error: "Shift not found" };
+  const carerId = to.carerId === undefined ? shift.carerId : to.carerId;
+  const { startAt, endAt } = to;
+  if (
+    startAt.getTime() === shift.startAt.getTime() &&
+    endAt.getTime() === shift.endAt.getTime()
+  ) {
+    if (carerId === shift.carerId)
+      return { ok: false, error: "It's already there" };
+    if (shift.checkInAt)
+      return { ok: false, error: "The carer has already checked in" };
+    return carerId
+      ? bookShift(agencyId, shiftId, carerId)
+      : unassignShift(agencyId, shiftId);
+  }
+
+  if (shift.status === "SUPPLIED")
+    return {
+      ok: false,
+      error:
+        "An agency worker is booked for that time. Cancel their booking in Supply first.",
+    };
+  if (shift.status !== "OPEN" && shift.status !== "BOOKED")
+    return { ok: false, error: "That shift is closed" };
+  if (shift.checkInAt)
+    return { ok: false, error: "The carer has already checked in" };
+  if (shift.endAt < now)
+    return { ok: false, error: "That shift has already ended" };
+  if (!(endAt > startAt))
+    return { ok: false, error: "The end must be after the start" };
+  if (endAt.getTime() - startAt.getTime() > 24 * 3_600_000)
+    return { ok: false, error: "A shift can't be longer than 24 hours" };
+  if (endAt < now) return { ok: false, error: "That time has already passed" };
+  // Carers have been texted the old time, and their YES would book the new one.
+  if (
+    await prisma.pushbotCampaign.findFirst({
+      where: { shiftId, status: "RUNNING" },
+    })
+  )
+    return {
+      ok: false,
+      error:
+        "Carers are being texted the old time. Stop filling it on the Pushbots page first.",
+    };
+  const carer = carerId
+    ? await prisma.carer.findFirst({ where: { id: carerId, agencyId } })
+    : null;
+  if (carerId) {
+    if (!carer) return { ok: false, error: "Carer not found" };
+    const gate = await complianceGate(agencyId, carerId);
+    if (gate) return { ok: false, error: `Can't book: ${gate}` };
+    const clash = await clashes(carerId, startAt, endAt, shift.id);
+    if (clash)
+      return {
+        ok: false,
+        error: `Clashes with ${fmtRange(clash.startAt, clash.endAt)} at ${clash.package.name}`,
+      };
+  }
+
+  // Only if it's still as we read it: someone may have booked or checked in meanwhile.
+  const { count } = await prisma.shift.updateMany({
+    where: {
+      id: shift.id,
+      status: shift.status,
+      carerId: shift.carerId,
+      checkInAt: null,
+      startAt: shift.startAt,
+      endAt: shift.endAt,
+    },
+    data: {
+      startAt,
+      endAt,
+      carerId,
+      status: carerId ? "BOOKED" : "OPEN",
+      ...(shift.rotaId && !shift.rotaStartAt
+        ? { rotaStartAt: shift.startAt, rotaEndAt: shift.endAt }
+        : {}),
+    },
+  });
+  if (!count)
+    return {
+      ok: false,
+      error: "Someone changed that shift just now. Look again.",
+    };
+
+  // A carer who said no to the old time can be offered the new one.
+  // (The texts themselves stay in the log.)
+  await prisma.shiftOffer.deleteMany({ where: { shiftId } });
+  const was = fmtRange(shift.startAt, shift.endAt);
+  const asked = await releaseShift(
+    shift.id,
+    `The shift ${was} is no longer needed at that time. Thank you, no need to answer.`,
+  );
+  if (carerId) await closeInbox(agencyId, `fill:${shift.id}`);
+
+  const off = carerId
+    ? await prisma.shiftRequest.findFirst({
+        where: {
+          carerId,
+          kind: "TIME_OFF",
+          status: "APPROVED",
+          startAt: { lt: endAt },
+          endAt: { gt: startAt },
+        },
+      })
+    : null;
+  const tell = [shift.carer, carer].filter(
+    (c, i, all) => c && all.findIndex((x) => x?.id === c.id) === i,
+  );
+  return {
+    ok: true,
+    message: [
+      `${shift.package.name}: ${was} is now ${fmtRange(startAt, endAt)}${carerId === shift.carerId ? "" : carer ? `, with ${fullName(carer)}` : ", left open"}.`,
+      off ? `${carer!.firstName} has approved time off then.` : "",
+      tell.length
+        ? `Let ${tell.map((c) => c!.firstName).join(" and ")} know: we haven't told them.`
+        : "",
+      asked
+        ? `The ${asked === 1 ? "agency" : "agencies"} you asked about the old time can no longer answer. Ask again if you still need cover.`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
 export async function cancelShift(
   agencyId: string,
   shiftId: string,
@@ -243,9 +383,12 @@ export async function generateFromRota(
     const exists = await prisma.shift.findFirst({
       where: {
         packageId: rota.packageId,
-        startAt,
-        endAt,
         status: { not: "CANCELLED" },
+        // There already, or moved from there by hand.
+        OR: [
+          { startAt, endAt },
+          { rotaId: rota.id, rotaStartAt: startAt, rotaEndAt: endAt },
+        ],
       },
     });
     if (exists) continue;

@@ -44,6 +44,15 @@ export async function cancelInPanelAction(_prev: FormState, formData: FormData):
   return act("cancel_shift", formInput(formData));
 }
 
+export async function moveInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return act("move_shift", formInput(formData));
+}
+
+/** A shift dropped somewhere else on the calendar. */
+export async function dropShiftAction(input: { shiftId: string; date: string; start: string; end: string; carerId?: string }): Promise<FormState> {
+  return act("move_shift", input);
+}
+
 export async function createShiftAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return act("create_shift", formInput(formData));
 }

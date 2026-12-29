@@ -7,8 +7,9 @@ import { prisma } from "@/lib/db";
 import { fmtRange, fmtTime, fullName } from "@/lib/format";
 import { bookedShiftScores } from "@/lib/qualifiers";
 import { suggestCarers } from "@/lib/shifts";
+import { londonDay } from "@/lib/time";
 
-import { bookAction, cancelInPanelAction, createShiftAction, unassignInPanelAction } from "../actions";
+import { bookAction, cancelInPanelAction, createShiftAction, moveInPanelAction, unassignInPanelAction } from "../actions";
 import { Avatar } from "./Block";
 import { Drawer } from "./Drawer";
 import { dayLabel, href, type View } from "./view";
@@ -114,6 +115,27 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
         <ActionForm action={unassignInPanelAction} submit={`Take ${s.carer?.firstName ?? "carer"} off, leave it open`} quiet>
           <input type="hidden" name="shiftId" value={s.id} />
         </ActionForm>
+      ) : null}
+      {canBook ? (
+        <Details summary="Change the time">
+          <ActionForm action={moveInPanelAction} submit="Change time" quiet>
+            <input type="hidden" name="shiftId" value={s.id} />
+            <Field label="Date">
+              <input name="date" type="date" required defaultValue={londonDay(s.startAt)} className={inputClass} />
+            </Field>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Start">
+                <input name="start" type="time" required defaultValue={fmtTime(s.startAt)} className={inputClass} />
+              </Field>
+              <Field label="End">
+                <input name="end" type="time" required defaultValue={fmtTime(s.endAt)} className={inputClass} />
+              </Field>
+            </div>
+            <p className="text-[12.5px] text-muted">
+              {s.carer ? `${s.carer.firstName} stays on it if they're free then. ` : ""}An end before the start means it finishes the next day.
+            </p>
+          </ActionForm>
+        </Details>
       ) : null}
       {["OPEN", "BOOKED", "SUPPLIED"].includes(s.status) && !s.checkInAt ? (
         <Details summary="Cancel this shift">

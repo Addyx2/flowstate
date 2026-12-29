@@ -8,6 +8,7 @@ import { addDays, londonDay, londonMonday, londonTime } from "@/lib/time";
 import { Legend } from "./Block";
 import { loadCalendar } from "./data";
 import { Day } from "./Day";
+import { Board } from "./Board";
 import { AddPanel, ShiftPanel } from "./Panel";
 import { Pattern } from "./Pattern";
 import { dayLabel, href, type Params, readView } from "./view";
@@ -74,7 +75,7 @@ export default async function RotasPage({ searchParams }: { searchParams: Promis
               Add a shift
             </Link>
           </div>
-          {v.view === "day" ? <Day cal={cal} day={v.date} v={v} openId={sp.shift} /> : <Week cal={cal} days={days} v={v} holidays={holidays.days} openId={sp.shift} />}
+          <Board by={v.by}>{v.view === "day" ? <Day cal={cal} day={v.date} v={v} openId={sp.shift} /> : <Week cal={cal} days={days} v={v} holidays={holidays.days} openId={sp.shift} />}</Board>
           <div className="mt-3">
             <Legend />
           </div>

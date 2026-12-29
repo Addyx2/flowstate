@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { cn } from "@/components/ui";
 import { initials } from "@/lib/calendar";
-import { fmtTime } from "@/lib/format";
+import { fmtRange, fmtTime } from "@/lib/format";
+import { londonDay } from "@/lib/time";
 
 import { type CalShift, type Row, who } from "./data";
 import { href, type View } from "./view";
@@ -59,15 +60,28 @@ export function Block({ shift: s, clash, row, v, open, className, style, compact
   const main = row.kind === "package" ? (person ?? "Nobody yet") : s.package.name;
   const second = row.kind === "agency" ? person : null;
   const full = [time, s.package.name, person ?? "nobody booked", s.jobRole?.name, state.label].filter(Boolean).join(", ");
+  const movable = (s.status === "OPEN" || s.status === "BOOKED") && !s.checkInAt && s.endAt.getTime() > Date.now();
+  const drag = movable
+    ? {
+        "data-shift": s.id,
+        "data-label": `${s.package.name}, ${fmtRange(s.startAt, s.endAt)}`,
+        "data-who": person ?? "",
+        "data-date": londonDay(s.startAt),
+        "data-start": fmtTime(s.startAt),
+        "data-end": fmtTime(s.endAt),
+      }
+    : {};
   return (
     <Link
+      {...drag}
+      draggable={movable}
       href={href(v, { shift: s.id })}
       scroll={false}
       prefetch={false}
       title={full}
       aria-label={full}
       style={style}
-      className={cn("block overflow-hidden rounded-lg border px-2 py-1.5 text-left leading-tight transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent", state.box, open && "ring-2 ring-accent", className)}
+      className={cn("block overflow-hidden rounded-lg border px-2 py-1.5 text-left leading-tight transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent", state.box, movable && "cursor-grab active:cursor-grabbing", open && "ring-2 ring-accent", className)}
     >
       <span className="flex items-center gap-1.5 whitespace-nowrap text-[11px] text-muted">
         <span className={cn("size-1.5 shrink-0 rounded-full", state.dot)} />

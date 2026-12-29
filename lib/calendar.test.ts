@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { clashes, lanes, lineClashes, segment } from "./calendar";
+import { clashes, dropTimes, lanes, lineClashes, segment } from "./calendar";
 import { londonTime } from "./time";
 
 const at = (day: string, time: string) => londonTime(day, time)!;
@@ -39,4 +39,17 @@ test("only the same carer's overlapping shifts clash", () => {
 test("a repeating Sunday night clashes with Monday morning", () => {
   const l = (id: string, weekday: number, startTime: string, endTime: string) => ({ id, carerId: "x", weekday, startTime, endTime });
   assert.deepEqual([...lineClashes([l("a", 6, "22:00", "07:00"), l("b", 0, "06:00", "09:00"), l("c", 0, "09:00", "10:00")])].sort(), ["a", "b"]);
+});
+
+test("dragging keeps the length, moves in quarter hours, and forgives a small slip between rows", () => {
+  const day = "2027-07-13";
+  const s = { date: day, start: "22:00", end: "06:00" };
+  const here = { day, fromDay: day, moved: 0, newRow: false };
+  assert.deepEqual(dropTimes(s, { ...here, moved: 0.6 }), { date: day, start: "22:30", end: "06:30", changed: true });
+  assert.equal(dropTimes(s, here).changed, false);
+  assert.equal(dropTimes(s, { ...here, moved: 0.2, newRow: true }).changed, false);
+  assert.deepEqual(dropTimes(s, { ...here, day: "2027-07-15" }), { date: "2027-07-15", start: "22:00", end: "06:00", changed: true });
+  assert.equal(dropTimes(s, { ...here, moved: 9 }).start, "23:45", "it stays on its day");
+  // Last night's shift, seen this morning, only changes hands.
+  assert.equal(dropTimes(s, { day: "2027-07-14", fromDay: "2027-07-14", moved: 2, newRow: true }).changed, false);
 });

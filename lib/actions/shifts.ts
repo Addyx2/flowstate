@@ -8,6 +8,7 @@ import {
   createShift,
   decideRequest,
   generateFromRota,
+  moveShift,
   unassignShift,
 } from "../shifts";
 import { addDays, londonMonday, londonTime } from "../time";
@@ -54,6 +55,51 @@ export const shiftActions: Record<string, Action> = {
     },
     run: async (i, { user }) => {
       const r = await unassignShift(user.agencyId, i.shiftId);
+      return r.ok ? { ...r, id: i.shiftId } : r;
+    },
+  },
+  move_shift: {
+    description:
+      "change a shift's day or times, and optionally who is on it. date YYYY-MM-DD, times HH:MM (24h, UK time). An end before the start is the next day. Leave carerId out to keep whoever is on it, or 'open' to leave it open.",
+    input: z.object({
+      shiftId: id,
+      date: day,
+      start: hhmm("Enter a start time"),
+      end: hhmm("Enter an end time"),
+      carerId: id.optional(),
+    }),
+    audit: "shift.move",
+    target: "Shift",
+    describe: async (i, { user }) => {
+      const [s, c] = await Promise.all([
+        shiftOf(user.agencyId, i.shiftId),
+        i.carerId && i.carerId !== "open"
+          ? carerOf(user.agencyId, i.carerId)
+          : null,
+      ]);
+      if (!s || (i.carerId && i.carerId !== "open" && !c)) return null;
+      const who = c
+        ? ` and give it to ${fullName(c)}`
+        : i.carerId === "open"
+          ? " and leave it open"
+          : s.carer
+            ? `, still with ${fullName(s.carer)}`
+            : "";
+      return `Move ${fmtRange(s.startAt, s.endAt)} at ${s.package.name} to ${i.date} ${i.start}–${i.end}${who}`;
+    },
+    run: async (i, { user }) => {
+      const startAt = londonTime(i.date, i.start);
+      const endAt = londonTime(
+        i.end <= i.start ? addDays(i.date, 1) : i.date,
+        i.end,
+      );
+      if (!startAt || !endAt)
+        return { ok: false, error: "Check the date and times" };
+      const r = await moveShift(user.agencyId, i.shiftId, {
+        startAt,
+        endAt,
+        carerId: i.carerId === "open" ? null : i.carerId,
+      });
       return r.ok ? { ...r, id: i.shiftId } : r;
     },
   },

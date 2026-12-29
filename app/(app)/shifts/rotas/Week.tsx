@@ -45,7 +45,7 @@ export function Week({ cal, days, v, holidays, openId }: { cal: Calendar; days: 
                 <RowHead row={r} />
               </th>
               {days.map((d) => (
-                <td key={d} className={cn("group relative h-[56px] border-b border-r border-divider p-1 align-top last:border-r-0", d === today && "bg-accent-soft/30", r.off.has(d) && "calendar-off")}>
+                <td key={d} {...(r.kind === "agency" ? {} : { "data-row": r.id, "data-row-name": r.name, "data-day": d })} className={cn("group relative h-[56px] border-b border-r border-divider p-1 align-top last:border-r-0", d === today && "bg-accent-soft/30", r.off.has(d) && "calendar-off")}>
                   <div className="space-y-1">
                     {r.off.has(d) ? <span className="block px-1 text-[11px] text-muted">Time off</span> : null}
                     {on(r.shifts, d).map((s) => (

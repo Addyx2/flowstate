@@ -70,6 +70,35 @@ export function lineClashes(lines: { id: string; carerId: string | null; weekday
   return out;
 }
 
+const clock = (mins: number) => {
+  const m = ((mins % DAY_MINS) + DAY_MINS) % DAY_MINS;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+};
+
+/**
+ * When a dragged shift would be. On the week it keeps its times and takes the
+ * new day; on the day timeline it moves in quarter hours. Going to another row,
+ * a small slip sideways isn't a change of time.
+ */
+export function dropTimes(
+  s: { date: string; start: string; end: string },
+  to: { day: string; fromDay: string; moved: number; newRow: boolean },
+): { date: string; start: string; end: string; changed: boolean } {
+  const days = Math.round((Date.parse(to.day) - Date.parse(to.fromDay)) / 86_400_000);
+  let by = Math.round(to.moved * 4) * 15;
+  if (to.newRow && Math.abs(by) <= 15) by = 0;
+  // It starts on the day shown, so it can't slide past either midnight.
+  const from = minutes(s.start);
+  const start = s.date === to.fromDay ? Math.min(DAY_MINS - 15, Math.max(0, from + by)) : from;
+  by = start - from;
+  return {
+    date: new Date(Date.parse(s.date) + days * 86_400_000).toISOString().slice(0, 10),
+    start: clock(start),
+    end: clock(minutes(s.end) + by),
+    changed: days !== 0 || by !== 0,
+  };
+}
+
 export const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]!.toUpperCase()).filter((_, i, all) => i === 0 || i === all.length - 1).join("");
 
 export const hoursLabel = (mins: number) => `${Math.round((mins / 60) * 10) / 10}h`;

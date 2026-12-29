@@ -46,6 +46,7 @@ export function Day({ cal, day, v, openId }: { cal: Calendar; day: string; v: Vi
                 <RowHead row={r} />
               </div>
               <div
+                {...(r.kind === "agency" ? {} : { "data-row": r.id, "data-row-name": r.name, "data-day": day, "data-hour": HOUR })}
                 className={cn("relative", r.off.has(day) && "calendar-off")}
                 style={{ width, minHeight: count * LANE + 8, backgroundImage: r.off.has(day) ? undefined : `repeating-linear-gradient(to right, var(--color-divider) 0 1px, transparent 1px ${HOUR}px)` }}
               >

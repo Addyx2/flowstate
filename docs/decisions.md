@@ -1082,3 +1082,19 @@ D73 and D74 where they differ:
   apply. Where things sit is worked out in `lib/calendar.ts`.
 - No dragging yet: a carer is changed from the panel, which says who can't
   work it and why. Changing a shift's time is still cancel and add.
+
+### D88 — A shift can be moved: from the side panel, or by dragging (29 Dec 2026)
+- One action, `move_shift` (`moveShift` in `lib/shifts.ts`), changes a shift's
+  day, times and carer together or not at all. The panel, dragging and Assist
+  all use it, so clashes and expired checks stop it everywhere. Supersedes the
+  last point of D87.
+- A shift someone has checked in to, that an agency worker covers, that is
+  being filled by text, or that has ended stays where it is.
+- Agencies asked about the old time are told it's no longer needed and their
+  links close. Carers offered the old time can be offered the new one.
+- Flowstate doesn't text the carer about the change; it reminds the office to
+  tell them.
+- `rotaStartAt`/`rotaEndAt` remember where the rota put a moved shift, so making
+  that week again doesn't add it twice.
+- Dragging: another day, another time (quarter hours, on Day), another carer, or
+  onto Open shifts. It asks before moving. Touch screens use the panel.
