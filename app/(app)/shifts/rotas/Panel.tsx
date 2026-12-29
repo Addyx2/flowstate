@@ -9,10 +9,10 @@ import { bookedShiftScores } from "@/lib/qualifiers";
 import { suggestCarers } from "@/lib/shifts";
 import { londonDay } from "@/lib/time";
 
-import { bookInPanelAction, cancelInPanelAction, createShiftAction, moveInPanelAction, unassignInPanelAction } from "../actions";
+import { bookAction, cancelAction, createShiftAction, moveAction, unassignAction } from "../actions";
+import { ShiftForm } from "../ShiftForm";
 import { Avatar } from "./Block";
 import { Drawer } from "./Drawer";
-import { ShiftForm } from "./ShiftForm";
 import { dayLabel, href, type View } from "./view";
 
 const STATUS = { OPEN: ["Open", "warn"], BOOKED: ["Booked", "info"], SUPPLIED: ["Agency worker", "info"], COMPLETED: ["Completed", "ok"], CANCELLED: ["Cancelled", "muted"] } as const;
@@ -48,7 +48,7 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
               <span className="block text-[12px] text-muted">{p.reasons.join(" · ") || "available"}</span>
             </span>
           </span>
-          <ShiftForm action={bookInPanelAction} submit="Book" quiet className="shrink-0">
+          <ShiftForm action={bookAction} submit="Book" quiet className="shrink-0">
             <input type="hidden" name="shiftId" value={s.id} />
             <input type="hidden" name="carerId" value={p.carerId} />
           </ShiftForm>
@@ -113,13 +113,13 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
         </Details>
       ) : null}
       {s.status === "BOOKED" && !s.checkInAt && !over ? (
-        <ShiftForm action={unassignInPanelAction} submit={`Take ${s.carer?.firstName ?? "carer"} off, leave it open`} quiet>
+        <ShiftForm action={unassignAction} submit={`Take ${s.carer?.firstName ?? "carer"} off, leave it open`} quiet>
           <input type="hidden" name="shiftId" value={s.id} />
         </ShiftForm>
       ) : null}
       {canBook ? (
         <Details summary="Change the time">
-          <ShiftForm action={moveInPanelAction} submit="Change time" quiet>
+          <ShiftForm action={moveAction} submit="Change time" quiet>
             <input type="hidden" name="shiftId" value={s.id} />
             <Field label="Date">
               <input name="date" type="date" required defaultValue={londonDay(s.startAt)} className={inputClass} />
@@ -140,7 +140,7 @@ export async function ShiftPanel({ agencyId, id, v }: { agencyId: string; id: st
       ) : null}
       {["OPEN", "BOOKED", "SUPPLIED"].includes(s.status) && !s.checkInAt ? (
         <Details summary="Cancel this shift">
-          <ShiftForm action={cancelInPanelAction} submit="Cancel shift" quiet>
+          <ShiftForm action={cancelAction} submit="Cancel shift" quiet>
             <input type="hidden" name="shiftId" value={s.id} />
             <Field label="Who cancelled">
               <select name="by" className={inputClass}>

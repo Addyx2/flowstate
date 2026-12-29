@@ -5,13 +5,13 @@ import { requireOffice } from "@/lib/auth";
 import { agencyBankHolidays } from "@/lib/integrations/bank-holidays";
 import { addDays, londonDay, londonMonday, londonTime } from "@/lib/time";
 
+import { Texts } from "../Texts";
 import { Legend } from "./Block";
 import { loadCalendar } from "./data";
 import { Day } from "./Day";
 import { Board } from "./Board";
 import { AddPanel, ShiftPanel } from "./Panel";
 import { Pattern } from "./Pattern";
-import { Texts } from "./Texts";
 import { dayLabel, href, type Params, readView } from "./view";
 import { Week } from "./Week";
 

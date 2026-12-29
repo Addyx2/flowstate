@@ -10,6 +10,8 @@ import { agencyBankHolidays, ukDayKey } from "@/lib/integrations/bank-holidays";
 import { bookedShiftScores } from "@/lib/qualifiers";
 
 import { cancelAction, createShiftAction, unassignAction } from "../actions";
+import { ShiftButton } from "../ShiftForm";
+import { Texts } from "../Texts";
 
 export const metadata = { title: "Manage shifts" };
 
@@ -177,10 +179,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
                 {s.status === "BOOKED" || s.status === "OPEN" || s.status === "SUPPLIED" ? (
                   <div className="flex justify-end gap-3 text-[13px]">
                     {s.status === "BOOKED" ? (
-                      <form action={unassignAction}>
-                        <input type="hidden" name="shiftId" value={s.id} />
-                        <button className="text-muted hover:text-ink">Unassign</button>
-                      </form>
+                      <ShiftButton action={unassignAction} fields={{ shiftId: s.id }} label="Unassign" className="text-muted hover:text-ink" />
                     ) : s.status === "OPEN" ? (
                       <>
                         <Link href="/shifts/open" className="text-accent">
@@ -191,11 +190,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
                         </Link>
                       </>
                     ) : null}
-                    <form action={cancelAction}>
-                      <input type="hidden" name="shiftId" value={s.id} />
-                      <input type="hidden" name="by" value="AGENCY" />
-                      <button className="text-muted hover:text-bad">Cancel</button>
-                    </form>
+                    <ShiftButton action={cancelAction} fields={{ shiftId: s.id, by: "AGENCY" }} label="Cancel" className="text-muted hover:text-bad" />
                   </div>
                 ) : null}
               </Td>
@@ -203,6 +198,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
           );
         })}
       </Table>
+      <Texts demo={!!user.agency.demoForId} />
     </Page>
   );
 }

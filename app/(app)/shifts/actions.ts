@@ -40,32 +40,19 @@ export async function textAboutShiftAction(input: { carerId: string; message: st
   return result.ok ? { ok: result.message } : { error: result.error };
 }
 
-export async function bookInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function bookAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return actAndOffer("book_shift", formInput(formData));
 }
 
-export async function bookAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  return act("book_shift", formInput(formData));
-}
-
-export async function unassignAction(formData: FormData): Promise<void> {
-  await act("unassign_shift", formInput(formData));
-}
-
-export async function cancelAction(formData: FormData): Promise<void> {
-  await act("cancel_shift", { by: "AGENCY", ...formInput(formData) });
-}
-
-/** The rota panel's versions say what happened, or why not. */
-export async function unassignInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function unassignAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return actAndOffer("unassign_shift", formInput(formData));
 }
 
-export async function cancelInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function cancelAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return actAndOffer("cancel_shift", formInput(formData));
 }
 
-export async function moveInPanelAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function moveAction(_prev: FormState, formData: FormData): Promise<FormState> {
   return actAndOffer("move_shift", formInput(formData));
 }
 

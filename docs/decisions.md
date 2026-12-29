@@ -1109,3 +1109,8 @@ D73 and D74 where they differ:
 - Where someone can't be texted (no mobile, texts off, not set up, or before
   8am), it says why so they can be rung. Supersedes D88's point that the
   office is only reminded.
+
+### D90 — The texts from D89 are offered on Open and Manage too (29 Dec 2026)
+- Booking on Open, and unassigning or cancelling on Manage, show the same card
+  (`Texts` and `ShiftForm` in `app/(app)/shifts`). Adding a new shift doesn't:
+  that's planning, and the day-before reminder covers it. Assist doesn't yet.

@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { createShiftRequestLink } from "@/app/(app)/account/links/actions";
-import { ActionForm } from "@/components/ActionForm";
 import { RapportMark } from "@/components/Levels";
 import { LinkMaker } from "@/components/LinkMaker";
 import { Badge, Card, Details, Empty, inputClass, Page, PageHeader } from "@/components/ui";
@@ -11,6 +10,8 @@ import { fmtRange } from "@/lib/format";
 import { suggestCarers } from "@/lib/shifts";
 
 import { bookAction } from "../actions";
+import { ShiftForm } from "../ShiftForm";
+import { Texts } from "../Texts";
 
 export const metadata = { title: "Open shifts" };
 
@@ -54,10 +55,10 @@ export default async function OpenPage() {
                       </span>
                       <span className="block text-xs text-muted">{x.reasons.join(" · ") || "available"}</span>
                     </div>
-                    <ActionForm action={bookAction} submit="Book">
+                    <ShiftForm action={bookAction} submit="Book">
                       <input type="hidden" name="shiftId" value={s.id} />
                       <input type="hidden" name="carerId" value={x.carerId} />
-                    </ActionForm>
+                    </ShiftForm>
                   </li>
                 ))}
                 {ready.length === 0 ? <li className="text-sm text-warn">No one is clear to work this. Ask an agency below.</li> : null}
@@ -88,6 +89,7 @@ export default async function OpenPage() {
           );
         })}
       </div>
+      <Texts demo={!!user.agency.demoForId} />
     </Page>
   );
 }

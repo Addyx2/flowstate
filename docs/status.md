@@ -111,6 +111,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Texts to carers offered on Open and Manage as well (D90) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | After a shift changes on the rota, a text is ready to send to each carer affected (D89) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Shifts can be moved: change the time in the side panel, or drag on the rota (D88) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Rotas rebuilt as a calendar: week, day timeline, repeating week, side panel (D87) |

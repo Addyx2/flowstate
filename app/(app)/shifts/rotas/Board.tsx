@@ -7,7 +7,7 @@ import { buttonClass, ghostButtonClass } from "@/components/ui";
 import { dropTimes } from "@/lib/calendar";
 
 import { dropShiftAction } from "../actions";
-import { offerTexts } from "./Texts";
+import { offerTexts } from "../Texts";
 
 interface Held {
   id: string;

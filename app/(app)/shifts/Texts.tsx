@@ -6,7 +6,7 @@ import type { FormState } from "@/components/ActionForm";
 import { buttonClass, ghostButtonClass, inputClass } from "@/components/ui";
 import type { DraftText } from "@/lib/shift-texts";
 
-import { textAboutShiftAction } from "../actions";
+import { textAboutShiftAction } from "./actions";
 
 const EVENT = "flowstate:shift-texts";
 
