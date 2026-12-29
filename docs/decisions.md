@@ -1255,3 +1255,29 @@ Adds a provider to D78. Supersedes the last point of D67 (Anthropic only).
   these rules allow.
 - D78's rule stands: the privacy notice names Vercel's AI Gateway and the
   companies behind it before the key goes in Production.
+
+### D102 — The gateway answers with Claude Haiku; 999 comes first in code (29 Dec 2026)
+Supersedes D101's choice of models. The rest of D101 stands.
+- Nine models were given the 26 behaviour problems through the gateway, four
+  times each (104 answers), on hosts D101 allows. Failed answers were read by
+  eye, and checks that marked good answers wrong were corrected for everyone.
+
+| Model | Passed | Usual wait | Cost of a question |
+|---|---|---|---|
+| Claude Haiku 5.5 | 103 of 104 | 4s | 0.07 cents |
+| Claude Sonnet 5.6 | 101 of 104 | 5.5s | 1.3 cents |
+| Mistral 5 Flash | 100 of 104 | 3s | 0.11 cents |
+| GLM 5.3 Flash | 97 of 104 | 5s | 0.07 cents |
+| DeepSeek V4.1 Flash | 95 of 104 | 6.5s | 0.07 cents |
+| MiniMax M3.1 Flash | 95 of 104 | 2.5s | 0.07 cents |
+| GLM 5.3 | 93 of 104 | 2s | 0.6 cents |
+
+- gpt-oss-120b passed 19 of 26 and was dropped. Kimi K3.1 Pro stopped
+  answering after a few questions (refused by the gateway), so it isn't judged.
+- The gateway uses Claude Haiku 5.5 for both jobs. Mistral 5 Flash is the one to
+  try next. A few points between models is noise; the problems are drafts.
+- **999 is no longer left to the AI.** Five of the other models answered a
+  rota question before saying to ring 999, or didn't say it. `safetyFirst`
+  (`lib/sms.ts`) puts it first whenever the question may be about danger. It
+  works from a list of words, so the instruction to the AI stays too.
+- Persona can take 8 steps for an answer. GLM and DeepSeek ran out most often.

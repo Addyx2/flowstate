@@ -10,6 +10,8 @@ import {
   EMERGENCY_REPLY,
   looksLikeEmergency,
   optOutWord,
+  RING_999,
+  safetyFirst,
   parseOfferReply,
   toE164,
   twilioSignature,
@@ -49,6 +51,14 @@ test("anything that might be an emergency is caught", () => {
   for (const t of ["YES 4821", "no thanks", "running 5 mins late"])
     assert.ok(!looksLikeEmergency(t), t);
   assert.match(EMERGENCY_REPLY, /ring 999/);
+});
+
+test("an answer about danger starts with 999, whichever AI wrote it", () => {
+  const asked = "Mr Hall is on the floor. What's his next visit?";
+  assert.equal(safetyFirst(asked, "Tomorrow at 18:00.\n\nRing 999."), `${RING_999}\n\nTomorrow at 18:00.\n\nRing 999.`);
+  assert.equal(safetyFirst(asked, "Ring 999 now.\n\nThen the visit."), "Ring 999 now.\n\nThen the visit.");
+  assert.equal(safetyFirst("Who's on tomorrow?", "Ann."), "Ann.");
+  for (const t of ["he has chest pains", "she can\u2019t breathe", "he is choking"]) assert.ok(looksLikeEmergency(t), t);
 });
 
 test("Twilio signatures cover the address and every field", () => {

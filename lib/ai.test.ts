@@ -200,7 +200,7 @@ test("AI Gateway: every request keeps to private hosts in allowed countries, and
   assert.equal(ran.length, 1);
   for (const { url, body } of asked) {
     assert.equal(url, "/responses");
-    assert.equal(body.model, "zai/glm-5.3");
+    assert.equal(body.model, "anthropic/claude-haiku-5.5");
     assert.equal(body.store, false);
     const rules = body.providerOptions.gateway;
     assert.equal(rules.zeroDataRetention, true);
@@ -211,7 +211,7 @@ test("AI Gateway: every request keeps to private hosts in allowed countries, and
     asked[1]!.body.input.map((i: { type?: string }) => i.type).filter(Boolean),
     ["function_call", "function_call_output"],
   );
-  assert.equal(gateway.model("routine"), "deepseek/deepseek-v4.1-flash-1214");
+  assert.equal(gateway.model("routine"), "anthropic/claude-haiku-5.5");
   process.env.AI_GATEWAY_MODEL = "openai/gpt-oss-120b";
   assert.equal(gateway.model("chat"), "openai/gpt-oss-120b");
   delete process.env.AI_GATEWAY_MODEL;

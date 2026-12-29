@@ -85,9 +85,18 @@ export function optOutWord(body: string): "stop" | "start" | null {
  * alarm costs one extra "ring 999" reply; a missed one could cost much more.
  */
 export function looksLikeEmergency(body: string): boolean {
-  return /\b(999|112|111|emergency|ambulance|police|collapsed?|unconscious|not breathing|can'?t breathe|cannot breathe|chest pain|bleeding|fallen|fell|stroke|seizure|fitting|overdose|attacked|fire|danger|help me)\b/i.test(
+  return /\b(999|112|111|emergency|ambulance|police|collapsed?|unconscious|not breathing|can['\u2019]?t breathe|cannot breathe|chest pains?|heart attack|chok(?:ing|ed)|unresponsive|on the floor|bleeding|fallen|fell|stroke|seizure|fitting|overdose|attacked|fire|danger|help me)\b/i.test(
     body,
   );
+}
+
+/** Put before an answer that didn't start with 999 when it should have, whichever AI wrote it. */
+export const RING_999 = "If anyone is in danger or seriously unwell, ring 999 now, then tell someone in the office.";
+
+/** The answer, with 999 first if the question may be about an emergency. Not left to the AI (D102). */
+export function safetyFirst(asked: string, answer: string): string {
+  if (!looksLikeEmergency(asked)) return answer;
+  return /\b999\b/.test(answer.trim().split(/\n\s*\n/)[0]!) ? answer : `${RING_999}\n\n${answer}`;
 }
 
 export const EMERGENCY_REPLY =

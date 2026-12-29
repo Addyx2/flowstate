@@ -1,13 +1,13 @@
 import { responses } from "./openai";
 
-// Vercel's AI Gateway: open models (and others) on one balance (D101). The same
+// Vercel's AI Gateway: many companies' models on one balance (D101). The same
 // model is run by many companies, and the cheapest often keep what they're sent,
 // so every request says who may answer. If none can, it fails rather than going
 // to one that isn't allowed.
 
-/** Open models, by the job. */
-export const GATEWAY_CHAT_MODEL = "zai/glm-5.3";
-export const GATEWAY_ROUTINE_MODEL = "deepseek/deepseek-v4.1-flash-1214";
+/** What did best on `npm run evals` for its price (D102). Set the model names to try another. */
+export const GATEWAY_CHAT_MODEL = "anthropic/claude-haiku-5.5";
+export const GATEWAY_ROUTINE_MODEL = "anthropic/claude-haiku-5.5";
 
 export const gateway = responses({
   id: "gateway",
