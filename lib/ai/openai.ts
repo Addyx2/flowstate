@@ -1,10 +1,9 @@
 import { args, events } from "./sse";
 import { AiError, type Ask, type Call, type Provider, type Turn } from "./types";
 
-// OpenAI's Responses API. Nothing is stored at OpenAI (store: false): its
-// reasoning comes back sealed and goes with the next step.
+// OpenAI's Responses API, which Vercel's AI Gateway speaks too. Nothing is
+// stored (store: false): the reasoning comes back sealed and goes with the next step.
 
-const COMPANY = "OpenAI";
 type Item = Record<string, unknown>;
 interface Response {
   output?: Item[];
@@ -13,15 +12,21 @@ interface Response {
   incomplete_details?: { reason?: string } | null;
 }
 
-export const openai: Provider = {
-  id: "openai",
-  company: COMPANY,
-  available: () => !!process.env.OPENAI_API_KEY,
-  model: () => process.env.OPENAI_MODEL || "gpt-6.2-sol",
+export const responses = (
+  who: Omit<Provider, "start"> & {
+    key: () => string | undefined;
+    base: () => string;
+    /** Sent with every request. */
+    extra?: Record<string, unknown>;
+  },
+): Provider => ({
+  id: who.id,
+  company: who.company,
+  available: who.available,
+  model: who.model,
   start(ask: Ask): Turn {
-    const base = (
-      process.env.OPENAI_BASE_URL || "https://api.openai.com/v1"
-    ).replace(/\/+$/, "");
+    const COMPANY = who.company;
+    const base = who.base().replace(/\/+$/, "");
     const items: Item[] = ask.messages.map((m) => ({ ...m }));
     const tools = ask.tools.map((t) => ({
       type: "function",
@@ -48,13 +53,14 @@ export const openai: Provider = {
           store: false,
           include: ["reasoning.encrypted_content"],
           stream: true,
+          ...who.extra,
         };
         let response: Response | undefined;
         let refused = false;
         for await (const e of events(
           COMPANY,
           `${base}/responses`,
-          { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+          { Authorization: `Bearer ${who.key()}` },
           body,
         )) {
           if (e.type === "response.refusal.delta") refused = true;
@@ -74,7 +80,12 @@ export const openai: Provider = {
             response?.error?.message ?? "the answer stopped part way",
           );
         const output = response.output ?? [];
-        items.push(...output);
+        // Reasoning that isn't sealed can't be sent back.
+        items.push(
+          ...output.filter(
+            (o) => o.type !== "reasoning" || o.encrypted_content != null,
+          ),
+        );
         const text = output
           .flatMap((o) => (o.type === "message" ? (o.content as Item[]) : []))
           .flatMap((c) => (c.type === "output_text" ? [String(c.text)] : []))
@@ -104,5 +115,13 @@ export const openai: Provider = {
         };
       },
     };
-  },
-};
+  },});
+
+export const openai = responses({
+  id: "openai",
+  company: "OpenAI",
+  available: () => !!process.env.OPENAI_API_KEY,
+  model: () => process.env.OPENAI_MODEL || "gpt-6.2-sol",
+  key: () => process.env.OPENAI_API_KEY,
+  base: () => process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
+});

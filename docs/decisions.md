@@ -1239,3 +1239,19 @@ Adds to D21 (the look) and D56 (one black button a screen); both stand.
   width, 44px controls by touch, 4.5:1 text everywhere.
 - We take rules, not another product's look.
 - `lib/design.test.ts` fails on anything off the spec, so new pages stay on it.
+
+### D101 — Open models through Vercel's AI Gateway (29 Dec 2026)
+Adds a provider to D78. Supersedes the last point of D67 (Anthropic only).
+- `lib/ai/gateway.ts` answers when `AI_GATEWAY_API_KEY` is set, and answers
+  first when `AI_PROVIDER` is `gateway`. Assist uses `zai/glm-5.3` and routines
+  `deepseek/deepseek-v4.1-flash-1214`; `AI_GATEWAY_MODEL` and
+  `AI_GATEWAY_ROUTINE_MODEL` change them. Claude stays the default until an open
+  model passes `npm run evals` as well as it does.
+- **Every request carries the privacy rules:** no data kept, no training, and
+  only companies based in the UK, US, France, Germany or the Netherlands. The
+  same open model is run by many companies, and the cheapest often keep data.
+  If no allowed company can answer, it fails. The rules aren't a setting.
+- An open model's advertised price is its cheapest host's. Compare on the hosts
+  these rules allow.
+- D78's rule stands: the privacy notice names Vercel's AI Gateway and the
+  companies behind it before the key goes in Production.

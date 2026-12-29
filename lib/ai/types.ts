@@ -54,7 +54,7 @@ export interface Turn {
 }
 
 export interface Provider {
-  id: "anthropic" | "openai" | "google";
+  id: "anthropic" | "gateway" | "openai" | "google";
   /** Who runs it. */
   company: string;
   available: () => boolean;

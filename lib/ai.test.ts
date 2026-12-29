@@ -5,6 +5,7 @@ import { createServer, type Server } from "node:http";
 import { after, before, test } from "node:test";
 
 import { aiTurn, AiError, AiNotSetUp, lineUp, withoutNulls } from "./ai";
+import { gateway } from "./ai/gateway";
 import { google } from "./ai/google";
 import { openai } from "./ai/openai";
 import type { Provider } from "./ai/types";
@@ -18,6 +19,9 @@ const KEYS = [
   "OPENAI_API_KEY",
   "GEMINI_API_KEY",
   "AI_PROVIDER",
+  "AI_GATEWAY_API_KEY",
+  "AI_GATEWAY_MODEL",
+  "AI_GATEWAY_ROUTINE_MODEL",
 ];
 const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
 
@@ -36,6 +40,7 @@ before(async () => {
   const at = `http://localhost:${(server.address() as { port: number }).port}`;
   process.env.OPENAI_BASE_URL = at;
   process.env.GEMINI_BASE_URL = at;
+  process.env.AI_GATEWAY_BASE_URL = at;
   for (const k of KEYS) delete process.env[k];
 });
 after(() => {
@@ -179,6 +184,40 @@ const stand = (
   start: () => ({ next: () => steps.shift()!() }),
 });
 
+test("AI Gateway: every request keeps to private hosts in allowed countries, and unsealed reasoning isn't sent back", async () => {
+  asked.length = 0;
+  process.env.AI_GATEWAY_API_KEY = "k";
+  const done = (output: object[]) => ({
+    events: [{ type: "response.completed", response: { status: "completed", output } }],
+  });
+  const call = { type: "function_call", call_id: "c1", name: "today", arguments: "{}" };
+  replies = [
+    done([{ type: "reasoning", summary: [] }, call]),
+    done([{ type: "message", content: [{ type: "output_text", text: "Two visits." }] }]),
+  ];
+  const ran: unknown[] = [];
+  assert.deepEqual(await turn([gateway], ran), { end: "answered", text: "Two visits." });
+  assert.equal(ran.length, 1);
+  for (const { url, body } of asked) {
+    assert.equal(url, "/responses");
+    assert.equal(body.model, "zai/glm-5.3");
+    assert.equal(body.store, false);
+    const rules = body.providerOptions.gateway;
+    assert.equal(rules.zeroDataRetention, true);
+    assert.equal(rules.disallowPromptTraining, true);
+    assert.ok(rules.headquarters.length && !rules.headquarters.includes("CN"));
+  }
+  assert.deepEqual(
+    asked[1]!.body.input.map((i: { type?: string }) => i.type).filter(Boolean),
+    ["function_call", "function_call_output"],
+  );
+  assert.equal(gateway.model("routine"), "deepseek/deepseek-v4.1-flash-1214");
+  process.env.AI_GATEWAY_MODEL = "openai/gpt-oss-120b";
+  assert.equal(gateway.model("chat"), "openai/gpt-oss-120b");
+  delete process.env.AI_GATEWAY_MODEL;
+  delete process.env.AI_GATEWAY_API_KEY;
+});
+
 test("another provider answers when the first is down, but never after a tool has run", async () => {
   const down = async () => {
     throw new AiError("anthropic", 529, "overloaded");
@@ -213,6 +252,9 @@ test("Claude is the usual one, a setting picks another, and only those with a ke
   assert.deepEqual(ids(), ["anthropic", "openai", "google"]);
   process.env.AI_PROVIDER = "google";
   assert.deepEqual(ids(), ["google", "anthropic", "openai"]);
+  process.env.AI_GATEWAY_API_KEY = "k";
+  process.env.AI_PROVIDER = "gateway";
+  assert.deepEqual(ids(), ["gateway", "anthropic", "openai", "google"]);
 });
 
 test("a null field counts as left out", () => {

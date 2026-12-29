@@ -1,6 +1,7 @@
-// Which AI answers Assist (D78). Claude unless AI_PROVIDER names another one
+// Which AI answers Assist (D78, D101). Claude unless AI_PROVIDER names another one
 // that has a key; if the first can't answer, the next with a key does.
 import { anthropic } from "./anthropic";
+import { gateway } from "./gateway";
 import { google } from "./google";
 import { openai } from "./openai";
 import {
@@ -17,7 +18,7 @@ import {
 export { AiError, AiNotSetUp } from "./types";
 export type { AiMessage, Job, Provider, ToolSpec } from "./types";
 
-const PROVIDERS: Provider[] = [anthropic, openai, google];
+const PROVIDERS: Provider[] = [anthropic, gateway, openai, google];
 
 /** Everyone with a key, the usual one first. */
 export function lineUp(): Provider[] {
