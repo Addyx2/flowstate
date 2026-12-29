@@ -17,7 +17,10 @@ test(
   "a set-password link works once, expires, and signs out old sessions",
   { skip },
   async () => {
-    const agency = await prisma.agency.findFirstOrThrow();
+    const agency = await prisma.agency.findFirstOrThrow({
+      // The demo's own: another test's agency can be deleted while this runs.
+      where: { users: { some: { email: "admin@flowstate.demo" } } },
+    });
     const user = await prisma.user.create({
       data: {
         agencyId: agency.id,
