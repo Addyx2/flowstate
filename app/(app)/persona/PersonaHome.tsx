@@ -8,6 +8,7 @@ import { ASSOCIATE_STARTERS, ChatThread } from "@/components/assist/ChatThread";
 import { AssociateComposer } from "@/components/assist/ObjectPicker";
 import { useAssistChat } from "@/components/assist/useAssistChat";
 import { cn, ghostButtonClass } from "@/components/ui";
+import type { Improvement } from "@/lib/look-ahead";
 import type { CareItem } from "@/lib/care-today";
 
 const SHOWN = 5;
@@ -18,12 +19,15 @@ export function PersonaHome({
   items,
   summary,
   open,
+  ahead,
 }: {
   greeting: string;
   items: CareItem[];
   summary: string;
   /** Shifts with nobody booked in the next 48 hours. */
   open: number;
+  /** What could be better, from the Efficiency library (D98). */
+  ahead: Improvement[];
 }) {
   const router = useRouter();
   const [all, setAll] = useState(false);
@@ -144,6 +148,43 @@ export function PersonaHome({
           </button>
         ) : null}
       </section>
+
+      {ahead.length ? (
+        <section aria-labelledby="ahead" className="mt-9">
+          <h2 id="ahead" className="font-serif text-[21px]">
+            Worth improving
+          </h2>
+          <p className="mb-3 mt-0.5 text-[14px] text-muted">
+            What Persona noticed about the week ahead.
+          </p>
+          <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
+            {ahead.map((i) => (
+              <li
+                key={i.key}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-5"
+              >
+                <div className="min-w-0 flex-1 basis-full sm:basis-auto">
+                  <Link
+                    href={i.href}
+                    className="text-[15px] font-medium text-ink hover:underline"
+                  >
+                    {i.title}
+                  </Link>
+                  <p className="text-[13px] text-muted">{i.why}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => ask(i.ask)}
+                  aria-label={`Ask Persona: ${i.title}`}
+                  className={cn(ghostButtonClass, "shrink-0 text-[13px]")}
+                >
+                  Work on it
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <p className="mt-8 text-[12px] text-muted">
         Associate proposes; you confirm every change. It holds no care records.

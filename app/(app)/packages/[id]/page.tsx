@@ -26,6 +26,7 @@ import { fundingFor } from "@/lib/funding";
 import { hours } from "@/lib/invoices";
 import { fmtRange, fullName } from "@/lib/format";
 import { PREFERENCES } from "@/lib/gender";
+import { LANGUAGES } from "@/lib/language";
 import { membersOf } from "@/lib/package-members";
 import {
   PACKAGE_TYPES,
@@ -39,6 +40,7 @@ import {
   endMemberAction,
   removeMemberAction,
   setPackageKindAction,
+  setPackageLanguageAction,
   setPackagePreferenceAction,
   updateMemberAction,
 } from "../actions";
@@ -521,6 +523,38 @@ export default async function PackageDetailPage({
                     <p className="mt-1 text-[12px] text-faint">
                       Suggestions and Pushbots only offer this Package&apos;s
                       visits to carers who match.
+                    </p>
+                  </dd>
+                </div>
+              ) : null}
+              {!labels ? (
+                <div>
+                  <dt className="text-muted">Preferred language</dt>
+                  <dd className="mt-1">
+                    <ActionForm
+                      action={setPackageLanguageAction}
+                      submit="Save"
+                      quiet
+                    >
+                      <input type="hidden" name="packageId" value={pkg.id} />
+                      <input
+                        name="language"
+                        list="languages"
+                        maxLength={30}
+                        defaultValue={pkg.language ?? ""}
+                        placeholder="Only if they've asked for one"
+                        aria-label="Preferred language"
+                        className={inputClass}
+                      />
+                      <datalist id="languages">
+                        {LANGUAGES.map((l) => (
+                          <option key={l} value={l} />
+                        ))}
+                      </datalist>
+                    </ActionForm>
+                    <p className="mt-1 text-[12px] text-faint">
+                      What they asked for. Never guess from a name, and don&apos;t
+                      record ethnicity.
                     </p>
                   </dd>
                 </div>

@@ -24,7 +24,7 @@ const HERE = { lat: 51.5, lng: -0.1 };
 const away = (miles = 0) => ({ lat: HERE.lat + miles / 69, lng: HERE.lng });
 const DAY = 86_400_000;
 
-async function build(p: Pick<Problem, "carers" | "visits" | "prefers" | "needsTraining">) {
+async function build(p: Pick<Problem, "carers" | "visits" | "prefers" | "needsTraining" | "language">) {
   const a = await prisma.agency.create({
     data: { name: "Cover test", users: { create: { email: `cover-${Date.now()}-${Math.random()}@test.invalid`, name: "Test", role: "ADMIN" } } },
     include: { users: true },
@@ -34,7 +34,7 @@ async function build(p: Pick<Problem, "carers" | "visits" | "prefers" | "needsTr
   const role = p.needsTraining ? await prisma.jobRole.create({ data: { agencyId: a.id, name: "Role", requiredTraining: [p.needsTraining] } }) : null;
   const places = new Map<number, string>();
   const place = async (miles = 0) => {
-    if (!places.has(miles)) places.set(miles, (await prisma.package.create({ data: { agencyId: a.id, kind: "CARE_RECEIVER", name: `P${miles}`, preferredCarerGender: p.prefers, ...away(miles) } })).id);
+    if (!places.has(miles)) places.set(miles, (await prisma.package.create({ data: { agencyId: a.id, kind: "CARE_RECEIVER", name: `P${miles}`, preferredCarerGender: p.prefers, language: p.language, ...away(miles) } })).id);
     return places.get(miles)!;
   };
   const first = await place();
@@ -49,6 +49,7 @@ async function build(p: Pick<Problem, "carers" | "visits" | "prefers" | "needsTr
         phone: "07700 900123",
         status: c.inactive ? "INACTIVE" : "ACTIVE",
         gender: c.gender,
+        languages: c.speaks ?? [],
         ...away(c.miles),
         ...(c.maxHours ? { maxWeeklyHours: c.maxHours } : {}),
         checks: {
@@ -75,7 +76,9 @@ async function build(p: Pick<Problem, "carers" | "visits" | "prefers" | "needsTr
   }
   const shifts: string[] = [];
   for (const [d, s, e, miles] of p.visits) shifts.push((await prisma.shift.create({ data: { agencyId: a.id, packageId: await place(miles), carerId: ids.Sam, status: "BOOKED", jobRoleId: role?.id, startAt: at(d, s), endAt: at(d, e) } })).id);
-  return { user, ids, shifts };
+  for (const [name, c] of Object.entries(p.carers))
+    if (c.beside) for (const [d, s, e, miles] of p.visits) await prisma.shift.create({ data: { agencyId: a.id, packageId: await place(miles), carerId: ids[name], status: "BOOKED", jobRoleId: role?.id, startAt: at(d, s), endAt: at(d, e) } });
+  return { user, ids, shifts, packageId: first };
 }
 
 for (const p of PROBLEMS)

@@ -7,6 +7,7 @@ import { LevelKey, RapportMark, ReadinessMark } from "@/components/Levels";
 import { Card, cn, Tabs } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { fmtRange, fullName } from "@/lib/format";
+import { lookAhead, type Improvement } from "@/lib/look-ahead";
 import {
   bookedShiftScores,
   LAYERS,
@@ -47,12 +48,19 @@ export function ObjectTabs({
 
 /** How many things to fix or check on an Object, for the tab's count. */
 export async function flaggedCount(agencyId: string, object: QualifierObject) {
-  const [layers, scored] = await Promise.all([
+  const [layers, scored, ahead] = await Promise.all([
     objectLayers(agencyId, object),
     bookedShiftScores(agencyId, shiftFilter(object)),
+    aheadFor(agencyId, object),
   ]);
-  return pointsFor(object, layers, scored).length;
+  return pointsFor(object, layers, scored, ahead).length;
 }
+
+/** The Efficiency library builds on the Layers: what could be better for a Package (D98). */
+const aheadFor = async (agencyId: string, object: QualifierObject) =>
+  object.kind === "package"
+    ? lookAhead(agencyId, { packageId: object.id })
+    : [];
 
 const shiftFilter = (object: QualifierObject) =>
   object.kind === "carer"
@@ -94,6 +102,7 @@ function pointsFor(
   object: QualifierObject,
   layers: Layer[],
   scored: ScoredShift[],
+  ahead: Improvement[],
 ): Point[] {
   // A shift's own readiness row stands in for the Shift Readiness flags.
   const points: Point[] = [];
@@ -154,6 +163,18 @@ function pointsFor(
             },
     });
   }
+  for (const i of ahead)
+    points.push({
+      key: i.key,
+      severity: "check",
+      layer: i.name,
+      what: i.title,
+      why: i.why,
+      action:
+        object.kind === "package" && i.href === `/packages/${object.id}`
+          ? undefined
+          : { label: "Look", href: i.href },
+    });
   points.sort((a, b) =>
     a.severity === b.severity ? 0 : a.severity === "fix" ? -1 : 1,
   );
@@ -182,15 +203,16 @@ export async function QualifiersTab({
         : shift?.carerId
           ? { carerId: shift.carerId, packageId: shift.packageId }
           : null;
-  const [layers, scored, pairs] = await Promise.all([
+  const [layers, scored, pairs, ahead] = await Promise.all([
     objectLayers(agencyId, object),
     bookedShiftScores(agencyId, shiftFilter(object)),
     pairFilter
       ? rapportPairs(agencyId, new Date(), pairFilter)
       : Promise.resolve([]),
+    aheadFor(agencyId, object),
   ]);
 
-  const points = pointsFor(object, layers, scored);
+  const points = pointsFor(object, layers, scored, ahead);
   const fix = points.filter((p) => p.severity === "fix").length;
   const check = points.length - fix;
 

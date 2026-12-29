@@ -5,13 +5,20 @@ import { after, test } from "node:test";
 import { BEHAVIOURS, grade } from "../evals/behaviour";
 import { runBehaviours } from "../evals/run";
 import { ACTIONS } from "./actions";
+import { runLookup } from "./actions/lookups";
 import type { Provider } from "./ai";
 import { anthropicWith, type AnthropicClient } from "./ai/anthropic";
 import { callContext } from "./assist";
 import { AnswerUsed, chatView, sendMessage, Stopped } from "./assist-chats";
 import { CHARACTER, ETHICS } from "./character";
 import { prisma } from "./db";
-import { FIELDS, readEmpathy, readVisits } from "./efficiency";
+import { DETERMINANT, DETERMINANTS, libraryPrompt } from "./determinants";
+import { readEmpathy, readVisits } from "./efficiency";
+import { caseFactors } from "./investigate";
+import { CLASSES, determinantsFor, jobIn } from "./jobs";
+import { cleanLanguages, speaks, wanted } from "./language";
+import { lookAhead } from "./look-ahead";
+import { LAYERS } from "./qualifiers";
 
 const skip = !process.env.DATABASE_URL;
 const orgs: string[] = [];
@@ -73,8 +80,86 @@ test("empathy comes from what people said, and never ranks", () => {
   assert.ok(talks.every((t) => !/empathy/i.test(t.said + t.idea)));
 });
 
-test("every field says why, where from and what it can't tell you", () => {
-  for (const f of FIELDS) assert.ok(f.why && f.limits && f.sources.length && f.sources.every((s) => s.url.startsWith("https://")), f.name);
+test("each determinant is explained, sourced and bounded, and builds on a Layer", () => {
+  const layers = new Set<string>(LAYERS.map((l) => l.id));
+  for (const d of DETERMINANTS) {
+    assert.ok(d.means && d.choosing && d.investigating && d.limits && d.evidence, d.name);
+    assert.ok(d.sources.length && d.sources.every((s) => s.startsWith("https://")), d.name);
+    assert.ok(layers.has(d.extends) && d.class in CLASSES, d.name);
+    assert.ok(libraryPrompt().includes(d.name));
+  }
+  assert.match(DETERMINANT.ethnic_barriers.limits, /Never record, guess or choose by anyone's ethnicity/);
+});
+
+test("a job type draws on its classes, and any other job gets everything", () => {
+  assert.deepEqual(determinantsFor("funding").map((d) => d.id), ["reliability", "time", "travel"]);
+  assert.equal(determinantsFor("case")[0]!.class, "time");
+  assert.equal(determinantsFor("replace")[0]!.id, "familiar_faces");
+  for (const other of ["planning a summer party", "constructor", undefined]) assert.equal(determinantsFor(other).length, DETERMINANTS.length);
+  const heard = { "Sam can't work tomorrow": "replace", "Why did this go wrong?\n\nCase C-0002, caseId x": "case", "Who can take the open shift on Friday?": "rota", "Draft a message to the family": "message", "Who should we hire next?": "team", "Hello": undefined };
+  for (const [text, job] of Object.entries(heard)) assert.equal(jobIn(text), job, text);
+  assert.match(callContext("today", { job: "message" }), /writing a message.*familiar faces, empathy, choice and control, ethnic barriers/);
+});
+
+test("languages are tidied, and English isn't planned around", () => {
+  assert.deepEqual(cleanLanguages(" urdu, Punjabi;URDU,, <b>x"), ["Urdu", "Punjabi", "B x"]);
+  assert.equal(wanted("english"), null);
+  assert.ok(speaks(["Urdu"], "urdu"));
+});
+
+test("a Case shows what may have played a part, as facts and questions", { skip }, async () => {
+  const user = await org();
+  const a = user.agencyId;
+  const start = new Date(Date.now() - 2 * DAY);
+  const role = await prisma.jobRole.create({ data: { agencyId: a, name: "R", requiredTraining: ["Moving and handling"] } });
+  const [here, there] = await Promise.all([
+    prisma.package.create({ data: { agencyId: a, kind: "CARE_RECEIVER", name: "Mrs E.", language: "Italian", preferredCarerGender: "Female", lat: 51.5, lng: -0.1 } }),
+    prisma.package.create({ data: { agencyId: a, kind: "CARE_RECEIVER", name: "Far", lat: 51.6, lng: -0.1 } }),
+  ]);
+  const ann = await prisma.carer.create({ data: { agencyId: a, firstName: "Ann", lastName: "T", status: "ACTIVE", gender: "Male" } });
+  await prisma.shift.create({ data: { agencyId: a, packageId: there.id, carerId: ann.id, status: "COMPLETED", startAt: new Date(+start - 70 * 60_000), endAt: new Date(+start - 10 * 60_000) } });
+  const shift = await prisma.shift.create({ data: { agencyId: a, packageId: here.id, carerId: ann.id, jobRoleId: role.id, status: "COMPLETED", startAt: start, endAt: new Date(+start + HOUR), checkInAt: new Date(+start + 20 * 60_000), checkOutAt: new Date(+start + HOUR) } });
+  const c = await prisma.incident.create({ data: { agencyId: a, number: 1, category: "COMPLAINT", title: "T", occurredAt: start, packageId: here.id, carerId: ann.id } });
+  const found = Object.fromEntries((await caseFactors(a, c.id)).map((f) => [f.id, f]));
+  assert.deepEqual(Object.values(found).map((f) => f.state).filter((s) => s === "part").length, 7);
+  assert.match(found.familiar_faces!.found, /Nothing shows Ann had been there/);
+  assert.match(found.skill_mix!.found, /no in-date Moving and handling/);
+  assert.match(found.ethnic_barriers!.found, /asked for Italian.*about who the carer is/);
+  assert.match(found.reliability!.found, /20 minutes late/);
+  assert.match(found.time!.found, /40 of the 60 minutes/);
+  assert.match(found.travel!.found, /had 10 minutes to travel 6\.9 miles, which takes about 21/);
+  assert.match(found.choice!.found, /prefers a female carer/);
+  assert.equal(found.empathy!.state, "fine");
+  // Asking to come off is about the match, never put down to empathy.
+  await prisma.package.update({ where: { id: here.id }, data: { preferredCarerGender: null } });
+  await prisma.signal.createMany({ data: [1, 2].map((d) => ({ agencyId: a, kind: "SWAP_OFF" as const, carerId: ann.id, packageId: here.id, at: new Date(+start - d * DAY) })) });
+  const again = Object.fromEntries((await caseFactors(a, c.id)).map((f) => [f.id, f]));
+  assert.equal(again.empathy!.state, "fine");
+  assert.match(again.choice!.found, /asked to come off visits here 2 times/);
+  // Without a visit it asks instead of guessing, and it's only for its own organisation.
+  await prisma.incident.update({ where: { id: c.id }, data: { carerId: null, occurredAt: new Date(+start - 30 * DAY) } });
+  const none = await caseFactors(a, c.id);
+  assert.equal(none.find((f) => f.id === "skill_mix")!.state, "ask");
+  assert.equal(none.filter((f) => f.state === "part").length, 0);
+  assert.deepEqual(await caseFactors((await org()).agencyId, c.id), []);
+  void shift;
+});
+
+test("looking ahead names what could be better, and what to do", { skip }, async () => {
+  const user = await org();
+  const a = user.agencyId;
+  const p = await prisma.package.create({ data: { agencyId: a, kind: "CARE_RECEIVER", name: "Mrs E.", language: "Italian" } });
+  const carers = await Promise.all(["Ann", "Ben", "Cat", "Dee", "Eve"].map((firstName) => prisma.carer.create({ data: { agencyId: a, firstName, lastName: "T", status: "ACTIVE", languages: firstName === "Eve" ? ["Italian"] : [] } })));
+  for (const [i, c] of carers.slice(0, 4).entries()) await prisma.shift.create({ data: { agencyId: a, packageId: p.id, carerId: c.id, status: "BOOKED", startAt: new Date(Date.now() + (i + 1) * DAY), endAt: new Date(Date.now() + (i + 1) * DAY + HOUR) } });
+  const found = await lookAhead(a);
+  assert.deepEqual(found.map((f) => [f.name, f.title, f.why]), [
+    ["Ethnic barriers", "Nobody going to Mrs E. this week has Italian recorded", "Eve speaks it."],
+    ["Familiar faces", "Mrs E. will see 4 different carers this week", "Fewer, familiar faces are easier on people."],
+  ]);
+  const asked = (await runLookup("quality_factors", { packageId: p.id, job: "rota" }, a)) as { weigh: object[]; couldBeBetter: object[] };
+  assert.equal(asked.weigh.length, DETERMINANTS.length);
+  assert.equal(asked.couldBeBetter.length, 2);
+  assert.deepEqual(await lookAhead((await org()).agencyId), []);
 });
 
 const org = async () => {

@@ -178,13 +178,6 @@ const ALL_SECTIONS: NavSection[] = [
         built: true,
       },
       {
-        href: "/persona/efficiency",
-        label: "Efficiency",
-        purpose:
-          "How care is going beyond the Layers: familiar faces, visits kept, time given, travel and empathy.",
-        built: true,
-      },
-      {
         href: "/persona/memory",
         label: "Memory",
         purpose:

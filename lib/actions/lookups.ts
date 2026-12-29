@@ -8,6 +8,9 @@ import { prisma } from "../db";
 import { efficiency, FIELDS } from "../efficiency";
 import { fmtRange, fullName } from "../format";
 import { fundingFor } from "../funding";
+import { caseFactors } from "../investigate";
+import { determinantsFor, JOBS } from "../jobs";
+import { lookAhead } from "../look-ahead";
 import { teamNotes } from "../memory";
 import { computeLayers, pairLevel, rapportPairs } from "../qualifiers";
 import { comingUp, historyFor } from "../rounds";
@@ -69,10 +72,18 @@ export const LOOKUPS: Record<string, Lookup> = {
       "Works out a whole cover plan without changing anything. With carerId, from and to (YYYY-MM-DD, UK days): every visit that carer has, and who could take each. Without them: shifts nobody is booked on in the next 2 days. Then propose it with propose_cover_shifts.",
     input: z.object({ carerId: id.optional(), from: day.optional(), to: day.optional() }),
   },
-  efficiency: {
+  quality_factors: {
     description:
-      "How care has gone over the last 4 weeks against the 4 before, as percentages: familiar faces, visits kept, on time, full time given, long enough, room to travel, and empathy (90 days). Says which Packages to look at first.",
-    input: z.object({}),
+      "What shapes the quality of care, for any job, from the Efficiency library. Returns what to weigh for that job and what the records show. With caseId: what may have played a part in a Case. With packageId: what could be better there. With neither: what could be better anywhere, and the last 4 weeks against the 4 before.",
+    input: z.object({
+      job: z
+        .string()
+        .max(40)
+        .optional()
+        .describe(`The kind of job: ${Object.keys(JOBS).join(", ")}, or any other word`),
+      caseId: id.optional(),
+      packageId: id.optional(),
+    }),
   },
   team_memory: {
     description: "What the office has asked Persona to remember, with each noteId.",
@@ -109,14 +120,23 @@ export async function runLookup(
           error: "Check the carer and dates: up to a month at a time",
         }
       );
-    case "efficiency": {
-      const { readings, talks } = await efficiency(agencyId, now);
+    case "quality_factors": {
+      const caseId = input.caseId ? String(input.caseId) : null;
+      const packageId = input.packageId ? String(input.packageId) : undefined;
+      const weigh = determinantsFor(caseId ? "case" : input.job ? String(input.job) : undefined).map((d) => ({ name: d.name, means: d.means, careful: d.limits }));
+      if (caseId) return { weigh, found: await caseFactors(agencyId, caseId), note: "part means it may have played a part, ask means a person should find out. None of it shows a cause." };
+      const [found, measured] = await Promise.all([lookAhead(agencyId, { packageId, now }), packageId ? null : efficiency(agencyId, now)]);
       return {
-        fields: FIELDS.map((f) => {
-          const r = readings.find((x) => x.id === f.id)!;
-          return { field: f.name, measures: f.measures, percent: r.now ?? "not enough to say yet", fourWeeksBefore: r.before ?? "not enough to say", outOf: r.of, lookAt: r.look.map((l) => l.label), limits: f.limits };
-        }),
-        worthAConversation: talks.map((t) => ({ carer: t.name, said: t.said, idea: t.idea })),
+        weigh,
+        couldBeBetter: found.map((f) => ({ about: f.name, what: f.title, why: f.why })),
+        ...(measured
+          ? {
+              lastFourWeeks: FIELDS.map((f) => {
+                const r = measured.readings.find((x) => x.id === f.id)!;
+                return { measure: f.measures, percent: r.now ?? "not enough to say yet", fourWeeksBefore: r.before ?? "not enough to say", outOf: r.of };
+              }),
+            }
+          : {}),
       };
     }
     case "team_memory":

@@ -15,6 +15,7 @@ import {
   memberSchema,
   removeMember,
   setPackageKind,
+  setPackageLanguage,
   setPackagePreference,
   updateMember,
 } from "@/lib/package-members";
@@ -118,6 +119,23 @@ export async function setPackagePreferenceAction(
     return pkg.preferredCarerGender
       ? `Saved: prefers a ${pkg.preferredCarerGender.toLowerCase()} carer.`
       : "Saved: no preference.";
+  });
+}
+
+export async function setPackageLanguageAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireOffice();
+  return run(async () => {
+    const pkg = await setPackageLanguage(
+      user,
+      String(formData.get("packageId") ?? ""),
+      String(formData.get("language") ?? ""),
+    );
+    return pkg.language
+      ? `Saved: ${pkg.language}. Carers who speak it are suggested first.`
+      : "Saved: none recorded.";
   });
 }
 

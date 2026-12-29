@@ -1,5 +1,6 @@
 import { requireOffice } from "@/lib/auth";
 import { careToday } from "@/lib/care-today";
+import { lookAhead } from "@/lib/look-ahead";
 
 import { PersonaHome } from "./PersonaHome";
 
@@ -18,7 +19,10 @@ const hourNow = () =>
 /** Persona (D71, D76): ask Associate, with what needs you today just below. */
 export default async function PersonaPage() {
   const user = await requireOffice();
-  const care = await careToday(user.agencyId);
+  const [care, ahead] = await Promise.all([
+    careToday(user.agencyId),
+    lookAhead(user.agencyId),
+  ]);
   const h = hourNow();
   const first = user.name.split(" ")[0];
   const v = care.visits;
@@ -39,6 +43,7 @@ export default async function PersonaPage() {
       items={care.items}
       summary={summary}
       open={care.open}
+      ahead={ahead.slice(0, 3)}
     />
   );
 }

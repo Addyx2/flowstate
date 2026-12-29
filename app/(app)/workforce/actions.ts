@@ -9,6 +9,7 @@ import { reportCheckCompleted } from "@/lib/elements-sync";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { cleanGender } from "@/lib/gender";
+import { cleanLanguages } from "@/lib/language";
 import { geocodePostcode } from "@/lib/geo";
 import { PACKAGE_KINDS, packageHref } from "@/lib/package-types";
 import { carerPerson, keyPerson, personChanged } from "@/lib/elements-sync";
@@ -94,6 +95,18 @@ export async function setCarerGender(formData: FormData): Promise<void> {
   if (!carer || carer.gender === gender) return;
   await prisma.carer.update({ where: { id }, data: { gender } });
   await recordAudit(user, { action: "carer.gender", summary: `${carer.firstName} ${carer.lastName}'s gender ${gender ? `recorded as ${gender.toLowerCase()}` : "cleared"}`, targetType: "Carer", targetId: id });
+  refresh();
+  revalidatePath(`/workforce/directory/${id}`);
+}
+
+export async function setCarerLanguages(formData: FormData): Promise<void> {
+  const user = await requireOffice();
+  const id = String(formData.get("carerId") ?? "");
+  const languages = cleanLanguages(formData.get("languages"));
+  const carer = await prisma.carer.findFirst({ where: { id, agencyId: user.agencyId } });
+  if (!carer) return;
+  await prisma.carer.update({ where: { id }, data: { languages } });
+  await recordAudit(user, { action: "carer.languages", summary: languages.length ? `${carer.firstName} ${carer.lastName} speaks ${languages.join(", ")}` : `${carer.firstName} ${carer.lastName}'s languages cleared`, targetType: "Carer", targetId: id });
   refresh();
   revalidatePath(`/workforce/directory/${id}`);
 }

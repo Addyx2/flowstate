@@ -1,7 +1,6 @@
-// Persona's Efficiency library (D93): fields of quality social care beyond the
-// Aultrum Layers. The Layers ask whether a booking is right; these ask how the
-// care around a person is going, from what Flowstate can see: times, people
-// and what others said. Never a score of a carer, never about anyone's health.
+// Measuring the Efficiency library's determinants (D93, D98), from what
+// Flowstate can see: times, people and what others said. Persona uses these; no
+// page shows them. Never a score of a carer, never about anyone's health.
 import type { SignalKind } from "@prisma/client";
 
 import { prisma } from "./db";
@@ -23,35 +22,14 @@ export const CONCERNS = 2;
 
 export type FieldId = "familiar" | "kept" | "on_time" | "full_time" | "long_enough" | "travel" | "empathy";
 
-export interface Field {
-  id: FieldId;
-  name: string;
-  measures: string;
-  why: string;
-  sources: { title: string; url: string }[];
-  /** What it can't tell you. */
-  limits: string;
-}
-
-const NICE_TEAM = { title: "NICE QS123: a consistent team", url: "https://www.nice.org.uk/guidance/qs123/chapter/quality-statement-3-consistent-team-of-home-care-workers" };
-const NICE_LENGTH = { title: "NICE QS123: length of visits", url: "https://www.nice.org.uk/guidance/QS123/chapter/quality-statement-4-length-of-home-care-visits" };
-const NICE_HOME = { title: "NICE NG21: home care", url: "https://www.nice.org.uk/guidance/NG21/chapter/recommendations" };
-
-export const FIELDS: Field[] = [
-  {
-    id: "familiar",
-    name: "Familiar faces",
-    measures: "Home visits by a carer who had been to that person in the 90 days before.",
-    why: "NICE asks for the same home care workers, so they get to know each other. A 2024 US study of 3,864 people linked more continuity with fewer falls, though it can't prove one caused the other.",
-    sources: [NICE_TEAM, { title: "Continuity of home care workers, Innovation in Aging, 2024", url: "https://pubmed.ncbi.nlm.nih.gov/38505005/" }],
-    limits: "A new person's first visits always count as unfamiliar.",
-  },
-  { id: "kept", name: "Visits kept", measures: "Visits that went ahead, out of those that should have.", why: "NICE asks providers to watch missed and late visits closely and put them right quickly, above all for people who live alone.", sources: [NICE_HOME], limits: "A visit with no check-in counts as not kept, even if someone went and forgot to check in." },
-  { id: "on_time", name: "On time", measures: `Visits checked in no more than ${LATE_AFTER_MINS} minutes after the start.`, why: "People plan their day around a visit. A late one can leave someone waiting without help.", sources: [NICE_HOME], limits: "It says when, not why. Traffic and an earlier visit that ran over look the same." },
-  { id: "full_time", name: "Full time given", measures: "Home visits that lasted at least nine tenths of the time planned.", why: "Welsh Government research links visits being cut short to not enough travel time between them.", sources: [{ title: "Welsh Government: zero-hours contracts and call clipping, 2026", url: "https://www.gov.wales/sites/default/files/statistics-and-research/2026-01/research-exploring-zero-hours-contracts-and-call-clipping-in-domiciliary-care-995030.pdf" }], limits: "Some visits end early because the person wanted that." },
-  { id: "long_enough", name: "Long enough", measures: "Home visits planned for 30 minutes or more.", why: "NICE sets 30 minutes as the shortest visit unless a shorter one was agreed, so people have time and dignity.", sources: [NICE_LENGTH], limits: "A shorter visit can be right when it's agreed, for one quick task, with a carer the person knows." },
-  { id: "travel", name: "Room to travel", measures: "Visits where the carer had time to get there from the one before, at 20 mph.", why: "NICE asks for enough travel time between visits. Without it, visits run late or get cut short.", sources: [NICE_HOME], limits: "A straight-line estimate. It needs postcodes, and doesn't know the traffic." },
-  { id: "empathy", name: "Empathy", measures: "Of what people said about carers in 90 days, how much was good: praise and kind feedback, against complaints and requests for someone else.", why: "Being treated with kindness is what people remember. It isn't a foundation like the Layers; it's something everyone can work towards.", sources: [NICE_HOME], limits: "It only knows what people told you. A complaint can be about something else, or not be fair, and quiet carers get less praise." },
+export const FIELDS: { id: FieldId; name: string; measures: string }[] = [
+  { id: "familiar", name: "Familiar faces", measures: "Home visits by a carer who had been to that person in the 90 days before" },
+  { id: "kept", name: "Visits kept", measures: "Visits that went ahead, out of those that should have" },
+  { id: "on_time", name: "On time", measures: `Visits checked in no more than ${LATE_AFTER_MINS} minutes after the start` },
+  { id: "full_time", name: "Full time given", measures: "Home visits that lasted at least nine tenths of the time planned" },
+  { id: "long_enough", name: "Long enough", measures: "Home visits planned for 30 minutes or more" },
+  { id: "travel", name: "Room to travel", measures: `Visits where the carer had time to get there from the one before, at ${TRAVEL_MPH} mph` },
+  { id: "empathy", name: "Empathy", measures: "Of what people said about carers in 90 days, how much was good" },
 ];
 
 export interface Reading {

@@ -1,0 +1,2 @@
+ALTER TABLE "Carer" ADD COLUMN "languages" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "Package" ADD COLUMN "language" TEXT;

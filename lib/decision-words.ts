@@ -8,6 +8,7 @@ export const REASONS = {
   SHARE_HOURS: "Sharing hours out",
   TRAVEL: "Easier to get there",
   EXPERIENCE: "Better experience for it",
+  LANGUAGE: "They share a language",
   OTHER: "Something else",
 } as const;
 export type Reason = keyof typeof REASONS;

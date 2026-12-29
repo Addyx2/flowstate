@@ -232,6 +232,8 @@ model Carer {
   /// "Female", "Male" or "Non-binary"; null = not recorded. Only used to
   /// honour a preferred carer gender (D64).
   gender         String?
+  /// Languages they speak with people, as they told us (D98). Never ethnicity.
+  languages      String[]    @default([])
   createdAt      DateTime    @default(now())
 
   checks       Check[]
@@ -288,6 +290,8 @@ model Package {
   hourlyRate           Decimal?    @db.Decimal(8, 2)
   /// "Female" or "Male": the person's preferred carer gender (D64). Null = no preference.
   preferredCarerGender String?
+  /// The language the person would like to be spoken to in (D98). Null = English or not recorded.
+  language             String?
   active               Boolean     @default(true)
   createdAt            DateTime    @default(now())
 

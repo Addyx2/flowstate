@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/ActionForm";
+import { CaseFactors } from "@/components/CaseFactors";
 import { AskAssociate } from "@/components/assist/AskAssociate";
 import {
   Badge,
@@ -167,6 +168,9 @@ export default async function CasePage({
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
+          {c.stage !== "RESOLVED" ? (
+            <CaseFactors agencyId={user.agencyId} caseId={c.id} />
+          ) : null}
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
               <Label>Steps</Label>

@@ -84,6 +84,8 @@ export async function fillExamples(
             "Female",
             null,
           ][i],
+          // As they told the office (D98).
+          languages: i === 5 ? ["Italian"] : i === 1 ? ["Polish"] : [],
         },
       }),
     );
@@ -172,6 +174,7 @@ export async function fillExamples(
       lat: 53.42,
       lng: -1.45,
       fundingBody: "City council",
+      language: "Italian",
     },
     {
       kind: "CARE_HOME" as const,

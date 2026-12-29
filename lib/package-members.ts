@@ -6,6 +6,7 @@ import { z } from "zod";
 import { recordAudit, type AuditActor } from "./audit";
 import { prisma } from "./db";
 import { cleanPreference } from "./gender";
+import { cleanLanguage } from "./language";
 import { MEMBER_LIMITS, packageType } from "./package-types";
 
 const optional = (max: number) =>
@@ -231,6 +232,32 @@ export async function setPackageKind(
 }
 
 /** A Package's preferred carer gender (D64), or none. Suggestions and Pushbots respect it. */
+/** The language someone would like to be spoken to in (D98). */
+export async function setPackageLanguage(
+  actor: AuditActor,
+  packageId: string,
+  given: string | null,
+): Promise<Package> {
+  const pkg = await prisma.package.findFirst({
+    where: { id: packageId, agencyId: actor.agencyId },
+  });
+  if (!pkg) throw new MemberError("Package not found");
+  const language = cleanLanguage(given);
+  const updated = await prisma.package.update({
+    where: { id: pkg.id },
+    data: { language },
+  });
+  await recordAudit(actor, {
+    action: "package.language",
+    summary: language
+      ? `${pkg.name} would like to be spoken to in ${language}`
+      : `${pkg.name} has no preferred language recorded`,
+    targetType: "Package",
+    targetId: pkg.id,
+  });
+  return updated;
+}
+
 export async function setPackagePreference(
   actor: AuditActor,
   packageId: string,

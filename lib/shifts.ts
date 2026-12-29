@@ -9,6 +9,7 @@ import { closeInbox } from "./inbox";
 import { fmtRange, fullName } from "./format";
 import { genderFit, preferenceWords } from "./gender";
 import { milesBetween } from "./geo";
+import { speaks, wanted } from "./language";
 import {
   complianceGate,
   RAPPORT_LOW,
@@ -619,7 +620,12 @@ export async function suggestCarers(
   const shift = await prisma.shift.findFirst({
     where: { id: shiftId, agencyId },
     include: {
-      package: { include: { team: true } },
+      package: {
+        include: {
+          team: true,
+          members: { where: { endedOn: null }, select: { language: true } },
+        },
+      },
       jobRole: true,
       agency: { select: { suggestTuning: true } },
     },
@@ -661,6 +667,31 @@ export async function suggestCarers(
   const team = new Set(shift.package.team.map((t) => t.carerId));
   const rapport = new Map(pairs.map((p) => [p.carerId, p.rapport]));
   const off = new Set(timeOff.map((t) => t.carerId));
+
+  // The Efficiency library, where it can be worked out (D98).
+  const language = wanted(shift.package.language);
+  const alsoSpoken = [
+    ...new Set(shift.package.members.flatMap((m) => wanted(m.language) ?? [])),
+  ];
+  const visited = new Set(
+    pairs.filter((p) => p.stats.visits > 0).map((p) => p.carerId),
+  );
+  // Others on the same visit, for the mix of skills between them.
+  const beside = nearby.filter(
+    (n) =>
+      n.packageId === shift.packageId &&
+      n.id !== shift.id &&
+      n.startAt < shift.endAt &&
+      n.endAt > shift.startAt,
+  );
+  const lacks = (id: string | null) => {
+    const checks = carers.find((c) => c.id === id)?.checks ?? [];
+    return (shift.jobRole?.requiredTraining ?? []).filter((t) =>
+      ["MISSING", "EXPIRED"].includes(
+        expiryState(bestCheck(checks, "TRAINING", t), now),
+      ),
+    );
+  };
 
   const out: Suggestion[] = [];
   for (const c of carers) {
@@ -706,6 +737,36 @@ export async function suggestCarers(
     if (gaps.length) {
       score -= 20;
       reasons.push(`no ${gaps.join(", ")}`);
+    }
+    if (language) {
+      if (speaks(c.languages, language)) {
+        score += 15;
+        reasons.push(`speaks ${language}, which they asked for`);
+      } else reasons.push(`no ${language} recorded`);
+    } else {
+      const shared = alsoSpoken.find((l) => speaks(c.languages, l));
+      if (shared) {
+        score += 5;
+        reasons.push(`speaks ${shared}, as someone there does`);
+      }
+    }
+    const others = beside.filter((n) => n.carerId !== c.id);
+    if (others.length) {
+      if (others.every((n) => !visited.has(n.carerId!))) {
+        if (visited.has(c.id)) {
+          score += 10;
+          reasons.push("knows them, and nobody else on this visit does");
+        } else reasons.push("nobody on this visit would know them");
+      }
+      const adds = (shift.jobRole?.requiredTraining ?? []).filter(
+        (t) =>
+          !lacks(c.id).includes(t) &&
+          others.every((n) => lacks(n.carerId).includes(t)),
+      );
+      if (adds.length) {
+        score += 8;
+        reasons.push(`has ${adds.join(", ")}, which nobody else there has`);
+      }
     }
     const fit = genderFit(shift.package.preferredCarerGender, c.gender);
     // A stated preference is respected by suggestions and Pushbots; a coordinator can still book by hand (D64).

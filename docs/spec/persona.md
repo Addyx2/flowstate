@@ -21,7 +21,10 @@ decision log is the evidence: who the Layers suggested, who was chosen, why,
 and how it went. When it shows a pattern, Persona suggests a change on
 **Memory** and an admin decides (D95).
 
-**Efficiency** (D93) is how care is going beyond the Layers, empathy included.
+**Efficiency** (D98) is Persona's library of determinants of quality care,
+extending the Layers: familiar faces, skill mix, ethnic barriers, empathy,
+reliability, enough time, room to travel, choice and control. It's background
+knowledge with no page. A job type draws on classes of it; any job can.
 **Memory** (D95) is what the office has told it. **Cover** (D94) does a whole
 job in one approval. **Ethics and Character** (D96) are in every answer, and
 people can read them. In a chat you can stop an answer, try again, or say it

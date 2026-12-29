@@ -18,7 +18,8 @@ data standard and an Assured Supplier List — Flowstate is not one.
 | Cases — incidents (D72) | No, while about coordination | Who, when, which visit, owner, steps, outcome. Medication and other clinical incidents are tracked as *that* they happened and how they were followed up; the clinical detail stays in the care-records system and the Case holds its reference. The forms say so |
 | Decision log (D91) | No | Staff data under UK GDPR: suggestions, the choice, a reason from a fixed list, the outcome. No free text |
 | Memory notes (D95) | No | How the office works. Checked for care words before saving |
-| Efficiency (D93) | No | Times, people and what was said about carers. Never health, needs or outcomes |
+| Efficiency library (D98) | No | Times, people, training, languages and what was said about carers. Never health, needs or outcomes |
+| Languages (D98) | No | A language the person asked for, and languages carers told us. Never ethnicity, race, religion or nationality |
 | Answers marked wrong (D97) | No | The question and answer, for the organisation's admins |
 | Notepads (coordinators' notes, D61) | **Careful** | Office logistics only ("ring the council", "cover Friday"). How someone receiving care is = care record; the form says so |
 | Teams messages, handover notes (v1.5) | **Careful** | "Running late", "cover needed" = fine. How someone is (meds, falls, mood) = care record |

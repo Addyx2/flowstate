@@ -29,7 +29,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Organisation | `/account/organisation`, `lib/password.ts`, `/login/set-password` | **Done** (D22) — add people, roles, remove access, set-password links |
 | Decision log | `/account/settings/decisions`, `lib/decisions.ts` | **Done** (D91, D92) — recorded on every booking; what it teaches is on Memory (D95) |
 | Cover plans and undo | `/persona/cover`, `lib/cover.ts`, `lib/undo.ts` | **Done** (D94) |
-| Efficiency | `/persona/efficiency`, `lib/efficiency.ts` | **Done** (D93) — seven fields, including empathy |
+| Efficiency library | `lib/determinants.ts`, `lib/jobs.ts`, `lib/investigate.ts`, `lib/look-ahead.ts`, `lib/efficiency.ts` | **Done** (D98) — eight determinants used in suggestions, cover plans, Cases, Persona home, Qualifiers and every answer |
 | Memory and learning | `/persona/memory`, `lib/memory.ts`, `lib/learning.ts` | **Done** (D95) |
 | Ethics and Character | `/persona/behaviour`, `lib/character.ts` | **Done** (D96) — `npm run evals` hasn't been run on a real AI yet |
 | Test problems | `evals/` | **Done** (D97) — draft answers, need correcting by coordinators |
@@ -57,7 +57,7 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Plan, Persona Credits and usage limits | `/account/credits`, `lib/billing.ts`, `lib/credits.ts` | **Done** (D65, D77) — Pushbot texts and Assist spend Aultrum ID Allowance credits; daily limits; needs Aultrum ID's `claude/flowstate-allowance` branch merged and deployed to be charged |
 | Preferred carer gender | `lib/gender.ts`, Package page, carer profile | **Done** (D64) — Packages and residents/patients prefer a female or male carer; suggestions and readiness respect it |
-| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 205 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
+| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 214 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
 
 ## Deployed
 
@@ -117,6 +117,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Efficiency rebuilt as background knowledge: determinants by class, drawn on by job type; skill mix and ethnic barriers added; its page removed (D98) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Persona: Efficiency with empathy, Ethics and Character, cover plans, undo, memory, learning, chat controls, test problems (D93–D97) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Decision log: who was suggested, chosen, why, how it went (D91); its page is in admin settings (D92) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Texts to carers offered on Open and Manage as well (D90) |

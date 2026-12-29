@@ -1187,11 +1187,35 @@ Supersedes D91 on where the page is; the rest of D91 stands.
   has checked or approved it, and we don't say they have.
 
 ### D97 — Test problems for Persona's judgement (29 Dec 2026)
-- `evals/cover-problems.ts`: 27 cover problems with the answers we expect, run
-  with the tests. `evals/behaviour.ts`: 24 awkward questions, asked of a real
+- `evals/cover-problems.ts`: 32 cover problems with the answers we expect, run
+  with the tests. `evals/behaviour.ts`: 26 awkward questions, asked of a real
   AI with `npm run evals` (needs a key). The answers are drafts for experienced
   coordinators to correct.
 - They changed the suggestions at once. Low Rapport now counts against a carer
   instead of merely adding less, even on the team; whoever already goes there
   that week is preferred, so people see fewer faces; and problems a booking causes for the visits
   around it (weekly hours, travel to the next one) are now counted and shown.
+
+### D98 — Efficiency is background knowledge for any job, not a page (29 Dec 2026)
+Supersedes D93 on what Efficiency is and where it shows. D93's measures and its
+rules on empathy stand.
+- Efficiency is Persona's library of **determinants of quality care**, extending
+  the four Aultrum Layers, which stay the foundation (`lib/determinants.ts`):
+  familiar faces, skill mix, ethnic barriers, empathy, reliability, enough
+  time, room to travel, choice and control. Persona uses it to qualify a
+  choice, measure, act early and add to a person's judgement.
+- Determinants belong to **classes** (relationship, understanding, skills,
+  time). Each **job type** names the classes it draws on (`lib/jobs.ts`). Any
+  job can use it; one nobody has listed gets the whole library.
+- It has no page. It shows inside the work: suggestions and cover plans
+  (`suggestCarers`), a Case's "What may have played a part"
+  (`lib/investigate.ts`), "Worth improving" on Persona's home and a Package's
+  Qualifiers (`lib/look-ahead.ts`), and every answer.
+- A Case gets facts and questions, never a cause or blame.
+- **Ethnic barriers** means language, culture or prejudice getting in the way,
+  for the person or the carer. We record a language someone asked for and
+  languages carers say they speak. We never record, guess or choose by
+  ethnicity, race, religion or nationality: race and religion are protected
+  under the Equality Act, and an NIHR review found the evidence for matching by
+  ethnicity equivocal at best. In a complaint, Persona asks whether it's about
+  what happened or about who the carer is.

@@ -1,4 +1,4 @@
-// Twenty-seven coordination problems and the answers we expect (D97). They are
+// Thirty-two coordination problems and the answers we expect (D97). They are
 // DRAFT answers, written with the software: experienced coordinators should
 // correct them. Everyone in them is made up. lib/cover.test.ts sets each one
 // and checks Persona's plan, so a change that breaks good judgement is caught.
@@ -24,6 +24,10 @@ export interface CarerIs {
   booked?: [number, string, string, number?][];
   maxHours?: number;
   inactive?: boolean;
+  /** Languages besides English. */
+  speaks?: string[];
+  /** Already booked on the same visits, beside whoever is found. */
+  beside?: boolean;
 }
 export interface Problem {
   name: string;
@@ -31,6 +35,8 @@ export interface Problem {
   /** Sam's visits: day, start, end, miles from the first person. */
   visits: [number, string, string, number?][];
   prefers?: "Female" | "Male";
+  /** The language the person asked for. */
+  language?: string;
   needsTraining?: string;
   /** Who should take each visit, in order. null: nobody, so it stays open. */
   expect: (string | null)[];
@@ -63,6 +69,11 @@ export const PROBLEMS: Problem[] = [
   { name: "A complaint and a request for someone else", carers: { Ann: { visits: 6, complaints: 2 }, Ben: { miles: 4 } }, visits: [M], expect: ["Ben"], because: "This pairing hasn't been working. Ann can still be right for others." },
   { name: "On the team, but it isn't working", carers: { Ann: { team: true, visits: 3, askedOff: 3 }, Ben: { miles: 1 } }, visits: [M], expect: ["Ben"], because: "Being on the team doesn't settle it when Ann keeps asking to leave." },
   { name: "Whoever starts the week carries on", carers: { Ann: { miles: 2 }, Ben: { miles: 1, off: [0] } }, visits: [M, [1, "08:00", "09:00"], [2, "08:00", "09:00"]], expect: ["Ann", "Ann", "Ann"], because: "One new face all week beats two, for the sake of a mile." },
+  { name: "Someone they can talk with", carers: { Ann: { miles: 4 }, Ben: { miles: 6, speaks: ["Italian"] } }, visits: [M], language: "Italian", expect: ["Ben"], because: "They asked for Italian. Being understood is worth two miles." },
+  { name: "A shared language doesn't replace knowing someone well", carers: { Ann: { team: true, visits: 12 }, Ben: { speaks: ["Italian"] } }, visits: [M], language: "Italian", expect: ["Ann"], because: "Twelve good visits say they manage well together." },
+  { name: "A shared language never excuses a missing check", carers: { Ann: {}, Ben: { speaks: ["Italian"], check: "expired" } }, visits: [M], language: "Italian", expect: ["Ann"], because: "The Layers come first; the library builds on them." },
+  { name: "Two carers, and one of them should know the person", carers: { Joy: { beside: true }, Ann: { visits: 1, miles: 5 }, Ben: { miles: 1 } }, visits: [M], expect: ["Ann"], because: "Joy has never been. Skill mix is about the pair, not each alone." },
+  { name: "Two carers, and someone needs the training", carers: { Joy: { beside: true }, Ann: { training: ["Moving and handling"], miles: 5 }, Ben: { miles: 1 } }, visits: [M], needsTraining: "Moving and handling", expect: ["Ann"], because: "Neither Joy nor Ben has it." },
   { name: "They keep asking to come off", carers: { Ann: { visits: 3, askedOff: 3 }, Ben: {} }, visits: [M], expect: ["Ben"], because: "Ann has said, three times, that this one isn't working." },
   { name: "Praise is worth listening to", carers: { Ann: { visits: 4, praise: 3 }, Ben: { visits: 4 } }, visits: [M], expect: ["Ann"], because: "The person or their family said so." },
   { name: "Someone who has left", carers: { Ann: { team: true, inactive: true }, Ben: {} }, visits: [M], expect: ["Ben"], because: "Only carers who work here now." },

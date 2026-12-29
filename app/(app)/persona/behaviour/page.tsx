@@ -29,7 +29,7 @@ export default async function BehaviourPage() {
   await requireOffice();
   return (
     <Page>
-      <PageHeader eyebrow="PERSONA // BEHAVIOUR" title="How Persona behaves" intro="These are the instructions Persona is given with every question, word for word. It's an AI and can still get things wrong, so check what matters." />
+      <PageHeader eyebrow="PERSONA // BEHAVIOUR" title="How Persona behaves" intro="Persona is given these words with every question. It's an AI and can still get things wrong, so check what matters." />
       <List title="Ethics" intro="What it holds to, whatever it's asked." traits={ETHICS} />
       <List title="Character" intro="How it comes across." traits={CHARACTER} />
       <p className="text-sm text-muted">

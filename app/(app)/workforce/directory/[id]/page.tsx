@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { addCheck, setCarerGender, setCarerStatus } from "@/app/(app)/workforce/actions";
+import { addCheck, setCarerGender, setCarerLanguages, setCarerStatus } from "@/app/(app)/workforce/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { RapportMark, ReadinessMark } from "@/components/Levels";
 import { flaggedCount, ObjectTabs, QualifiersTab } from "@/components/QualifiersTab";
@@ -289,6 +289,7 @@ export default async function CarerProfilePage({ params, searchParams }: { param
                 ["Postcode", carer.postcode],
                 ["Weekly hours limit", `${carer.maxWeeklyHours} hours`],
                 ["Gender", carer.gender],
+                ["Languages", carer.languages.join(", ") || null],
                 ["Carer app", carer.aultrumSub ? "Connected" : "Not yet"],
                 ["With you since", day(carer.createdAt)],
               ].map(([k, v]) => (
@@ -320,6 +321,12 @@ export default async function CarerProfilePage({ params, searchParams }: { param
               <button className="rounded-lg border border-line px-3 text-[13px] hover:border-faint">Set</button>
             </form>
             <p className="mt-1.5 text-[12px] text-faint">Only used to honour a person&apos;s preferred carer gender.</p>
+            <form action={setCarerLanguages} className="mt-3 flex gap-2">
+              <input type="hidden" name="carerId" value={carer.id} />
+              <input name="languages" maxLength={200} defaultValue={carer.languages.join(", ")} placeholder="Languages, e.g. Urdu, Punjabi" className={inputClass} aria-label="Languages besides English" />
+              <button className="rounded-lg border border-line px-3 text-[13px] hover:border-faint">Set</button>
+            </form>
+            <p className="mt-1.5 text-[12px] text-faint">Languages besides English, as they told you. Don&apos;t record ethnicity.</p>
           </Card>
 
           <Card>
