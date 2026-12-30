@@ -1312,3 +1312,16 @@ Adds to D103. In Canvas, `lib/gateway/claude.ts`.
   call scripts in 1 to 5 seconds without a mistake that mattered.
 - The phone voice stays with OpenAI direct.
 - D101's rule stands: name them in the privacy notice before adding the key.
+
+### D105 — Aultrum ID signs people in to Elements (30 Dec 2026)
+In Canvas, `lib/aultrum-id.ts` and `lib/sign-in.ts`. One account now covers
+Pleasant, Flowstate, Elements and Workspace.
+- Someone who already has an Elements account confirms its password once to link
+  the two. An email address alone never opens an account, because Aultrum ID
+  doesn't check email addresses. Wrong guesses lock the account.
+- Invited people can join with their Aultrum ID; the invite link is the proof.
+- Resetting an Elements password unlinks the Aultrum ID until its owner confirms
+  again, so nobody who knew the old password keeps a way in.
+- Passwords stay for now. Creating a new organisation still uses email and
+  password.
+- Aultrum ID goes live first: until it lists Elements, the button can't work.
