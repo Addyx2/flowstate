@@ -10,6 +10,7 @@ import {
   type PendingSignIn,
 } from "@/lib/aultrum-id";
 import { signInWithAultrum, twoStepAllows } from "@/lib/aultrum-signin";
+import { sharedDemoRefused } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { isOfficeRole } from "@/lib/permissions";
 import { absoluteUrl } from "@/lib/url";
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
   // Already linked: sign straight in.
   const linked = await prisma.user.findFirst({ where: { aultrumSub: identity.sub } });
   if (linked) {
-    if (linked.deactivatedAt || !isOfficeRole(linked.role)) return toLogin("no-access");
+    if (linked.deactivatedAt || sharedDemoRefused(linked.email) || !isOfficeRole(linked.role)) return toLogin("no-access");
     if (!(await twoStepAllows(linked.agencyId, identity.twoStep))) return toLogin("two-step");
     const home = await signInWithAultrum(linked, identity.sub, "aultrum", identity.twoStep);
     return NextResponse.redirect(await absoluteUrl(pending.next ?? home));
