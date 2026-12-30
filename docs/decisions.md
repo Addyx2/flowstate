@@ -1302,3 +1302,13 @@ Flowstate itself has no voice (D83).
   a message. Every call is in Gateway's inbox.
 - Before any organisation switches it on: a real test call, and OpenAI named in
   the privacy notice.
+
+### D104 — Gateway's Claude goes through Vercel's AI Gateway too (30 Dec 2026)
+Adds to D103. In Canvas, `lib/gateway/claude.ts`.
+- The same key and privacy rules as Flowstate (D101): nothing kept, nothing
+  trained on, only companies based in the UK, US, France, Germany or the
+  Netherlands. Anthropic direct is an optional backup.
+- Claude Sonnet 5.6 rather than Opus: a caller is waiting, and it answered the
+  call scripts in 1 to 5 seconds without a mistake that mattered.
+- The phone voice stays with OpenAI direct.
+- D101's rule stands: name them in the privacy notice before adding the key.

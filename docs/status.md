@@ -118,6 +118,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Canvas, live: Gateway can reach Claude through Vercel's AI Gateway (D104), off until its key is added. Checked live settings: Flowstate has no `RESEND_API_KEY` (no email) or `CRON_SECRET` (the 15-minute job is refused); Canvas and Aultrum ID have no `RESEND_API_KEY`; Canvas signs in with its own passwords, not Aultrum ID |
 | 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Canvas, live: Gateway always uses a number Aultrum buys (own-Twilio option removed, nobody used it); a text about danger is answered with 999 even with no credits |
 | 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Gateway's new phone calls (D103) are live in Canvas, every organisation on office only. Canvas's live site is built from `claude/gallant-euler-8ebpup`, not `main`; keep both in step. Left: phone, Claude and OpenAI keys, a real test call, privacy notice |
 | 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Gateway's phone calls rebuilt in Canvas with GPT-Live, off by default and not live yet; no Flowstate code changed (D103). Left: a real test call, OpenAI set-up, privacy notice |
