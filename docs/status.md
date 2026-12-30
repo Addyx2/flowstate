@@ -118,6 +118,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Gateway's phone calls rebuilt in Canvas with GPT-Live, off by default and not live yet; no Flowstate code changed (D103). Left: a real test call, OpenAI set-up, privacy notice |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Open models through Vercel's AI Gateway, with privacy rules on every request (D101) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Nine models compared on the behaviour problems: the gateway answers with Claude Haiku, and 999 comes first in code (D102) |
 | 29 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | One design spec from Apple HIG and five other systems, applied to every page and component; wrong addresses show a page instead of an error (D100) |

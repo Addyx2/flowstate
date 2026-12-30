@@ -1281,3 +1281,24 @@ Supersedes D101's choice of models. The rest of D101 stands.
   (`lib/sms.ts`) puts it first whenever the question may be about danger. It
   works from a list of words, so the instruction to the AI stays too.
 - Persona can take 8 steps for an answer. GLM and DeepSeek ran out most often.
+
+### D103 — How Gateway answers the phone (30 Dec 2026)
+The spec and decision D54 asked for before Gateway's calls moved to GPT-Live.
+Built in Canvas, not live yet. Gateway stays hidden in Flowstate (D54), and
+Flowstate itself has no voice (D83).
+- **The office rings by default.** Each organisation's admin chooses: the office
+  only, Gateway when the office doesn't answer, or Gateway first.
+- Before Gateway talks, the phone network tells the caller it's an AI, that it
+  keeps a written note, that they can ask for a person, and to ring 999 if
+  anyone is in danger.
+- GPT-Live does the talking, connected by OpenAI directly. Claude does the
+  look-ups, with the same tools as texts and web chat.
+- Gateway takes enquiries, messages and absences. It never books, changes or
+  cancels anything, and reads nothing back about anyone.
+- Code checks the caller's words for danger throughout the call, tells them to
+  ring 999, and alerts the team while they're still on the line. It works from a
+  list of words, so the AI's own instruction stays too.
+- If OpenAI doesn't answer, the office rings; if nobody does, the caller leaves
+  a message. Every call is in Gateway's inbox.
+- Before any organisation switches it on: a real test call, and OpenAI named in
+  the privacy notice.
