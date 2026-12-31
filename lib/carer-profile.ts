@@ -1,7 +1,7 @@
 // A carer's profile (D62): HR cases and coordinators' comments.
 // About the carer's work only. Never the health or care of the people they
 // support, and absences hold dates and a category, not medical detail.
-import type { CaseKind } from "@prisma/client";
+import type { CaseKind, Prisma } from "@prisma/client";
 import { z } from "zod";
 
 import { recordAudit, type AuditActor } from "./audit";
@@ -48,6 +48,28 @@ export const CASE_KINDS: { kind: CaseKind; label: string; hint: string }[] = [
 ];
 export const caseLabel = (k: CaseKind) =>
   CASE_KINDS.find((c) => c.kind === k)?.label ?? k;
+
+/** Seen only by admins and whoever opened the case (D106). */
+export const PRIVATE_CASE_KINDS: CaseKind[] = [
+  "ABSENCE",
+  "DISCIPLINARY",
+  "GRIEVANCE",
+];
+
+/** The cases this person may see. Every read of a carer's cases goes through it. */
+export function visibleCases(viewer: {
+  id: string;
+  role: string;
+}): Prisma.CarerCaseWhereInput {
+  return viewer.role === "ADMIN"
+    ? {}
+    : {
+        OR: [
+          { kind: { notIn: PRIVATE_CASE_KINDS } },
+          { openedById: viewer.id },
+        ],
+      };
+}
 
 export class ProfileError extends Error {}
 
@@ -111,12 +133,12 @@ export async function openCase(
 }
 
 export async function closeCase(
-  actor: AuditActor,
+  actor: AuditActor & { role: string },
   caseId: string,
   outcome: string | null,
 ) {
   const before = await prisma.carerCase.findFirst({
-    where: { id: caseId, agencyId: actor.agencyId },
+    where: { id: caseId, agencyId: actor.agencyId, ...visibleCases(actor) },
     include: { carer: true },
   });
   if (!before) throw new ProfileError("Case not found");

@@ -41,6 +41,7 @@ import {
   textingHours,
 } from "./time";
 
+/** Deleted daily by lib/retention.ts. */
 export const KEEP_TEXT_DAYS = 90;
 /** A wave isn't sent this close to the start; the office is told instead. */
 const CUTOFF_MINS = 30;
@@ -359,11 +360,6 @@ export async function tickCampaigns(now = new Date()) {
       console.error("pushbots: tick failed", c.id, error);
     }
   }
-  await prisma.smsMessage.deleteMany({
-    where: {
-      createdAt: { lt: new Date(now.getTime() - KEEP_TEXT_DAYS * 86_400_000) },
-    },
-  });
   const waiting = await sendWaiting(now);
   const reminders = await sendReminders(now);
   await payForNumbers(now);

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createPraiseLink } from "@/app/(app)/account/links/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { LinkMaker } from "@/components/LinkMaker";
+import { ShowAccess } from "@/components/ShowAccess";
 import { RapportMark } from "@/components/Levels";
 import { Badge, Card, cn, Details, Field, ghostButtonClass, inputClass, Label, linkClass, Page, PageHeader, splitClass } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
@@ -177,7 +178,7 @@ export default async function PackagePage({ params }: { params: Promise<{ id: st
               </div>
               <div>
                 <dt className="text-caption text-muted">Access (sensitive — never in links or notifications)</dt>
-                <dd>{pkg.accessInstructions ?? "—"}</dd>
+                <dd>{pkg.accessInstructions ? <ShowAccess packageId={pkg.id} /> : "—"}</dd>
               </div>
               <div>
                 <dt className="text-caption text-muted">Hourly rate</dt>

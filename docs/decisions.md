@@ -1325,3 +1325,20 @@ Pleasant, Flowstate, Elements and Workspace.
 - Passwords stay for now. Creating a new organisation still uses email and
   password.
 - Aultrum ID goes live first: until it lists Elements, the button can't work.
+
+### D106 — Four privacy limits before a pilot (31 Dec 2026)
+- **Staff cases.** Absence, disciplinary and grievance cases are seen only by
+  admins and whoever opened them. Every read of a carer's cases goes through
+  `visibleCases` (`lib/carer-profile.ts`). Other kinds stay visible to
+  coordinators, who need them to plan and supervise.
+- **Getting into a home.** Pages say only that access instructions exist. "Show"
+  fetches them, and the look goes in the audit log first: if it can't be logged,
+  they aren't shown (`lib/access.ts`). Carers still see them for their own
+  current visit in the carer app.
+- **Servers in London** (`lhr1`, `vercel.json`), next to the database.
+- **Old records go by themselves** (`lib/retention.ts`), once a day with the bank
+  holidays job, so it doesn't wait for `CRON_SECRET`: chats unused for 90 days
+  and what Persona proposed in them, texts after 90 days, files checked but not
+  imported after a day, sign-in records and internet addresses after 12 months,
+  decisions after 2 years (D91). The privacy notice states these limits; change
+  them together.

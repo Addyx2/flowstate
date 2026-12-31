@@ -7,7 +7,7 @@ import { RapportMark, ReadinessMark } from "@/components/Levels";
 import { flaggedCount, ObjectTabs, QualifiersTab } from "@/components/QualifiersTab";
 import { Badge, Card, cn, Details, Field, inputClass, Label, linkClass, noticeClass, Page, PageHeader, smallButtonClass, splitClass } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
-import { CASE_KINDS, caseLabel } from "@/lib/carer-profile";
+import { CASE_KINDS, caseLabel, visibleCases } from "@/lib/carer-profile";
 import { complianceRows, STATE_LABEL, STATE_TONE } from "@/lib/checks";
 import { prisma } from "@/lib/db";
 import { ago, fmtRange, fullName } from "@/lib/format";
@@ -43,7 +43,7 @@ export default async function CarerProfilePage({ params, searchParams }: { param
     include: {
       checks: { orderBy: { createdAt: "desc" } },
       teams: { include: { package: true }, orderBy: [{ primary: "desc" }, { joinedAt: "asc" }] },
-      cases: { include: { openedBy: { select: { name: true } } }, orderBy: [{ status: "asc" }, { openedAt: "desc" }] },
+      cases: { where: visibleCases(user), include: { openedBy: { select: { name: true } } }, orderBy: [{ status: "asc" }, { openedAt: "desc" }] },
       comments: { include: { author: { select: { id: true, name: true } } }, orderBy: { createdAt: "desc" } },
       praise: { orderBy: { createdAt: "desc" }, take: 3, include: { package: { select: { name: true } } } },
     },
@@ -244,7 +244,7 @@ export default async function CarerProfilePage({ params, searchParams }: { param
                 <Field label="Detail">
                   <textarea name="detail" rows={3} maxLength={2000} className={inputClass} />
                 </Field>
-                <p className="text-caption text-muted">About the carer&rsquo;s work only. No health details of the people they support; for absences, dates and type only.</p>
+                <p className="text-caption text-muted">About the carer&rsquo;s work only. No health details of the people they support; for absences, dates and type only. Absence, disciplinary and grievance cases are seen only by admins and whoever opened them.</p>
               </ActionForm>
             </Details>
           </Section>

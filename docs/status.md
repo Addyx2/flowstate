@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 28 Dec 2026 (shared actions, texting rules, inbox, demos: D78–D84). Update this page at the end of every session._
+_Last updated: 31 Dec 2026 (privacy fixes: D106). Update this page at the end of every session._
 
 ## Built (in this repo)
 
@@ -57,8 +57,9 @@ Core (D18 step 1) is built and runs against Postgres with a demo seed.
 | Honor, Roadmap | `app/honor/*`, `/roadmap` | Old mock-ups, not in the sidebar |
 | Plan, Persona Credits and usage limits | `/account/credits`, `lib/billing.ts`, `lib/credits.ts` | **Done** (D65, D77) — Pushbot texts and Assist spend Aultrum ID Allowance credits; daily limits; needs Aultrum ID's `claude/flowstate-allowance` branch merged and deployed to be charged |
 | Preferred carer gender | `lib/gender.ts`, Package page, carer profile | **Done** (D64) — Packages and residents/patients prefer a female or male carer; suggestions and readiness respect it |
+| Privacy limits | `lib/retention.ts`, `lib/access.ts`, `visibleCases` in `lib/carer-profile.ts`, `components/ShowAccess.tsx` | **Done** (D106) — daily clean-up, logged looks at home access, private staff cases, servers in London |
 | Design system | `docs/design/system.md`, `app/globals.css`, `components/ui.tsx`, `lib/design.test.ts` | **Done** (D100) — one spacing scale, six text sizes, shared controls, checked by a test |
-| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 226 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
+| Tests and CI | `lib/*.test.ts`, `.github/workflows/ci.yml` | 233 tests, including checks, Rapport, readiness, the carer contract, Assist's loop, credits and limits |
 
 ## Deployed
 
@@ -118,6 +119,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 31 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D106: absence, disciplinary and grievance cases limited to admins and whoever opened them; home access shown on request and logged; servers set to London; daily clean-up of old records. Left: no button yet to delete an organisation or carer, or to download a person's data |
 | 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Sign-in and "Link your Aultrum ID" share one password check (`lib/password-check.ts`): wrong guesses lock the account on both, and the closed shared demo can't be opened through Aultrum ID either (D86) |
 | 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841`, Canvas `claude/gateway-calls`, Aultrum ID `claude/canvas-sign-in` | D105: Aultrum ID sign-in for Elements, built and tested against the real Aultrum ID running locally. Live on both (Aultrum ID `8cb4f15`, Canvas `fdc8496`). Left: a sign-in with a real account |
 | 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Canvas, live: Gateway can reach Claude through Vercel's AI Gateway (D104), off until its key is added. Checked live settings: Flowstate has no `RESEND_API_KEY` (no email) or `CRON_SECRET` (the 15-minute job is refused); Canvas and Aultrum ID have no `RESEND_API_KEY`; Canvas signs in with its own passwords, not Aultrum ID |

@@ -41,7 +41,7 @@ Everyone signs in with **Aultrum ID**. Menus are assembled by role.
 - Plain verbs, sentence case, short sentences, no idioms. Errors say what
   happened and what to do.
 - Nothing sensitive in notifications. Access ends the moment a carer leaves a
-  package. Sensitive views are audit-logged. Carers can download their data.
+  package. Sensitive views are audit-logged. Carers should be able to download their data (not built yet).
 - "View as teammate" for coordinators, logged.
 - Design: warm editorial (D21) — dark sidebar, warm canvas, white cards, serif
   headings. Tokens in `app/globals.css`.

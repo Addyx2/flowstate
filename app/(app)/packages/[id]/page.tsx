@@ -7,6 +7,7 @@ import {
   ObjectTabs,
   QualifiersTab,
 } from "@/components/QualifiersTab";
+import { ShowAccess } from "@/components/ShowAccess";
 import { Badge, Card, Details, Field, inputClass, Label, linkClass, Page, PageHeader, splitClass, Table, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -599,7 +600,9 @@ export default async function PackageDetailPage({
               {pkg.accessInstructions ? (
                 <div>
                   <dt className="text-muted">Access (sensitive)</dt>
-                  <dd>{pkg.accessInstructions}</dd>
+                  <dd>
+                    <ShowAccess packageId={pkg.id} />
+                  </dd>
                 </div>
               ) : null}
               {pkg.keyPersons.length ? (

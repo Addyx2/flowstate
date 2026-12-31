@@ -28,10 +28,14 @@ async function clientIp(): Promise<string | null> {
   }
 }
 
-/** Append to the agency's audit trail. Never breaks the action being audited. */
+/**
+ * Append to the agency's audit trail. Never breaks the action being audited,
+ * unless `required`: then a look that can't be logged isn't allowed.
+ */
 export async function recordAudit(
   actor: AuditActor | { id: null; email: string | null; agencyId: string },
   input: AuditInput,
+  { required = false }: { required?: boolean } = {},
 ): Promise<void> {
   try {
     await prisma.auditEvent.create({
@@ -45,5 +49,6 @@ export async function recordAudit(
     });
   } catch (error) {
     console.error("audit: failed to record", input.action, error);
+    if (required) throw error;
   }
 }

@@ -13,8 +13,8 @@ data standard and an Assured Supplier List — Flowstate is not one.
 | Directory (staff, contacts) | No | Personal data under UK GDPR, not care data |
 | Praise (praise links, Peak) | No | About the carer. Seen only by the carer praised and coordinators (D20). Families are asked not to include health details; Rapport uses only who, where and that praise was given |
 | Peak (recognition, rewards) | No | Anything that pays out money early would be a financial-regulation question instead |
-| Teammates profile, Aultrum ID | No | Staff data. Carers can download their own data |
-| Carer cases and comments (D62) | No, while about the carer's work | HR records under UK GDPR. No health details of the people they support; absences hold dates and type, no medical detail |
+| Teammates profile, Aultrum ID | No | Staff data. A download of a carer's own data isn't built yet |
+| Carer cases and comments (D62) | No, while about the carer's work | HR records under UK GDPR. No health details of the people they support; absences hold dates and type, no medical detail. Absence, disciplinary and grievance cases are seen only by admins and whoever opened them (D106) |
 | Cases — incidents (D72) | No, while about coordination | Who, when, which visit, owner, steps, outcome. Medication and other clinical incidents are tracked as *that* they happened and how they were followed up; the clinical detail stays in the care-records system and the Case holds its reference. The forms say so |
 | Decision log (D91) | No | Staff data under UK GDPR: suggestions, the choice, a reason from a fixed list, the outcome. No free text |
 | Memory notes (D95) | No | How the office works. Checked for care words before saving |

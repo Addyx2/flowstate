@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { readAccess } from "@/lib/access";
 import { recordAudit } from "@/lib/audit";
 import { reportCheckCompleted } from "@/lib/elements-sync";
 import { requireOffice } from "@/lib/auth";
@@ -131,6 +132,17 @@ export async function createPackage(_prev: FormState, formData: FormData): Promi
   refresh();
   revalidatePath("/packages", "layout");
   redirect(packageHref(pkg));
+}
+
+/** How to get into someone's home: shown on request, and every look is logged (D106). */
+export async function showAccess(packageId: string): Promise<{ text?: string; error?: string }> {
+  const user = await requireOffice();
+  try {
+    return { text: await readAccess(user, String(packageId)) };
+  } catch (error) {
+    console.error("access instructions", error);
+    return { error: "Couldn't show them. Try again." };
+  }
 }
 
 async function ownPackage(agencyId: string, id: string) {

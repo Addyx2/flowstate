@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Badge, linkClass, Page, PageHeader, Table, Tabs, Td } from "@/components/ui";
 import { requireOffice } from "@/lib/auth";
 import { bestCheck, expiryState, STATUTORY } from "@/lib/checks";
+import { visibleCases } from "@/lib/carer-profile";
 import { prisma } from "@/lib/db";
 import { fullName } from "@/lib/format";
 import { ROLE_LABELS, type AppRole } from "@/lib/permissions";
@@ -20,7 +21,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
   const [carers, users] = await Promise.all([
     prisma.carer.findMany({
       where: { agencyId: a },
-      include: { checks: true, _count: { select: { teams: true, cases: { where: { status: "OPEN" } } } } },
+      include: { checks: true, _count: { select: { teams: true, cases: { where: { status: "OPEN", ...visibleCases(user) } } } } },
       orderBy: { firstName: "asc" },
     }),
     prisma.user.findMany({ where: { agencyId: a, role: { not: "CARER" } }, orderBy: { name: "asc" } }),
