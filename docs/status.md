@@ -119,6 +119,7 @@ Built and on `main` (`flowstate.aultrum.co.uk`). Before real agencies use it:
 
 | Date | Tool | Branch | Summary |
 |---|---|---|---|
+| 31 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D106 is live: checked that the app runs in `lhr1` and that the daily clean-up ran without errors. Left: set `CRON_SECRET` on Vercel, which also closes the daily job's address to everyone but Vercel Cron |
 | 31 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | D106: absence, disciplinary and grievance cases limited to admins and whoever opened them; home access shown on request and logged; servers set to London; daily clean-up of old records. Left: no button yet to delete an organisation or carer, or to download a person's data |
 | 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841` | Sign-in and "Link your Aultrum ID" share one password check (`lib/password-check.ts`): wrong guesses lock the account on both, and the closed shared demo can't be opened through Aultrum ID either (D86) |
 | 30 Dec 2026 | Claude Code (cloud) | `claude/flowstate-no-cqc-w3j841`, Canvas `claude/gateway-calls`, Aultrum ID `claude/canvas-sign-in` | D105: Aultrum ID sign-in for Elements, built and tested against the real Aultrum ID running locally. Live on both (Aultrum ID `8cb4f15`, Canvas `fdc8496`). Left: a sign-in with a real account |
